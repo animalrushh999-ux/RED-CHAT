@@ -1,398 +1,786 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RED CHAT</title>
 <style>
 :root{--bg:#09090c;--panel:#121218;--panel2:#191920;--line:#292932;--red:#f04452;--muted:#a1a1ad;--white:#f5f5f7}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--white)}
-button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--red);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:not-allowed}
-.ghost{background:#25252e;color:#eee}.danger{background:#66232b;color:#fff}.muted{color:var(--muted)}.hidden{display:none!important}
-#appView{height:100vh;min-height:480px;display:flex;flex-direction:column;background:var(--bg)}#appView.hidden{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--white)}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--red);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:#25252e;color:#eee}
+.danger{background:#66232b;color:#fff}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+#appView{height:100vh;min-height:480px;display:flex;flex-direction:column;background:var(--bg)}
+#appView.hidden{display:none!important}
 header{height:62px;flex:0 0 62px;display:flex;align-items:center;gap:16px;padding:0 18px;background:#0b0b0f;border-bottom:1px solid var(--line);color:#fff;z-index:4}
-header .brand{font-size:21px;font-weight:900;letter-spacing:.5px;color:#fff}header .brand b{color:var(--red)}header .row{margin-left:auto}header .muted{color:#c3c3cc}
+header .brand{font-size:21px;font-weight:900;letter-spacing:.5px;color:#fff}
+header .brand b{color:var(--red)}
+header .row{margin-left:auto}
+header .muted{color:#c3c3cc}
 .top-icon{width:42px;height:42px;padding:0;border-radius:50%;background:transparent;color:#fff;font-size:25px;display:grid;place-items:center}
-.wrap{padding:0;max-width:none;flex:1;min-height:0}.layout{display:grid;grid-template-columns:37% minmax(0,1fr);direction:ltr;gap:0;height:100%;min-height:0;margin:0}
-.side,.main{background:var(--panel);border:0;border-radius:0;min-height:0}.side{direction:rtl;border-right:1px solid var(--line);border-left:1px solid var(--line);overflow:auto;padding:0}
+.wrap{padding:0;max-width:none;flex:1;min-height:0}
+.layout{display:grid;grid-template-columns:37% minmax(0,1fr);direction:ltr;gap:0;height:100%;min-height:0;margin:0}
+.side,.main{background:var(--panel);border:0;border-radius:0;min-height:0}
+.side{direction:rtl;border-right:1px solid var(--line);border-left:1px solid var(--line);overflow:auto;padding:0}
 .main{direction:rtl;display:flex;flex-direction:column;overflow:hidden}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;border-bottom:1px solid var(--line)}
-.tabs button{border-radius:0;background:#191920;color:#c5c5ce;text-align:center;padding:12px 5px}.tabs button.active{background:#35151b;color:#fff;border-bottom:3px solid var(--red)}
-.section-title{font-size:13px;color:var(--muted);margin:16px 14px 8px}.list{display:grid;gap:0}
-.item{background:var(--panel);border:0;border-bottom:1px solid #25252d;padding:13px 15px;border-radius:0;text-align:right;color:var(--white);width:100%;font-weight:normal;min-height:64px}.item:hover,.item.selected{background:#20171b}
-.field{display:block;width:100%;background:#0c0c11;border:1px solid var(--line);color:#fff;padding:11px 12px;border-radius:7px;margin:6px 0 10px;outline:none}.field:focus{border-color:var(--red)}
-.main-head{height:66px;flex:0 0 66px;padding:10px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;background:#121218}.main-head strong{font-size:16px}.main-head .muted{font-size:12px;margin-top:5px}
+.tabs button{border-radius:0;background:#191920;color:#c5c5ce;text-align:center;padding:12px 5px}
+.tabs button.active{background:#35151b;color:#fff;border-bottom:3px solid var(--red)}
+.section-title{font-size:13px;color:var(--muted);margin:16px 14px 8px}
+.list{display:grid;gap:0}
+.item{background:var(--panel);border:0;border-bottom:1px solid #25252d;padding:13px 15px;border-radius:0;text-align:right;color:var(--white);width:100%;font-weight:normal;min-height:64px}
+.item:hover,.item.selected{background:#20171b}
+.field{display:block;width:100%;background:#0c0c11;border:1px solid var(--line);color:#fff;padding:11px 12px;border-radius:7px;margin:6px 0 10px;outline:none}
+.field:focus{border-color:var(--red)}
+.main-head{height:66px;flex:0 0 66px;padding:10px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;background:#121218}
+.main-head strong{font-size:16px}
+.main-head .muted{font-size:12px;margin-top:5px}
 .messages{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:auto;background:#0e0e13}
-.bubble{max-width:75%;padding:10px 14px;border-radius:13px;background:#25252e;align-self:flex-start;line-height:1.7;overflow-wrap:anywhere;color:#f5f5f7}.bubble.mine{align-self:flex-end;background:#54232c}.bubble small{display:block;color:#c3a3a8;font-size:10px;margin-top:5px}
-.composer{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:#121218}.composer input{flex:1;margin:0}
-.empty{margin:auto;text-align:center;color:var(--muted);padding:30px}.row{display:flex;gap:8px;align-items:center}.row .field{margin:5px 0}
-.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px;z-index:8}.modalbox{width:min(430px,100%);background:#15151c;border:1px solid var(--line);padding:20px;border-radius:12px}
+.bubble{max-width:75%;padding:10px 14px;border-radius:13px;background:#25252e;align-self:flex-start;line-height:1.7;overflow-wrap:anywhere;color:#f5f5f7}
+.bubble.mine{align-self:flex-end;background:#54232c}
+.bubble small{display:block;color:#c3a3a8;font-size:10px;margin-top:5px}
+
+/* نمایش عکس و نام فرستنده */
+.message-row{display:flex;align-items:flex-end;gap:8px;max-width:90%;align-self:flex-start}
+.message-row.mine{align-self:flex-end;flex-direction:row-reverse}
+.message-person{width:42px;flex:0 0 42px;text-align:center;cursor:pointer;background:transparent;padding:0;color:#fff}
+.message-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid #71303a;background:#25252e;display:block}
+.message-person-name{display:block;font-size:10px;color:#ddd;margin-top:4px;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.message-person:disabled{cursor:default;opacity:1}
+.message-row .bubble{max-width:min(75vw,520px)}
+
+.composer{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:#121218}
+.composer input{flex:1;margin:0}
+.empty{margin:auto;text-align:center;color:var(--muted);padding:30px}
+.row{display:flex;gap:8px;align-items:center}
+.row .field{margin:5px 0}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px;z-index:8}
+.modalbox{width:min(430px,100%);background:#15151c;border:1px solid var(--line);padding:20px;border-radius:12px}
 .status{font-size:12px;color:var(--muted);min-height:22px;margin-top:10px}
-.auth{max-width:420px;margin:7vh auto;background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:14px;box-shadow:0 12px 40px #0007}.auth h1{margin:0 0 8px}.auth p{color:var(--muted);line-height:1.8}.auth .brand{font-size:28px;font-weight:900;color:#fff}.auth .brand b{color:var(--red)}.auth-actions{display:flex;gap:8px;margin-top:12px}.auth-actions button{flex:1}label{font-size:13px;color:#d7d7df}
-.settings-shade{position:fixed;inset:0;background:#0009;z-index:5}.settings-drawer{position:fixed;z-index:6;top:62px;bottom:0;left:0;width:min(340px,88vw);background:#121218;box-shadow:5px 0 22px #0008;overflow:auto;padding:14px;direction:rtl;border-right:1px solid var(--line)}
-.drawer-title{display:flex;justify-content:space-between;align-items:center;padding:5px 2px 14px;border-bottom:1px solid var(--line);font-size:17px;font-weight:bold}.drawer-action{width:100%;text-align:right;background:#191920;color:#eee;margin-top:8px;border:1px solid #2a2a34}
+.auth{max-width:420px;margin:7vh auto;background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:14px;box-shadow:0 12px 40px #0007}
+.auth h1{margin:0 0 8px}
+.auth p{color:var(--muted);line-height:1.8}
+.auth .brand{font-size:28px;font-weight:900;color:#fff}
+.auth .brand b{color:var(--red)}
+.auth-actions{display:flex;gap:8px;margin-top:12px}
+.auth-actions button{flex:1}
+label{font-size:13px;color:#d7d7df}
+.settings-shade{position:fixed;inset:0;background:#0009;z-index:5}
+.settings-drawer{position:fixed;z-index:6;top:62px;bottom:0;left:0;width:min(340px,88vw);background:#121218;box-shadow:5px 0 22px #0008;overflow:auto;padding:14px;direction:rtl;border-right:1px solid var(--line)}
+.drawer-title{display:flex;justify-content:space-between;align-items:center;padding:5px 2px 14px;border-bottom:1px solid var(--line);font-size:17px;font-weight:bold}
+.drawer-action{width:100%;text-align:right;background:#191920;color:#eee;margin-top:8px;border:1px solid #2a2a34}
 .profile-settings{margin-top:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .profile-preview-row{display:flex;align-items:center;gap:12px;margin:10px 0}
 .profile-preview{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#25252e;border:2px solid var(--red)}
-.profile-pick{min-width:0;flex:1}.profile-pick .field{font-size:11px;padding:8px}
-#adminSection{margin-top:18px;border-top:1px solid var(--line);padding-top:8px}.admin-panel{margin-top:10px;padding:12px;background:#0e0e13;border:1px solid #492028;border-radius:10px}
-.admin-user{padding:10px;margin:8px 0;background:#191920;border:1px solid #292932;border-radius:9px}.admin-user-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
-.admin-controls{display:flex;gap:6px;margin-top:8px}.admin-controls select{min-width:0;flex:1;background:#0c0c11;color:#fff;border:1px solid #393943;border-radius:7px;padding:8px}.admin-controls button{padding:8px 10px;font-size:12px}
+.profile-pick{min-width:0;flex:1}
+.profile-pick .field{font-size:11px;padding:8px}
+#adminSection{margin-top:18px;border-top:1px solid var(--line);padding-top:8px}
+.admin-panel{margin-top:10px;padding:12px;background:#0e0e13;border:1px solid #492028;border-radius:10px}
+.admin-user{padding:10px;margin:8px 0;background:#191920;border:1px solid #292932;border-radius:9px}
+.admin-user-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+.admin-controls{display:flex;gap:6px;margin-top:8px}
+.admin-controls select{min-width:0;flex:1;background:#0c0c11;color:#fff;border:1px solid #393943;border-radius:7px;padding:8px}
+.admin-controls button{padding:8px 10px;font-size:12px}
 #chatBack{display:none;background:transparent;color:var(--red);font-size:22px;padding:5px 10px}
-@media(max-width:750px){#appView{height:100dvh;min-height:0}header{height:56px;flex-basis:56px;padding:0 10px;gap:10px}header .brand{font-size:19px}.layout{display:block;height:100%;position:relative}.side{height:100%;width:100%;border:0;overflow:auto}.main{display:none;height:100%;width:100%}#appView.chat-open .side{display:none}#appView.chat-open .main{display:flex}.main-head{height:60px;flex-basis:60px;padding:8px 10px}#chatBack{display:block}.main-head .row{gap:4px}.main-head .row button{padding:8px;font-size:11px}.messages{padding:12px}.composer{padding:8px}.settings-drawer{top:56px}.auth{margin:5vh 14px;padding:22px}}
+@media(max-width:750px){
+#appView{height:100dvh;min-height:0}
+header{height:56px;flex-basis:56px;padding:0 10px;gap:10px}
+header .brand{font-size:19px}
+.layout{display:block;height:100%;position:relative}
+.side{height:100%;width:100%;border:0;overflow:auto}
+.main{display:none;height:100%;width:100%}
+#appView.chat-open .side{display:none}
+#appView.chat-open .main{display:flex}
+.main-head{height:60px;flex-basis:60px;padding:8px 10px}
+#chatBack{display:block}
+.main-head .row{gap:4px}
+.main-head .row button{padding:8px;font-size:11px}
+.messages{padding:12px}
+.composer{padding:8px}
+.settings-drawer{top:56px}
+.auth{margin:5vh 14px;padding:22px}
+.message-row{max-width:96%}
+.message-row .bubble{max-width:calc(100vw - 110px)}
+}
 </style>
 </head>
 <body>
+
 <section id="authView" class="auth">
- <div class="brand">RED <b>CHAT</b></div>
- <h1 id="authTitle">ورود به حساب</h1><p>پیام‌رسان آنلاین با تم مشکی و قرمز</p>
- <div id="usernameWrap"><label>نام کاربری</label><input id="username" class="field" autocomplete="username" maxlength="24" placeholder=""></div>
- <label>رمز عبور</label><input id="password" class="field" type="password" autocomplete="current-password" minlength="6" placeholder="حداقل ۶ کاراکتر">
- <div class="auth-actions"><button id="loginBtn">ورود</button><button id="signupBtn" class="ghost">ثبت‌نام</button></div>
- <div class="muted" style="font-size:12px;line-height:1.7;margin-top:10px">برای ساخت حساب فقط نام کاربری و رمز عبور لازم است.</div>
- <div id="authStatus" class="status"></div>
+<div class="brand">RED <b>CHAT</b></div>
+<h1 id="authTitle">ورود به حساب</h1>
+<p>پیام‌رسان آنلاین با تم مشکی و قرمز</p>
+<div id="usernameWrap">
+<label>نام کاربری</label>
+<input id="username" class="field" autocomplete="username" maxlength="24">
+</div>
+<label>رمز عبور</label>
+<input id="password" class="field" type="password" autocomplete="current-password" minlength="6" placeholder="حداقل ۶ کاراکتر">
+<div class="auth-actions">
+<button id="loginBtn">ورود</button>
+<button id="signupBtn" class="ghost">ثبت‌نام</button>
+</div>
+<div class="muted" style="font-size:12px;line-height:1.7;margin-top:10px">برای ساخت حساب فقط نام کاربری و رمز عبور لازم است.</div>
+<div id="authStatus" class="status"></div>
 </section>
+
 <div id="appView" class="hidden">
 <header>
- <button id="menuToggle" class="top-icon" aria-label="تنظیمات">☰</button>
- <div class="brand">RED CHAT</div>
- <div class="row"><span id="meLabel" class="muted"></span></div>
+<button id="menuToggle" class="top-icon" aria-label="تنظیمات">☰</button>
+<div class="brand">RED CHAT</div>
+<div class="row"><span id="meLabel" class="muted"></span></div>
 </header>
-<div class="wrap"><div class="layout">
+<div class="wrap">
+<div class="layout">
 <aside class="side">
- <div class="tabs" id="mainTabs">
-  <button data-tab="all" class="active">همه</button>
-  <button data-tab="private">چت‌ها</button>
-  <button data-tab="groups">گروه‌ها</button>
-  <button data-tab="channels">کانال‌ها</button>
- </div>
- <div class="section-title" id="ownTitle">همه</div><div id="roomsList" class="list"></div>
+<div class="tabs" id="mainTabs">
+<button data-tab="all" class="active">همه</button>
+<button data-tab="private">چت‌ها</button>
+<button data-tab="groups">گروه‌ها</button>
+<button data-tab="channels">کانال‌ها</button>
+</div>
+<div class="section-title" id="ownTitle">همه</div>
+<div id="roomsList" class="list"></div>
 </aside>
 <main class="main">
- <div class="main-head"><div class="row"><button id="chatBack" aria-label="بازگشت">‹</button><div><strong id="chatTitle">به RED CHAT خوش آمدی</strong><div id="chatSub" class="muted" style="font-size:12px;margin-top:5px">یک گفت‌وگو انتخاب کن</div></div></div></div>
- <div id="messages" class="messages"><div class="empty">از فهرست سمت راست گروه RED CHAT را انتخاب کن.</div></div>
- <form id="composer" class="composer hidden"><input id="messageInput" class="field" maxlength="4000" placeholder="پیامت را بنویس..." autocomplete="off"><button>ارسال</button></form>
-</main>
-</div></div>
+<div class="main-head">
+<div class="row">
+<button id="chatBack" aria-label="بازگشت">‹</button>
+<div>
+<strong id="chatTitle">به RED CHAT خوش آمدی</strong>
+<div id="chatSub" class="muted" style="font-size:12px;margin-top:5px">یک گفت‌وگو انتخاب کن</div>
 </div>
-<div id="settingsShade" class="settings-shade hidden"></div>
-<aside id="settingsDrawer" class="settings-drawer hidden">
- <div class="drawer-title"><span>تنظیمات</span><button id="settingsClose" class="ghost">بستن</button></div>
- <div class="profile-settings">
-  <div class="section-title">پروفایل من</div>
-  <div class="profile-preview-row">
-   <img id="profilePreview" class="profile-preview" alt="عکس پروفایل" src="">
-   <div class="profile-pick"><label for="avatarFile">عکس پروفایل</label><input id="avatarFile" class="field" type="file" accept="image/png,image/jpeg,image/webp"></div>
-  </div>
-  <label for="displayNameInput">نام نمایشی</label>
-  <input id="displayNameInput" class="field" maxlength="40" placeholder="نامی که دیگران می‌بینند">
-  <button id="saveProfileBtn" class="drawer-action">ذخیره پروفایل</button>
-  <div id="profileStatus" class="status"></div>
- </div>
- <button id="createGroup" class="drawer-action">＋ گروه جدید</button>
- <button id="createChannel" class="drawer-action">＋ کانال جدید</button>
-  <div id="adminSection" class="hidden">
-  <div class="section-title">مدیریت مالک</div>
-  <button id="adminToggle" class="item">⚙️ پنل مدیریت کاربران</button>
-  <div id="adminPanel" class="admin-panel hidden">
-    <div class="muted" style="font-size:12px;line-height:1.8">تغییر درجه کاربران فقط با دسترسی امن مالک انجام می‌شود.</div>
-    <button id="adminRefresh" class="ghost" style="width:100%;margin-top:8px">به‌روزرسانی فهرست</button>
-    <div id="adminStatus" class="status">در حال بررسی دسترسی...</div>
-    <div id="adminUsers" class="list"></div>
-  </div>
+</div>
+</div>
+<div id="messages" class="messages">
+<div class="empty">از فهرست سمت راست گروه RED CHAT را انتخاب کن.</div>
+</div>
+<form id="composer" class="composer hidden">
+<input id="messageInput" class="field" maxlength="4000" placeholder="پیامت را بنویس..." autocomplete="off">
+<button>ارسال</button>
+</form>
+</main>
+</div>
+</div>
 </div>
 
- <button id="logoutBtn" class="drawer-action danger">خروج از حساب</button>
+<div id="settingsShade" class="settings-shade hidden"></div>
+<aside id="settingsDrawer" class="settings-drawer hidden">
+<div class="drawer-title">
+<span>تنظیمات</span>
+<button id="settingsClose" class="ghost">بستن</button>
+</div>
+<div class="profile-settings">
+<div class="section-title">پروفایل من</div>
+<div class="profile-preview-row">
+<img id="profilePreview" class="profile-preview" alt="عکس پروفایل" src="">
+<div class="profile-pick">
+<label for="avatarFile">عکس پروفایل</label>
+<input id="avatarFile" class="field" type="file" accept="image/png,image/jpeg,image/webp">
+</div>
+</div>
+<label for="displayNameInput">نام نمایشی</label>
+<input id="displayNameInput" class="field" maxlength="40" placeholder="نامی که دیگران می‌بینند">
+<button id="saveProfileBtn" class="drawer-action">ذخیره پروفایل</button>
+<div id="profileStatus" class="status"></div>
+</div>
+<button id="createGroup" class="drawer-action">＋ گروه جدید</button>
+<button id="createChannel" class="drawer-action">＋ کانال جدید</button>
+<div id="adminSection" class="hidden">
+<div class="section-title">مدیریت مالک</div>
+<button id="adminToggle" class="item">⚙️ پنل مدیریت کاربران</button>
+<div id="adminPanel" class="admin-panel hidden">
+<div class="muted" style="font-size:12px;line-height:1.8">تغییر درجه کاربران فقط با دسترسی امن مالک انجام می‌شود.</div>
+<button id="adminRefresh" class="ghost" style="width:100%;margin-top:8px">به‌روزرسانی فهرست</button>
+<div id="adminStatus" class="status">در حال بررسی دسترسی...</div>
+<div id="adminUsers" class="list"></div>
+</div>
+</div>
+<button id="logoutBtn" class="drawer-action danger">خروج از حساب</button>
 </aside>
-<div id="modal" class="modal hidden"><div class="modalbox"><h3 id="modalTitle"></h3><input id="modalName" class="field" placeholder="نام"><input id="modalDesc" class="field" placeholder="توضیحات (اختیاری)"><div class="row"><button id="modalOk">ساختن</button><button id="modalCancel" class="ghost">انصراف</button></div><div id="modalStatus" class="status"></div></div></div>
+
+<div id="modal" class="modal hidden">
+<div class="modalbox">
+<h3 id="modalTitle"></h3>
+<input id="modalName" class="field" placeholder="نام">
+<input id="modalDesc" class="field" placeholder="توضیحات (اختیاری)">
+<div class="row">
+<button id="modalOk">ساختن</button>
+<button id="modalCancel" class="ghost">انصراف</button>
+</div>
+<div id="modalStatus" class="status"></div>
+</div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://wriapqaskzbvffbnxqfe.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_yw_BcWcieSCebOzdm6qgMg_IzYQ3dSI";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
+
 let user=null, profile=null, activeTab="all", activeConversation=null, activeChannel=null, messageChannel=null, presenceChannel=null, modalMode=null;
+const profileCache = new Map();
+
 const alias = username => `${username.toLowerCase()}@redchat.invalid`;
 function status(id,msg){$(id).textContent=msg}
 function validUsername(v){return /^[a-zA-Z0-9_]{3,24}$/.test(v)}
-function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden")}
-function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("meLabel").textContent=profile.display_name||("@"+profile.username); loadRooms(); startPresence(); loadAdminAccess()}
-
+function showAuth(){
+$("authView").classList.remove("hidden");
+$("appView").classList.add("hidden");
+}
+function showApp(){
+$("authView").classList.add("hidden");
+$("appView").classList.remove("hidden");
+$("meLabel").textContent=profile.display_name||("@"+profile.username);
+loadRooms();
+startPresence();
+loadAdminAccess();
+}
 function openSettings(){
- $("settingsDrawer").classList.remove("hidden");
- $("settingsShade").classList.remove("hidden");
+$("settingsDrawer").classList.remove("hidden");
+$("settingsShade").classList.remove("hidden");
 }
 function closeSettings(){
- $("settingsDrawer").classList.add("hidden");
- $("settingsShade").classList.add("hidden");
+$("settingsDrawer").classList.add("hidden");
+$("settingsShade").classList.add("hidden");
 }
 $("menuToggle").onclick=()=>{showProfileEditor();openSettings()};
 $("settingsClose").onclick=closeSettings;
 $("settingsShade").onclick=closeSettings;
-
 $("chatBack").onclick=()=> $("appView").classList.remove("chat-open");
 
-
 const ADMIN_ROLE_LABELS = {
-  user:"کاربر عادی", vip:"کاربر ویژه", pro:"کاربر حرفه‌ای",
-  moderator:"ناظر", admin:"مدیر"
+user:"کاربر عادی",vip:"کاربر ویژه",pro:"کاربر حرفه‌ای",
+moderator:"ناظر",admin:"مدیر"
 };
 
 async function loadAdminAccess(){
-  $("adminSection").classList.add("hidden");
-  try{
-    const {data,error}=await client.rpc("my_redchat_role");
-    if(error) throw error;
-    if(data==="owner"){
-      $("adminSection").classList.remove("hidden");
-      status("adminStatus","دسترسی مالک تأیید شد.");
-    }
-  }catch(error){
-    console.warn("Admin access check:",error.message);
-  }
+$("adminSection").classList.add("hidden");
+try{
+const {data,error}=await client.rpc("my_redchat_role");
+if(error)throw error;
+if(data==="owner"){
+$("adminSection").classList.remove("hidden");
+status("adminStatus","دسترسی مالک تأیید شد.");
 }
-
+}catch(error){
+console.warn("Admin access check:",error.message);
+}
+}
 $("adminToggle").onclick=()=>{
-  $("adminPanel").classList.toggle("hidden");
-  if(!$("adminPanel").classList.contains("hidden")) loadAdminUsers();
+$("adminPanel").classList.toggle("hidden");
+if(!$("adminPanel").classList.contains("hidden"))loadAdminUsers();
 };
 $("adminRefresh").onclick=loadAdminUsers;
 
 async function loadAdminUsers(){
-  const box=$("adminUsers");
-  box.innerHTML='<div class="muted">در حال دریافت کاربران...</div>';
-  status("adminStatus","در حال بارگذاری فهرست کاربران...");
-  const {data,error}=await client.rpc("admin_list_users");
-  if(error){
-    box.innerHTML="";
-    status("adminStatus","خطا: "+error.message);
-    return;
-  }
-  box.innerHTML="";
-  (data||[]).forEach(person=>{
-    const card=document.createElement("div");
-    card.className="admin-user";
-    const top=document.createElement("div");
-    top.className="admin-user-top";
-    const name=document.createElement("strong");
-    name.textContent="@"+person.username;
-    const current=document.createElement("span");
-    current.className="muted";
-    current.textContent=ADMIN_ROLE_LABELS[person.role]||person.role;
-    top.append(name,current);
-
-    const controls=document.createElement("div");
-    controls.className="admin-controls";
-    const select=document.createElement("select");
-    Object.entries(ADMIN_ROLE_LABELS).forEach(([value,label])=>{
-      const option=document.createElement("option");
-      option.value=value;
-      option.textContent=label;
-      if(value===person.role) option.selected=true;
-      select.append(option);
-    });
-    const save=document.createElement("button");
-    save.textContent="ذخیره";
-    save.onclick=async()=>{
-      save.disabled=true;
-      const {error:saveError}=await client.rpc("admin_set_role",{
-        target_user_id:person.user_id,
-        new_role:select.value
-      });
-      save.disabled=false;
-      if(saveError){
-        status("adminStatus","تغییر درجه انجام نشد: "+saveError.message);
-        return;
-      }
-      status("adminStatus","درجه @"+person.username+" تغییر کرد.");
-      await loadAdminUsers();
-    };
-    controls.append(select,save);
-    card.append(top,controls);
-    box.append(card);
-  });
-  if(!data?.length) box.innerHTML='<div class="muted">کاربری برای نمایش وجود ندارد.</div>';
-  else status("adminStatus","تعداد کاربران: "+data.length);
+const box=$("adminUsers");
+box.innerHTML='<div class="muted">در حال دریافت کاربران...</div>';
+status("adminStatus","در حال بارگذاری فهرست کاربران...");
+const {data,error}=await client.rpc("admin_list_users");
+if(error){
+box.innerHTML="";
+status("adminStatus","خطا: "+error.message);
+return;
+}
+box.innerHTML="";
+(data||[]).forEach(person=>{
+const card=document.createElement("div");
+card.className="admin-user";
+const top=document.createElement("div");
+top.className="admin-user-top";
+const name=document.createElement("strong");
+name.textContent="@"+person.username;
+const current=document.createElement("span");
+current.className="muted";
+current.textContent=ADMIN_ROLE_LABELS[person.role]||person.role;
+top.append(name,current);
+const controls=document.createElement("div");
+controls.className="admin-controls";
+const select=document.createElement("select");
+Object.entries(ADMIN_ROLE_LABELS).forEach(([value,label])=>{
+const option=document.createElement("option");
+option.value=value;
+option.textContent=label;
+if(value===person.role)option.selected=true;
+select.append(option);
+});
+const save=document.createElement("button");
+save.textContent="ذخیره";
+save.onclick=async()=>{
+save.disabled=true;
+const {error:saveError}=await client.rpc("admin_set_role",{
+target_user_id:person.user_id,
+new_role:select.value
+});
+save.disabled=false;
+if(saveError){
+status("adminStatus","تغییر درجه انجام نشد: "+saveError.message);
+return;
+}
+status("adminStatus","درجه @"+person.username+" تغییر کرد.");
+await loadAdminUsers();
+};
+controls.append(select,save);
+card.append(top,controls);
+box.append(card);
+});
+if(!data?.length)box.innerHTML='<div class="muted">کاربری برای نمایش وجود ندارد.</div>';
+else status("adminStatus","تعداد کاربران: "+data.length);
 }
 
 async function loadProfile(){
- const {data,error}=await client.from("profiles").select("*").eq("id",user.id).single();
- if(error) throw error; profile=data;
+const {data,error}=await client.from("profiles").select("*").eq("id",user.id).single();
+if(error)throw error;
+profile=data;
+profileCache.set(user.id,data);
 }
-function defaultAvatar(){return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" fill="#25252e"/><circle cx="60" cy="43" r="23" fill="#777"/><path d="M18 116c3-27 20-40 42-40s39 13 42 40" fill="#777"/></svg>')}
-function showProfileEditor(){
- const display=profile.display_name||profile.username||"";
- $("displayNameInput").value=display;
- $("profilePreview").src=profile.avatar_url||defaultAvatar();
- $("avatarFile").value="";
- status("profileStatus","");
-}
-$("saveProfileBtn").onclick=async()=>{
- const displayName=$("displayNameInput").value.trim();
- const file=$("avatarFile").files[0];
- if(!displayName){status("profileStatus","نام نمایشی را وارد کن.");return}
- if(displayName.length>40){status("profileStatus","نام نمایشی حداکثر ۴۰ نویسه باشد.");return}
- if(file&&file.size>2*1024*1024){status("profileStatus","حجم عکس باید کمتر از ۲ مگابایت باشد.");return}
- if(file&&!['image/jpeg','image/png','image/webp'].includes(file.type)){status("profileStatus","فقط عکس JPG، PNG یا WEBP قابل قبول است.");return}
- const btn=$("saveProfileBtn");btn.disabled=true;status("profileStatus","در حال ذخیره...");
- try{
-  let avatarUrl=profile.avatar_url||null;
-  if(file){
-   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-   const path=user.id+'/avatar.'+ext;
-   const {error:uploadError}=await client.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
-   if(uploadError)throw uploadError;
-   const {data:publicData}=client.storage.from('avatars').getPublicUrl(path);
-   avatarUrl=publicData.publicUrl+'?v='+Date.now();
-  }
-  const {data,error}=await client.from('profiles').update({display_name:displayName,avatar_url:avatarUrl}).eq('id',user.id).select().single();
-  if(error)throw error;
-  profile=data;
-  $("meLabel").textContent=displayName;
-  $("profilePreview").src=avatarUrl||defaultAvatar();
-  $("avatarFile").value="";
-  status("profileStatus","پروفایل با موفقیت ذخیره شد.");
- }catch(error){status("profileStatus","ذخیره انجام نشد: "+error.message)}
- finally{btn.disabled=false}
-};
-$("avatarFile").onchange=()=>{const file=$("avatarFile").files[0];if(!file)return;if(file.size>2*1024*1024){status("profileStatus","حجم عکس باید کمتر از ۲ مگابایت باشد.");$("avatarFile").value="";return}$("profilePreview").src=URL.createObjectURL(file)};
-async function authenticate(signup){
- const username=$("username").value.trim(), password=$("password").value;
- if(!validUsername(username)){status("authStatus","نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا _ باشد.");return}
- if(password.length<6){status("authStatus","رمز عبور باید حداقل ۶ کاراکتر باشد.");return}
- if(signup){
-   const email=alias(username);
-   const {data,error}=await client.auth.signUp({email,password,options:{data:{username:username.toLowerCase(),display_name:username}}});
-   if(error){status("authStatus",error.message);return}
-   if(!data.session){status("authStatus","حساب ساخته شد. حالا می‌توانی با نام کاربری و رمز عبور وارد شوی.");return}
-   user=data.user;
- }else{
-   const {data,error}=await client.auth.signInWithPassword({email:alias(username),password});
-   if(error){status("authStatus","نام کاربری یا رمز عبور درست نیست، یا حساب هنوز فعال نشده است.");return}
-   user=data.user;
- }
- try{await loadProfile();showApp()}catch(e){status("authStatus","حساب وارد شد اما پروفایل پیدا نشد. تنظیمات پروفایل دیتابیس را بررسی کن.")}
-}
-$("signupBtn").onclick=()=>{ $("authTitle").textContent="ساخت حساب"; authenticate(true)};
-$("loginBtn").onclick=()=>authenticate(false);
-$("logoutBtn").onclick=async()=>{if(messageChannel)await client.removeChannel(messageChannel);if(presenceChannel)await client.removeChannel(presenceChannel);await client.auth.signOut();user=null;profile=null;activeConversation=null;$("appView").classList.remove("chat-open");closeSettings();showAuth()};
 
+async function getPublicProfiles(ids){
+const missing=[...new Set(ids.filter(id=>id&&!profileCache.has(id)))];
+if(!missing.length)return;
+const {data,error}=await client.from("profiles").select("id,username,display_name,avatar_url").in("id",missing);
+if(error){
+console.error("Profile loading error:",error.message);
+return;
+}
+(data||[]).forEach(person=>profileCache.set(person.id,person));
+}
+
+function defaultAvatar(){
+return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" fill="#25252e"/><circle cx="60" cy="43" r="23" fill="#777"/><path d="M18 116c3-27 20-40 42-40s39 13 42 40" fill="#777"/></svg>');
+}
+
+function showProfileEditor(){
+const display=profile.display_name||profile.username||"";
+$("displayNameInput").value=display;
+$("profilePreview").src=profile.avatar_url||defaultAvatar();
+$("avatarFile").value="";
+status("profileStatus","");
+}
+
+$("saveProfileBtn").onclick=async()=>{
+const displayName=$("displayNameInput").value.trim();
+const file=$("avatarFile").files[0];
+if(!displayName){status("profileStatus","نام نمایشی را وارد کن.");return}
+if(displayName.length>40){status("profileStatus","نام نمایشی حداکثر ۴۰ نویسه باشد.");return}
+if(file&&file.size>2*1024*1024){status("profileStatus","حجم عکس باید کمتر از ۲ مگابایت باشد.");return}
+if(file&&!['image/jpeg','image/png','image/webp'].includes(file.type)){status("profileStatus","فقط عکس JPG، PNG یا WEBP قابل قبول است.");return}
+const btn=$("saveProfileBtn");
+btn.disabled=true;
+status("profileStatus","در حال ذخیره...");
+try{
+let avatarUrl=profile.avatar_url||null;
+if(file){
+const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+const path=user.id+'/avatar.'+ext;
+const {error:uploadError}=await client.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+if(uploadError)throw uploadError;
+const {data:publicData}=client.storage.from('avatars').getPublicUrl(path);
+avatarUrl=publicData.publicUrl+'?v='+Date.now();
+}
+const {data,error}=await client.from('profiles').update({display_name:displayName,avatar_url:avatarUrl}).eq('id',user.id).select().single();
+if(error)throw error;
+profile=data;
+profileCache.set(user.id,data);
+$("meLabel").textContent=displayName;
+$("profilePreview").src=avatarUrl||defaultAvatar();
+$("avatarFile").value="";
+status("profileStatus","پروفایل با موفقیت ذخیره شد.");
+}catch(error){
+status("profileStatus","ذخیره انجام نشد: "+error.message);
+}finally{
+btn.disabled=false;
+}
+};
+
+$("avatarFile").onchange=()=>{
+const file=$("avatarFile").files[0];
+if(!file)return;
+if(file.size>2*1024*1024){
+status("profileStatus","حجم عکس باید کمتر از ۲ مگابایت باشد.");
+$("avatarFile").value="";
+return;
+}
+$("profilePreview").src=URL.createObjectURL(file);
+};
+
+async function authenticate(signup){
+const username=$("username").value.trim(),password=$("password").value;
+if(!validUsername(username)){
+status("authStatus","نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا _ باشد.");
+return;
+}
+if(password.length<6){
+status("authStatus","رمز عبور باید حداقل ۶ کاراکتر باشد.");
+return;
+}
+if(signup){
+const email=alias(username);
+const {data,error}=await client.auth.signUp({email,password,options:{data:{username:username.toLowerCase(),display_name:username}}});
+if(error){status("authStatus",error.message);return}
+if(!data.session){
+status("authStatus","حساب ساخته شد. حالا می‌توانی با نام کاربری و رمز عبور وارد شوی.");
+return;
+}
+user=data.user;
+}else{
+const {data,error}=await client.auth.signInWithPassword({email:alias(username),password});
+if(error){
+status("authStatus","نام کاربری یا رمز عبور درست نیست، یا حساب هنوز فعال نشده است.");
+return;
+}
+user=data.user;
+}
+try{
+await loadProfile();
+showApp();
+}catch(e){
+status("authStatus","حساب وارد شد اما پروفایل پیدا نشد. تنظیمات پروفایل دیتابیس را بررسی کن.");
+}
+}
+
+$("signupBtn").onclick=()=>{$("authTitle").textContent="ساخت حساب";authenticate(true)};
+$("loginBtn").onclick=()=>authenticate(false);
+
+$("logoutBtn").onclick=async()=>{
+if(messageChannel)await client.removeChannel(messageChannel);
+if(presenceChannel)await client.removeChannel(presenceChannel);
+await client.auth.signOut();
+user=null;
+profile=null;
+profileCache.clear();
+activeConversation=null;
+$("appView").classList.remove("chat-open");
+closeSettings();
+showAuth();
+};
 
 async function openPrivate(other){
- const {data:mine,error:e1}=await client.from("conversation_members").select("conversation_id").eq("user_id",user.id);
- if(e1){alert(e1.message);return}
- const ids=(mine||[]).map(x=>x.conversation_id);
- let found=null;
- if(ids.length){
-   const {data:members}=await client.from("conversation_members").select("conversation_id").eq("user_id",other.id).in("conversation_id",ids);
-   if(members?.length){
-     const {data:rooms}=await client.from("conversations").select("*").in("id",members.map(m=>m.conversation_id)).eq("type","private");
-     if(rooms?.length) found=rooms[0];
-   }
- }
- if(!found){
-  const {data:c,error}=await client.from("conversations").insert({type:"private",created_by:user.id}).select().single();
-  if(error){alert("ساخت گفت‌وگو ناموفق: "+error.message);return}
-  const {error:meErr}=await client.from("conversation_members").insert([{conversation_id:c.id,user_id:user.id},{conversation_id:c.id,user_id:other.id}]);
-  if(meErr){alert("افزودن اعضا ناموفق: "+meErr.message);return} found=c;
- }
- activeConversation=found.id;activeChannel=null;$("appView").classList.add("chat-open");closeSettings();$("chatTitle").textContent="@"+other.username;$("chatSub").textContent="گفت‌وگوی خصوصی";$("composer").classList.remove("hidden");await loadMessages();subscribeMessages();loadRooms();
+if(!other||!other.id||other.id===user.id)return;
+const {data:mine,error:e1}=await client.from("conversation_members").select("conversation_id").eq("user_id",user.id);
+if(e1){alert(e1.message);return}
+const ids=(mine||[]).map(x=>x.conversation_id);
+let found=null;
+if(ids.length){
+const {data:members}=await client.from("conversation_members").select("conversation_id").eq("user_id",other.id).in("conversation_id",ids);
+if(members?.length){
+const {data:rooms}=await client.from("conversations").select("*").in("id",members.map(m=>m.conversation_id)).eq("type","private");
+if(rooms?.length)found=rooms[0];
 }
+}
+if(!found){
+const {data:c,error}=await client.from("conversations").insert({type:"private",created_by:user.id}).select().single();
+if(error){alert("ساخت گفت‌وگو ناموفق: "+error.message);return}
+const {error:meErr}=await client.from("conversation_members").insert([
+{conversation_id:c.id,user_id:user.id},
+{conversation_id:c.id,user_id:other.id}
+]);
+if(meErr){alert("افزودن اعضا ناموفق: "+meErr.message);return}
+found=c;
+}
+activeConversation=found.id;
+activeChannel=null;
+$("appView").classList.add("chat-open");
+closeSettings();
+$("chatTitle").textContent=other.display_name||("@"+other.username);
+$("chatSub").textContent="گفت‌وگوی خصوصی";
+$("composer").classList.remove("hidden");
+await loadMessages();
+subscribeMessages();
+loadRooms();
+}
+
 async function loadRooms(){
- if(!user)return;
- $("roomsList").innerHTML='<div class="muted">در حال بارگذاری...</div>';
- const {data:members,error:e1}=await client.from("conversation_members").select("conversation_id").eq("user_id",user.id);
- if(e1){$("roomsList").textContent=e1.message;return}
- const ids=[...new Set((members||[]).map(m=>m.conversation_id))];
- $("roomsList").innerHTML="";
- if(ids.length){
-   const {data:rooms,error:e2}=await client.from("conversations").select("id,name,type").in("id",ids);
-   if(e2){$("roomsList").textContent=e2.message;return}
-   const filtered=(rooms||[]).filter(c=>activeTab==="all"?(c.type==="group"||c.type==="private"):activeTab==="groups"?c.type==="group":activeTab==="private"?c.type==="private":false);
-   filtered.forEach(c=>{
-     const b=document.createElement("button");b.className="item";b.textContent=c.name||"گفت‌وگوی خصوصی";
-     b.onclick=async()=>{
-       activeConversation=c.id;activeChannel=null;$("appView").classList.add("chat-open");closeSettings();
-       $("chatTitle").textContent=b.textContent;
-       $("chatSub").textContent=c.type==="group"?"گروه":"گفت‌وگوی خصوصی";
-       $("composer").classList.remove("hidden");
-       await loadMessages();subscribeMessages();
-     };
-     $("roomsList").append(b);
-   });
- }
- if(activeTab==="channels"||activeTab==="all") await loadChannels();
- if(!$("roomsList").children.length)$("roomsList").textContent="موردی برای نمایش وجود ندارد.";
+if(!user)return;
+$("roomsList").innerHTML='<div class="muted">در حال بارگذاری...</div>';
+const {data:members,error:e1}=await client.from("conversation_members").select("conversation_id").eq("user_id",user.id);
+if(e1){$("roomsList").textContent=e1.message;return}
+const ids=[...new Set((members||[]).map(m=>m.conversation_id))];
+$("roomsList").innerHTML="";
+if(ids.length){
+const {data:rooms,error:e2}=await client.from("conversations").select("id,name,type").in("id",ids);
+if(e2){$("roomsList").textContent=e2.message;return}
+const filtered=(rooms||[]).filter(c=>
+activeTab==="all"?(c.type==="group"||c.type==="private"):
+activeTab==="groups"?c.type==="group":
+activeTab==="private"?c.type==="private":false
+);
+filtered.forEach(c=>{
+const b=document.createElement("button");
+b.className="item";
+b.textContent=c.name||"گفت‌وگوی خصوصی";
+b.onclick=async()=>{
+activeConversation=c.id;
+activeChannel=null;
+$("appView").classList.add("chat-open");
+closeSettings();
+$("chatTitle").textContent=b.textContent;
+$("chatSub").textContent=c.type==="group"?"گروه":"گفت‌وگوی خصوصی";
+$("composer").classList.remove("hidden");
+await loadMessages();
+subscribeMessages();
+};
+$("roomsList").append(b);
+});
 }
+if(activeTab==="channels"||activeTab==="all")await loadChannels();
+if(!$("roomsList").children.length)$("roomsList").textContent="موردی برای نمایش وجود ندارد.";
+}
+
+/* دریافت پیام‌ها و اطلاعات پروفایل فرستنده */
 async function loadMessages(){
- $("messages").innerHTML="";
- if(!activeConversation)return;
- const currentId=activeConversation;
- const {data,error}=await client.from("messages").select("id,sender_id,content,created_at").eq("conversation_id",currentId).order("created_at",{ascending:true}).limit(100);
- if(error){$("messages").textContent=error.message;return}
- if(activeConversation!==currentId)return;
- (data||[]).forEach(renderMessage);$("messages").scrollTop=$("messages").scrollHeight;
+$("messages").innerHTML="";
+if(!activeConversation)return;
+const currentId=activeConversation;
+const {data,error}=await client.from("messages")
+.select("id,sender_id,content,created_at")
+.eq("conversation_id",currentId)
+.order("created_at",{ascending:true})
+.limit(100);
+if(error){$("messages").textContent=error.message;return}
+if(activeConversation!==currentId)return;
+await getPublicProfiles((data||[]).map(m=>m.sender_id));
+if(activeConversation!==currentId)return;
+for(const message of(data||[])){
+await renderMessage(message,currentId);
 }
-function renderMessage(m){
- if($("messages").querySelector('[data-message-id="'+m.id+'"]'))return;
- const d=document.createElement("div");d.className="bubble"+(m.sender_id===user.id?" mine":"");d.dataset.messageId=m.id;d.textContent=m.content;
- const small=document.createElement("small");small.textContent=new Date(m.created_at).toLocaleString("fa-IR");d.append(small);$("messages").append(d);
+$("messages").scrollTop=$("messages").scrollHeight;
 }
+
+/* ساخت حباب پیام همراه با عکس و نام کاربر */
+async function renderMessage(m,conversationId=activeConversation){
+if(activeConversation!==conversationId)return;
+if($("messages").querySelector('[data-message-id="'+m.id+'"]'))return;
+if(!profileCache.has(m.sender_id)){
+await getPublicProfiles([m.sender_id]);
+}
+if(activeConversation!==conversationId)return;
+if($("messages").querySelector('[data-message-id="'+m.id+'"]'))return;
+
+const person=profileCache.get(m.sender_id)||{
+id:m.sender_id,
+username:"کاربر",
+display_name:"کاربر",
+avatar_url:null
+};
+
+const row=document.createElement("div");
+row.className="message-row"+(m.sender_id===user.id?" mine":"");
+row.dataset.messageId=m.id;
+
+const personButton=document.createElement("button");
+personButton.className="message-person";
+personButton.type="button";
+
+const avatar=document.createElement("img");
+avatar.className="message-avatar";
+avatar.src=person.avatar_url||defaultAvatar();
+avatar.alt="عکس پروفایل";
+avatar.onerror=()=>{avatar.src=defaultAvatar()};
+
+const name=document.createElement("span");
+name.className="message-person-name";
+name.textContent=person.display_name||person.username||"کاربر";
+
+personButton.append(avatar,name);
+
+if(m.sender_id===user.id){
+personButton.disabled=true;
+personButton.title="پروفایل شما";
+}else{
+personButton.title="شروع گفت‌وگوی خصوصی";
+personButton.onclick=()=>openPrivate(person);
+}
+
+const bubble=document.createElement("div");
+bubble.className="bubble"+(m.sender_id===user.id?" mine":"");
+bubble.textContent=m.content;
+
+const small=document.createElement("small");
+small.textContent=new Date(m.created_at).toLocaleString("fa-IR");
+bubble.append(small);
+
+row.append(personButton,bubble);
+$("messages").append(row);
+}
+
 function subscribeMessages(){
- if(messageChannel)client.removeChannel(messageChannel);
- if(!activeConversation)return;
- const subscribedId=activeConversation;
- messageChannel=client.channel("messages-"+subscribedId).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+subscribedId},payload=>{
-   if(activeConversation===subscribedId)renderMessage(payload.new);
- }).subscribe();
+if(messageChannel)client.removeChannel(messageChannel);
+if(!activeConversation)return;
+const subscribedId=activeConversation;
+messageChannel=client.channel("messages-"+subscribedId)
+.on("postgres_changes",{
+event:"INSERT",
+schema:"public",
+table:"messages",
+filter:"conversation_id=eq."+subscribedId
+},async payload=>{
+if(activeConversation!==subscribedId)return;
+await renderMessage(payload.new,subscribedId);
+if(activeConversation===subscribedId){
+$("messages").scrollTop=$("messages").scrollHeight;
 }
+}).subscribe();
+}
+
 $("composer").onsubmit=async e=>{
- e.preventDefault();
- const input=$("messageInput"),content=input.value.trim();
- if(!content||!activeConversation)return;
- const conversationId=activeConversation,sendButton=$("composer").querySelector("button");
- sendButton.disabled=true;
- try{
-   const {data,error}=await client.from("messages").insert({conversation_id:conversationId,sender_id:user.id,content}).select("id,sender_id,content,created_at").single();
-   if(error)throw error;
-   if(activeConversation===conversationId&&data){renderMessage(data);$("messages").scrollTop=$("messages").scrollHeight}
-   input.value="";
- }catch(error){alert("ارسال پیام ناموفق بود: "+error.message)}
- finally{sendButton.disabled=false;input.focus()}
+e.preventDefault();
+const input=$("messageInput"),content=input.value.trim();
+if(!content||!activeConversation)return;
+const conversationId=activeConversation;
+const sendButton=$("composer").querySelector("button");
+sendButton.disabled=true;
+try{
+const {data,error}=await client.from("messages")
+.insert({conversation_id:conversationId,sender_id:user.id,content})
+.select("id,sender_id,content,created_at").single();
+if(error)throw error;
+if(activeConversation===conversationId&&data){
+await renderMessage(data,conversationId);
+$("messages").scrollTop=$("messages").scrollHeight;
+}
+input.value="";
+}catch(error){
+alert("ارسال پیام ناموفق بود: "+error.message);
+}finally{
+sendButton.disabled=false;
+input.focus();
+}
 };
-function openModal(mode){modalMode=mode;$("modalTitle").textContent=mode==="group"?"ساخت گروه جدید":"ساخت کانال عمومی";$("modalName").value="";$("modalDesc").value="";status("modalStatus","");$("modal").classList.remove("hidden")}
-$("createGroup").onclick=()=>openModal("group");$("createChannel").onclick=()=>openModal("channel");$("modalCancel").onclick=()=>$("modal").classList.add("hidden");
+
+function openModal(mode){
+modalMode=mode;
+$("modalTitle").textContent=mode==="group"?"ساخت گروه جدید":"ساخت کانال عمومی";
+$("modalName").value="";
+$("modalDesc").value="";
+status("modalStatus","");
+$("modal").classList.remove("hidden");
+}
+$("createGroup").onclick=()=>openModal("group");
+$("createChannel").onclick=()=>openModal("channel");
+$("modalCancel").onclick=()=>$("modal").classList.add("hidden");
+
 $("modalOk").onclick=async()=>{
- const name=$("modalName").value.trim();if(!name){status("modalStatus","نام را وارد کن.");return}
- $("modalOk").disabled=true;
- try{
-  if(modalMode==="group"){
-   const {data:c,error}=await client.from("conversations").insert({type:"group",name,created_by:user.id}).select().single();if(error)throw error;
-   const {error:e}=await client.from("conversation_members").insert({conversation_id:c.id,user_id:user.id});if(e)throw e;
-   activeConversation=c.id;activeChannel=null;$("appView").classList.add("chat-open");closeSettings();$("chatTitle").textContent=name;$("chatSub").textContent="گروه";$("composer").classList.remove("hidden");$("messages").innerHTML='<div class="empty">گروه ساخته شد. برای افزودن اعضا، مرحله بعد را تکمیل می‌کنیم.</div>';loadRooms();
-  }else{
-   const {data:c,error}=await client.from("channels").insert({name,description:$("modalDesc").value.trim(),owner_id:user.id,is_public:true}).select().single();if(error)throw error;
-   const {error:e}=await client.from("channel_members").insert({channel_id:c.id,user_id:user.id});if(e)throw e;
-   activeChannel=c.id;activeConversation=null;$("appView").classList.add("chat-open");closeSettings();$("chatTitle").textContent=name;$("chatSub").textContent="کانال عمومی";$("composer").classList.add("hidden");$("messages").innerHTML='<div class="empty">کانال ساخته شد. ارسال پست کانال هنوز فعال نشده است.</div>';
-  }
-  $("modal").classList.add("hidden");
- }catch(error){status("modalStatus",error.message)}
- finally{$("modalOk").disabled=false}
+const name=$("modalName").value.trim();
+if(!name){status("modalStatus","نام را وارد کن.");return}
+$("modalOk").disabled=true;
+try{
+if(modalMode==="group"){
+const {data:c,error}=await client.from("conversations")
+.insert({type:"group",name,created_by:user.id}).select().single();
+if(error)throw error;
+const {error:e}=await client.from("conversation_members")
+.insert({conversation_id:c.id,user_id:user.id});
+if(e)throw e;
+activeConversation=c.id;
+activeChannel=null;
+$("appView").classList.add("chat-open");
+closeSettings();
+$("chatTitle").textContent=name;
+$("chatSub").textContent="گروه";
+$("composer").classList.remove("hidden");
+$("messages").innerHTML='<div class="empty">گروه ساخته شد. برای افزودن اعضا، مرحله بعد را تکمیل می‌کنیم.</div>';
+loadRooms();
+}else{
+const {data:c,error}=await client.from("channels")
+.insert({name,description:$("modalDesc").value.trim(),owner_id:user.id,is_public:true})
+.select().single();
+if(error)throw error;
+const {error:e}=await client.from("channel_members")
+.insert({channel_id:c.id,user_id:user.id});
+if(e)throw e;
+activeChannel=c.id;
+activeConversation=null;
+$("appView").classList.add("chat-open");
+closeSettings();
+$("chatTitle").textContent=name;
+$("chatSub").textContent="کانال عمومی";
+$("composer").classList.add("hidden");
+$("messages").innerHTML='<div class="empty">کانال ساخته شد. ارسال پست کانال هنوز فعال نشده است.</div>';
+}
+$("modal").classList.add("hidden");
+}catch(error){
+status("modalStatus",error.message);
+}finally{
+$("modalOk").disabled=false;
+}
 };
+
 async function loadChannels(){
- const {data,error}=await client.from("channels").select("id,name,description").eq("is_public",true).limit(50);
- if(error){$("roomsList").textContent=error.message;return}
- if(activeTab==="channels"){const heading=document.createElement("div");heading.className="section-title";heading.textContent="کانال‌های عمومی";$("roomsList").append(heading);}
- (data||[]).forEach(c=>{const b=document.createElement("button");b.className="item";b.textContent="# "+c.name;b.onclick=async()=>{
-   const {error:e}=await client.from("channel_members").upsert({channel_id:c.id,user_id:user.id});if(e){alert(e.message);return}
-   $("chatTitle").textContent=c.name;$("chatSub").textContent="کانال عمومی";activeChannel=c.id;activeConversation=null;$("appView").classList.add("chat-open");closeSettings();$("composer").classList.add("hidden");$("messages").innerHTML='<div class="empty">نمایش و ارسال پست کانال هنوز فعال نشده است.</div>';
- };$("roomsList").append(b)});
+const {data,error}=await client.from("channels")
+.select("id,name,description").eq("is_public",true).limit(50);
+if(error){$("roomsList").textContent=error.message;return}
+if(activeTab==="channels"){
+const heading=document.createElement("div");
+heading.className="section-title";
+heading.textContent="کانال‌های عمومی";
+$("roomsList").append(heading);
 }
-document.querySelectorAll("#mainTabs [data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#mainTabs [data-tab]").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeTab=b.dataset.tab;$("ownTitle").textContent=activeTab==="all"?"همه":activeTab==="channels"?"کانال‌ها":activeTab==="groups"?"گروه‌های من":"گفت‌وگوهای من";loadRooms()});
+(data||[]).forEach(c=>{
+const b=document.createElement("button");
+b.className="item";
+b.textContent="# "+c.name;
+b.onclick=async()=>{
+const {error:e}=await client.from("channel_members")
+.upsert({channel_id:c.id,user_id:user.id});
+if(e){alert(e.message);return}
+$("chatTitle").textContent=c.name;
+$("chatSub").textContent="کانال عمومی";
+activeChannel=c.id;
+activeConversation=null;
+$("appView").classList.add("chat-open");
+closeSettings();
+$("composer").classList.add("hidden");
+$("messages").innerHTML='<div class="empty">نمایش و ارسال پست کانال هنوز فعال نشده است.</div>';
+};
+$("roomsList").append(b);
+});
+}
+
+document.querySelectorAll("#mainTabs [data-tab]").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("#mainTabs [data-tab]").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+activeTab=b.dataset.tab;
+$("ownTitle").textContent=
+activeTab==="all"?"همه":
+activeTab==="channels"?"کانال‌ها":
+activeTab==="groups"?"گروه‌های من":"گفت‌وگوهای من";
+loadRooms();
+});
+
 function startPresence(){
- if(presenceChannel)client.removeChannel(presenceChannel);
- presenceChannel=client.channel("online-users",{config:{presence:{key:user.id}}});
- presenceChannel.on("presence",{event:"sync"},()=>{}).subscribe(async s=>{if(s==="SUBSCRIBED")await presenceChannel.track({username:profile.username,online_at:new Date().toISOString()})});
+if(presenceChannel)client.removeChannel(presenceChannel);
+presenceChannel=client.channel("online-users",{config:{presence:{key:user.id}}});
+presenceChannel.on("presence",{event:"sync"},()=>{})
+.subscribe(async s=>{
+if(s==="SUBSCRIBED"){
+await presenceChannel.track({
+username:profile.username,
+online_at:new Date().toISOString()
+});
 }
-client.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;try{await loadProfile();showApp()}catch(e){showAuth()}}});
+});
+}
+
+client.auth.getSession().then(async({data})=>{
+if(data.session){
+user=data.session.user;
+try{
+await loadProfile();
+showApp();
+}catch(e){
+showAuth();
+}
+}
+});
 </script>
-</body></html>
+</body>
+</html>
