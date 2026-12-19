@@ -447,8 +447,31 @@ status("authStatus","حساب وارد شد اما پروفایل پیدا نش�
 }
 }
 
-$("signupBtn").onclick=()=>{$("authTitle").textContent="ساخت حساب";authenticate(true)};
-$("loginBtn").onclick=()=>authenticate(false);
+$("signupBtn").onclick=async()=>{
+  const btn=$("signupBtn");
+  btn.disabled=true;
+  $("authTitle").textContent="ساخت حساب";
+  status("authStatus","در حال ساخت حساب...");
+  try{
+    await authenticate(true);
+  }catch(error){
+    status("authStatus","خطا در ثبت‌نام: "+(error?.message||String(error)));
+  }finally{
+    btn.disabled=false;
+  }
+};
+$("loginBtn").onclick=async()=>{
+  const btn=$("loginBtn");
+  btn.disabled=true;
+  status("authStatus","در حال ورود...");
+  try{
+    await authenticate(false);
+  }catch(error){
+    status("authStatus","خطا در ورود: "+(error?.message||String(error)));
+  }finally{
+    btn.disabled=false;
+  }
+};
 
 $("logoutBtn").onclick=async()=>{
 if(messageChannel)await client.removeChannel(messageChannel);
