@@ -838,12 +838,13 @@ function renderMessageText(content,container){
   let lastIndex=0,match;
   while((match=idPattern.exec(content))!==null){
     if(match.index>lastIndex)container.append(document.createTextNode(content.slice(lastIndex,match.index)));
+    const matchedId = match[0]; // مقدار شناسه را قبل از پایان حلقه ذخیره می‌کنیم
     const link=document.createElement("button");
     link.type="button";
     link.className="message-id-link";
-    link.textContent=match[0];
+    link.textContent=matchedId;
     link.title="باز کردن گفت‌وگوی خصوصی با صاحب این شناسه";
-    link.onclick=()=>openPrivateByShortId(match[0]);
+    link.onclick=()=>openPrivateByShortId(matchedId);
     container.append(link);
     lastIndex=idPattern.lastIndex;
   }
