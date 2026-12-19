@@ -562,7 +562,10 @@ async function openPrivate(other){
   activeChannel=null;
   $("appView").classList.add("chat-open");
   closeSettings();
-  $("chatTitle").textContent=other.display_name||("@"+other.username);
+  const otherDisplayName=(other.display_name||"").trim();
+  const otherTitle=(otherDisplayName && otherDisplayName!=="گفتگوی خصوصی" && otherDisplayName!=="گفت‌وگوی خصوصی")
+    ?otherDisplayName:(other.username?"@"+other.username:"کاربر");
+  $("chatTitle").textContent=otherTitle;
   $("chatSub").textContent="گفت‌وگوی خصوصی";
   $("composer").classList.remove("hidden");
   await loadMessages();
@@ -615,52 +618,63 @@ groups.forEach(c=>{
 
 let privateRooms=visible.filter(c=>c.type==="private");
 if(privateRooms.length){
-  // پیوی خالیِ قدیمی در فهرست نشان داده نمی‌شود؛ پیوی تازه‌ساخته‌شده فقط هنگام باز بودنش دیده می‌شود.
+  // فقط پیوی‌هایی که پیام دارند (یا همین لحظه باز هستند) نمایش داده می‌شوند.
+  const roomIds=privateRooms.map(c=>c.id);
   const {data:privateMessages,error:messageError}=await client.from("messages")
-    .select("conversation_id").in("conversation_id",privateRooms.map(c=>c.id)).limit(500);
+    .select("conversation_id,created_at").in("conversation_id",roomIds).order("created_at",{ascending:false}).limit(1000);
   if(messageError){list.textContent=messageError.message;return;}
-  const conversationsWithMessages=new Set((privateMessages||[]).map(m=>m.conversation_id));
-  privateRooms=privateRooms.filter(c=>conversationsWithMessages.has(c.id)||c.id===activeConversation);
-  if(!privateRooms.length){
-    if(activeTab==="channels"||activeTab==="all")await loadChannels();
-    if(!list.children.length)list.textContent="موردی برای نمایش وجود ندارد.";
-    return;
+  const latestMessageByRoom=new Map();
+  (privateMessages||[]).forEach(m=>{
+    if(!latestMessageByRoom.has(m.conversation_id))latestMessageByRoom.set(m.conversation_id,m.created_at||"");
+  });
+  privateRooms=privateRooms.filter(c=>latestMessageByRoom.has(c.id)||c.id===activeConversation);
+
+  if(privateRooms.length){
+    const {data:allMembers,error:e3}=await client.from("conversation_members")
+      .select("conversation_id,user_id")
+      .in("conversation_id",privateRooms.map(c=>c.id));
+    if(e3){list.textContent=e3.message;return;}
+
+    const counterpartByConversation=new Map();
+    (allMembers||[]).forEach(m=>{
+      if(m.user_id!==user.id)counterpartByConversation.set(m.conversation_id,m.user_id);
+    });
+    const otherIds=[...new Set([...counterpartByConversation.values()])];
+    await getPublicProfiles(otherIds);
+
+    // اگر چند رکورد پیوی برای یک نفر وجود داشته باشد، فقط جدیدترین مورد نشان داده می‌شود.
+    const newestRoomByPerson=new Map();
+    privateRooms.forEach(c=>{
+      const otherId=counterpartByConversation.get(c.id);
+      if(!otherId)return;
+      const previous=newestRoomByPerson.get(otherId);
+      const currentTime=latestMessageByRoom.get(c.id)||c.created_at||"";
+      const previousTime=previous?(latestMessageByRoom.get(previous.id)||previous.created_at||""):"";
+      if(!previous||String(currentTime)>String(previousTime))newestRoomByPerson.set(otherId,c);
+    });
+
+    [...newestRoomByPerson.entries()].forEach(([otherId,c])=>{
+      const person=profileCache.get(otherId);
+      const displayName=(person?.display_name||"").trim();
+      const title=(displayName && displayName!=="گفتگوی خصوصی" && displayName!=="گفت‌وگوی خصوصی")
+        ?displayName:(person?.username?"@"+person.username:"کاربر");
+      const b=document.createElement("button");
+      b.className="item";
+      b.textContent=title;
+      b.onclick=async()=>{
+        activeConversation=c.id;
+        activeChannel=null;
+        $("appView").classList.add("chat-open");
+        closeSettings();
+        $("chatTitle").textContent=title;
+        $("chatSub").textContent="گفت‌وگوی خصوصی";
+        $("composer").classList.remove("hidden");
+        await loadMessages();
+        subscribeMessages();
+      };
+      list.append(b);
+    });
   }
-  const {data:allMembers,error:e3}=await client.from("conversation_members")
-    .select("conversation_id,user_id")
-    .in("conversation_id",privateRooms.map(c=>c.id));
-  if(e3){list.textContent=e3.message;return;}
-  const counterpartByConversation=new Map();
-  (allMembers||[]).forEach(m=>{
-    if(m.user_id!==user.id)counterpartByConversation.set(m.conversation_id,m.user_id);
-  });
-  const otherIds=[...new Set([...counterpartByConversation.values()])];
-  await getPublicProfiles(otherIds);
-  const shownUsers=new Set();
-  privateRooms.forEach(c=>{
-    const otherId=counterpartByConversation.get(c.id);
-    // گفتگوهای ناقص/بدون طرف مقابل در فهرست نمایش داده نمی‌شوند.
-    if(!otherId||shownUsers.has(otherId))return;
-    shownUsers.add(otherId);
-    const person=profileCache.get(otherId);
-    if(!person)return;
-    const title=person.display_name||(person.username?"@"+person.username:"کاربر");
-    const b=document.createElement("button");
-    b.className="item";
-    b.textContent=title;
-    b.onclick=async()=>{
-      activeConversation=c.id;
-      activeChannel=null;
-      $("appView").classList.add("chat-open");
-      closeSettings();
-      $("chatTitle").textContent=title;
-      $("chatSub").textContent="گفت‌وگوی خصوصی";
-      $("composer").classList.remove("hidden");
-      await loadMessages();
-      subscribeMessages();
-    };
-    list.append(b);
-  });
 }
 if(activeTab==="channels"||activeTab==="all")await loadChannels();
 if(!list.children.length)list.textContent="موردی برای نمایش وجود ندارد.";
