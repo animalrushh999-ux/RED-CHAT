@@ -71,6 +71,20 @@ header .muted{color:#c3c3cc}
 .auth-actions{display:flex;gap:8px;margin-top:12px}
 .auth-actions button{flex:1}
 label{font-size:13px;color:#d7d7df}
+ .chat-title-button{background:transparent;color:#fff;padding:0;border:0;border-radius:0;text-align:right;font-weight:700;font-size:16px}
+.chat-title-button.clickable{cursor:pointer}
+.profile-shade{position:fixed;inset:0;background:#0009;z-index:9}
+.user-profile-drawer{position:fixed;z-index:10;top:0;bottom:0;right:0;width:min(360px,88vw);background:#121218;border-left:1px solid var(--line);box-shadow:-8px 0 28px #0009;padding:18px;direction:rtl;overflow:auto}
+.user-profile-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+.user-profile-center{text-align:center;padding:26px 8px 18px}
+.user-profile-avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid var(--red);background:#25252e}
+.user-profile-name{font-size:19px;font-weight:bold;margin-top:12px}
+.user-profile-username{font-size:13px;color:var(--muted);margin-top:7px;direction:ltr}
+.user-profile-info{background:#0d0d12;border:1px solid var(--line);border-radius:10px;padding:13px;margin-top:12px}
+.user-profile-id{display:flex;align-items:center;gap:8px;margin-top:9px}
+.user-profile-id code{direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere;color:#fff;font-size:14px;flex:1}
+@media(max-width:750px){.user-profile-drawer{top:0;width:min(340px,90vw)}}
+
 .settings-shade{position:fixed;inset:0;background:#0009;z-index:5}
 .settings-drawer{position:fixed;z-index:6;top:62px;bottom:0;left:0;width:min(340px,88vw);background:#121218;box-shadow:5px 0 22px #0008;overflow:auto;padding:14px;direction:rtl;border-right:1px solid var(--line)}
 .drawer-title{display:flex;justify-content:space-between;align-items:center;padding:5px 2px 14px;border-bottom:1px solid var(--line);font-size:17px;font-weight:bold}
@@ -153,7 +167,7 @@ header .brand{font-size:19px}
 <div class="row">
 <button id="chatBack" aria-label="بازگشت">‹</button>
 <div>
-<strong id="chatTitle">به RED CHAT خوش آمدی</strong>
+<button id="chatTitle" class="chat-title-button">به RED CHAT خوش آمدی</button>
 <div id="chatSub" class="muted" style="font-size:12px;margin-top:5px">یک گفت‌وگو انتخاب کن</div>
 </div>
 </div>
@@ -205,6 +219,27 @@ header .brand{font-size:19px}
 <button id="logoutBtn" class="drawer-action danger">خروج از حساب</button>
 </aside>
 
+<div id="userProfileShade" class="profile-shade hidden"></div>
+<aside id="userProfileDrawer" class="user-profile-drawer hidden">
+  <div class="user-profile-head">
+    <strong>اطلاعات کاربر</strong>
+    <button id="userProfileClose" class="ghost" type="button">بستن</button>
+  </div>
+  <div class="user-profile-center">
+    <img id="userProfileAvatar" class="user-profile-avatar" alt="عکس پروفایل">
+    <div id="userProfileName" class="user-profile-name">کاربر</div>
+    <div id="userProfileUsername" class="user-profile-username"></div>
+  </div>
+  <div class="user-profile-info">
+    <div class="muted">شناسه کاربری</div>
+    <div class="user-profile-id">
+      <code id="userProfileId">در حال بارگذاری...</code>
+      <button id="copyUserProfileId" class="ghost" type="button">کپی</button>
+    </div>
+    <div id="userProfileStatus" class="status"></div>
+  </div>
+</aside>
+
 <div id="modal" class="modal hidden">
 <div class="modalbox">
 <h3 id="modalTitle"></h3>
@@ -225,7 +260,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_yw_BcWcieSCebOzdm6qgMg_IzYQ3dSI";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 
-let user=null, profile=null, activeTab="all", activeConversation=null, activeChannel=null, messageChannel=null, presenceChannel=null, modalMode=null;
+let user=null, profile=null, activeTab="all", activeConversation=null, activeChannel=null, messageChannel=null, presenceChannel=null, modalMode=null, activePrivatePerson=null;
 const profileCache = new Map();
 
 const alias = username => `${username.toLowerCase()}@redchat.invalid`;
@@ -346,7 +381,7 @@ profileCache.set(user.id,data);
 async function getPublicProfiles(ids){
 const missing=[...new Set(ids.filter(id=>id&&!profileCache.has(id)))];
 if(!missing.length)return;
-const {data,error}=await client.from("profiles").select("id,username,display_name,avatar_url").in("id",missing);
+const {data,error}=await client.from("profiles").select("*").in("id",missing);
 if(error){
 console.error("Profile loading error:",error.message);
 return;
@@ -479,6 +514,8 @@ if(presenceChannel)await client.removeChannel(presenceChannel);
 await client.auth.signOut();
 user=null;
 profile=null;
+activePrivatePerson=null;
+closeUserProfile();
 profileCache.clear();
 activeConversation=null;
 $("appView").classList.remove("chat-open");
@@ -497,6 +534,45 @@ async function getAuthenticatedUser(){
   user=data.user;
   return data.user;
 }
+function closeUserProfile(){
+  $("userProfileDrawer").classList.add("hidden");
+  $("userProfileShade").classList.add("hidden");
+}
+async function openUserProfile(){
+  if(!activePrivatePerson)return;
+  const person=activePrivatePerson;
+  $("userProfileDrawer").classList.remove("hidden");
+  $("userProfileShade").classList.remove("hidden");
+  $("userProfileAvatar").src=person.avatar_url||defaultAvatar();
+  $("userProfileName").textContent=person.display_name||person.username||"کاربر";
+  $("userProfileUsername").textContent=person.username?"@"+person.username:"";
+  $("userProfileId").textContent="در حال بارگذاری...";
+  status("userProfileStatus","");
+  if(!profileCache.has(person.id)||!profileCache.get(person.id)?.public_id){
+    await getPublicProfiles([person.id]);
+  }
+  const fresh=profileCache.get(person.id)||person;
+  const shortId=fresh.public_id||fresh.short_id||fresh.user_code||fresh.user_id_code||"";
+  $("userProfileAvatar").src=fresh.avatar_url||defaultAvatar();
+  $("userProfileName").textContent=fresh.display_name||fresh.username||"کاربر";
+  $("userProfileUsername").textContent=fresh.username?"@"+fresh.username:"";
+  if(shortId){
+    $("userProfileId").textContent=shortId;
+  }else{
+    $("userProfileId").textContent="شناسه پیدا نشد";
+    status("userProfileStatus","ستون شناسه کوتاه در پروفایل این کاربر پیدا نشد. نام ستون را بررسی می‌کنیم.");
+  }
+}
+$("chatTitle").onclick=()=>openUserProfile();
+$("userProfileClose").onclick=closeUserProfile;
+$("userProfileShade").onclick=closeUserProfile;
+$("copyUserProfileId").onclick=async()=>{
+  const value=$("userProfileId").textContent;
+  if(!value||value==="شناسه پیدا نشد"||value==="در حال بارگذاری...")return;
+  try{await navigator.clipboard.writeText(value);status("userProfileStatus","شناسه کپی شد.");}
+  catch(e){status("userProfileStatus","کپی خودکار ممکن نیست؛ شناسه را انتخاب و کپی کن.");}
+};
+
 async function openPrivate(other){
   if(!other || !other.id) return;
 
@@ -560,6 +636,9 @@ async function openPrivate(other){
 
   activeConversation=found.id;
   activeChannel=null;
+  activePrivatePerson=other;
+  closeUserProfile();
+  $("chatTitle").classList.add("clickable");
   $("appView").classList.add("chat-open");
   closeSettings();
   const otherDisplayName=(other.display_name||"").trim();
@@ -605,6 +684,9 @@ groups.forEach(c=>{
   b.onclick=async()=>{
     activeConversation=c.id;
     activeChannel=null;
+    activePrivatePerson=null;
+    closeUserProfile();
+    $("chatTitle").classList.remove("clickable");
     $("appView").classList.add("chat-open");
     closeSettings();
     $("chatTitle").textContent=b.textContent;
@@ -664,6 +746,9 @@ if(privateRooms.length){
       b.onclick=async()=>{
         activeConversation=c.id;
         activeChannel=null;
+        activePrivatePerson=person||{id:otherId,username:"کاربر"};
+        closeUserProfile();
+        $("chatTitle").classList.add("clickable");
         $("appView").classList.add("chat-open");
         closeSettings();
         $("chatTitle").textContent=title;
