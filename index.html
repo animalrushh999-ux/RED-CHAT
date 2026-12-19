@@ -546,7 +546,6 @@ async function openPrivate(other){
   subscribeMessages();
   loadRooms();
 }
-}
 if(!found){
 const {data:c,error}=await client.from("conversations").insert({type:"private",created_by:user.id}).select().single();
 if(error){alert("ساخت گفت‌وگو ناموفق: "+error.message);return}
