@@ -573,39 +573,97 @@ async function openPrivate(other){
 
 async function loadRooms(){
 if(!user)return;
-$("roomsList").innerHTML='<div class="muted">در حال بارگذاری...</div>';
-const {data:members,error:e1}=await client.from("conversation_members").select("conversation_id").eq("user_id",user.id);
-if(e1){$("roomsList").textContent=e1.message;return}
-const ids=[...new Set((members||[]).map(m=>m.conversation_id))];
-$("roomsList").innerHTML="";
-if(ids.length){
-const {data:rooms,error:e2}=await client.from("conversations").select("id,name,type").in("id",ids);
-if(e2){$("roomsList").textContent=e2.message;return}
-const filtered=(rooms||[]).filter(c=>
-activeTab==="all"?(c.type==="group"||c.type==="private"):
-activeTab==="groups"?c.type==="group":
-activeTab==="private"?c.type==="private":false
+const list=$("roomsList");
+list.innerHTML='<div class="muted">در حال بارگذاری...</div>';
+const {data:myMemberships,error:e1}=await client.from("conversation_members")
+  .select("conversation_id").eq("user_id",user.id);
+if(e1){list.textContent=e1.message;return;}
+const ids=[...new Set((myMemberships||[]).map(x=>x.conversation_id))];
+list.innerHTML="";
+if(!ids.length){
+  if(activeTab==="channels"||activeTab==="all")await loadChannels();
+  if(!list.children.length)list.textContent="موردی برای نمایش وجود ندارد.";
+  return;
+}
+const {data:rooms,error:e2}=await client.from("conversations")
+  .select("id,name,type,created_at").in("id",ids);
+if(e2){list.textContent=e2.message;return;}
+const visible=(rooms||[]).filter(c=>
+  activeTab==="all"?(c.type==="group"||c.type==="private"):
+  activeTab==="groups"?c.type==="group":
+  activeTab==="private"?c.type==="private":false
 );
-filtered.forEach(c=>{
-const b=document.createElement("button");
-b.className="item";
-b.textContent=c.name||"گفت‌وگوی خصوصی";
-b.onclick=async()=>{
-activeConversation=c.id;
-activeChannel=null;
-$("appView").classList.add("chat-open");
-closeSettings();
-$("chatTitle").textContent=b.textContent;
-$("chatSub").textContent=c.type==="group"?"گروه":"گفت‌وگوی خصوصی";
-$("composer").classList.remove("hidden");
-await loadMessages();
-subscribeMessages();
-};
-$("roomsList").append(b);
+
+const groups=visible.filter(c=>c.type==="group");
+groups.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="item";
+  b.textContent=c.name||"گروه";
+  b.onclick=async()=>{
+    activeConversation=c.id;
+    activeChannel=null;
+    $("appView").classList.add("chat-open");
+    closeSettings();
+    $("chatTitle").textContent=b.textContent;
+    $("chatSub").textContent="گروه";
+    $("composer").classList.remove("hidden");
+    await loadMessages();
+    subscribeMessages();
+  };
+  list.append(b);
 });
+
+let privateRooms=visible.filter(c=>c.type==="private");
+if(privateRooms.length){
+  // پیوی خالیِ قدیمی در فهرست نشان داده نمی‌شود؛ پیوی تازه‌ساخته‌شده فقط هنگام باز بودنش دیده می‌شود.
+  const {data:privateMessages,error:messageError}=await client.from("messages")
+    .select("conversation_id").in("conversation_id",privateRooms.map(c=>c.id)).limit(500);
+  if(messageError){list.textContent=messageError.message;return;}
+  const conversationsWithMessages=new Set((privateMessages||[]).map(m=>m.conversation_id));
+  privateRooms=privateRooms.filter(c=>conversationsWithMessages.has(c.id)||c.id===activeConversation);
+  if(!privateRooms.length){
+    if(activeTab==="channels"||activeTab==="all")await loadChannels();
+    if(!list.children.length)list.textContent="موردی برای نمایش وجود ندارد.";
+    return;
+  }
+  const {data:allMembers,error:e3}=await client.from("conversation_members")
+    .select("conversation_id,user_id")
+    .in("conversation_id",privateRooms.map(c=>c.id));
+  if(e3){list.textContent=e3.message;return;}
+  const counterpartByConversation=new Map();
+  (allMembers||[]).forEach(m=>{
+    if(m.user_id!==user.id)counterpartByConversation.set(m.conversation_id,m.user_id);
+  });
+  const otherIds=[...new Set([...counterpartByConversation.values()])];
+  await getPublicProfiles(otherIds);
+  const shownUsers=new Set();
+  privateRooms.forEach(c=>{
+    const otherId=counterpartByConversation.get(c.id);
+    // گفتگوهای ناقص/بدون طرف مقابل در فهرست نمایش داده نمی‌شوند.
+    if(!otherId||shownUsers.has(otherId))return;
+    shownUsers.add(otherId);
+    const person=profileCache.get(otherId);
+    if(!person)return;
+    const title=person.display_name||(person.username?"@"+person.username:"کاربر");
+    const b=document.createElement("button");
+    b.className="item";
+    b.textContent=title;
+    b.onclick=async()=>{
+      activeConversation=c.id;
+      activeChannel=null;
+      $("appView").classList.add("chat-open");
+      closeSettings();
+      $("chatTitle").textContent=title;
+      $("chatSub").textContent="گفت‌وگوی خصوصی";
+      $("composer").classList.remove("hidden");
+      await loadMessages();
+      subscribeMessages();
+    };
+    list.append(b);
+  });
 }
 if(activeTab==="channels"||activeTab==="all")await loadChannels();
-if(!$("roomsList").children.length)$("roomsList").textContent="موردی برای نمایش وجود ندارد.";
+if(!list.children.length)list.textContent="موردی برای نمایش وجود ندارد.";
 }
 
 /* دریافت پیام‌ها و اطلاعات پروفایل فرستنده */
@@ -721,6 +779,7 @@ await renderMessage(data,conversationId);
 $("messages").scrollTop=$("messages").scrollHeight;
 }
 input.value="";
+await loadRooms();
 }catch(error){
 alert("ارسال پیام ناموفق بود: "+error.message);
 }finally{
