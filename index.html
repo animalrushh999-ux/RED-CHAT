@@ -462,18 +462,89 @@ $("appView").classList.remove("chat-open");
 closeSettings();
 showAuth();
 };
+async function getAuthenticatedUser(){
+  const {data,error}=await client.auth.getUser();
 
+  if(error) throw error;
+
+  if(!data || !data.user){
+    throw new Error("نشست ورود معتبر نیست؛ خارج شو و دوباره وارد حساب شو.");
+  }
+
+  user=data.user;
+  return data.user;
+}
 async function openPrivate(other){
-if(!other||!other.id||other.id===user.id)return;
-const {data:mine,error:e1}=await client.from("conversation_members").select("conversation_id").eq("user_id",user.id);
-if(e1){alert(e1.message);return}
-const ids=(mine||[]).map(x=>x.conversation_id);
-let found=null;
-if(ids.length){
-const {data:members}=await client.from("conversation_members").select("conversation_id").eq("user_id",other.id).in("conversation_id",ids);
-if(members?.length){
-const {data:rooms}=await client.from("conversations").select("*").in("id",members.map(m=>m.conversation_id)).eq("type","private");
-if(rooms?.length)found=rooms[0];
+  if(!other || !other.id) return;
+
+  let authUser;
+  try {
+    const {data,error}=await client.auth.getUser();
+    if(error) throw error;
+    if(!data.user) throw new Error("لطفاً دوباره وارد حساب شو.");
+    authUser=data.user;
+    user=authUser;
+  } catch(e) {
+    alert(e.message);
+    return;
+  }
+
+  if(other.id===authUser.id) return;
+
+  const {data:mine,error:e1}=await client.from("conversation_members")
+    .select("conversation_id")
+    .eq("user_id",authUser.id);
+
+  if(e1){alert(e1.message);return;}
+
+  const ids=(mine||[]).map(x=>x.conversation_id);
+  let found=null;
+
+  if(ids.length){
+    const {data:members,error:e2}=await client.from("conversation_members")
+      .select("conversation_id")
+      .eq("user_id",other.id)
+      .in("conversation_id",ids);
+
+    if(e2){alert(e2.message);return;}
+
+    if(members?.length){
+      const {data:rooms,error:e3}=await client.from("conversations")
+        .select("*")
+        .in("id",members.map(m=>m.conversation_id))
+        .eq("type","private");
+
+      if(e3){alert(e3.message);return;}
+      if(rooms?.length) found=rooms[0];
+    }
+  }
+
+  if(!found){
+    const {data:c,error}=await client.from("conversations")
+      .insert({type:"private",created_by:authUser.id})
+      .select().single();
+
+    if(error){alert("خطا در ساخت گفت‌وگو: "+error.message);return;}
+
+    const {error:meErr}=await client.from("conversation_members").insert([
+      {conversation_id:c.id,user_id:authUser.id},
+      {conversation_id:c.id,user_id:other.id}
+    ]);
+
+    if(meErr){alert("خطا در افزودن اعضا: "+meErr.message);return;}
+    found=c;
+  }
+
+  activeConversation=found.id;
+  activeChannel=null;
+  $("appView").classList.add("chat-open");
+  closeSettings();
+  $("chatTitle").textContent=other.display_name||("@"+other.username);
+  $("chatSub").textContent="گفت‌وگوی خصوصی";
+  $("composer").classList.remove("hidden");
+  await loadMessages();
+  subscribeMessages();
+  loadRooms();
 }
 }
 if(!found){
@@ -674,37 +745,54 @@ if(!name){status("modalStatus","نام را وارد کن.");return}
 $("modalOk").disabled=true;
 try{
 if(modalMode==="group"){
-const {data:c,error}=await client.from("conversations")
-.insert({type:"group",name,created_by:user.id}).select().single();
-if(error)throw error;
-const {error:e}=await client.from("conversation_members")
-.insert({conversation_id:c.id,user_id:user.id});
-if(e)throw e;
-activeConversation=c.id;
-activeChannel=null;
-$("appView").classList.add("chat-open");
-closeSettings();
-$("chatTitle").textContent=name;
-$("chatSub").textContent="گروه";
-$("composer").classList.remove("hidden");
-$("messages").innerHTML='<div class="empty">گروه ساخته شد. برای افزودن اعضا، مرحله بعد را تکمیل می‌کنیم.</div>';
-loadRooms();
+  const {data:authData,error:authError}=await client.auth.getUser();
+  if(authError)throw authError;
+  if(!authData.user)throw new Error("لطفاً دوباره وارد حساب شو.");
+
+  const authUser=authData.user;
+  user=authUser;
+
+  const {data:c,error}=await client.from("conversations")
+    .insert({type:"group",name,created_by:authUser.id})
+    .select().single();
+
+  if(error)throw error;
+
+  const {error:e}=await client.from("conversation_members")
+    .insert({conversation_id:c.id,user_id:authUser.id});
+
+  if(e)throw e;
+
+  activeConversation=c.id;
+  activeChannel=null;
+  $("appView").classList.add("chat-open");
+  closeSettings();
+  $("chatTitle").textContent=name;
+  $("chatSub").textContent="گروه";
+  $("composer").classList.remove("hidden");
+  $("messages").innerHTML='<div class="empty">گروه ساخته شد. برای افزودن اعضا، مرحله بعد را تکمیل می‌کنیم.</div>';
+  loadRooms();
+
 }else{
-const {data:c,error}=await client.from("channels")
-.insert({name,description:$("modalDesc").value.trim(),owner_id:user.id,is_public:true})
-.select().single();
-if(error)throw error;
-const {error:e}=await client.from("channel_members")
-.insert({channel_id:c.id,user_id:user.id});
-if(e)throw e;
-activeChannel=c.id;
-activeConversation=null;
-$("appView").classList.add("chat-open");
-closeSettings();
-$("chatTitle").textContent=name;
-$("chatSub").textContent="کانال عمومی";
-$("composer").classList.add("hidden");
-$("messages").innerHTML='<div class="empty">کانال ساخته شد. ارسال پست کانال هنوز فعال نشده است.</div>';
+  const {data:c,error}=await client.from("channels")
+    .insert({name,description:$("modalDesc").value.trim(),owner_id:user.id,is_public:true})
+    .select().single();
+
+  if(error)throw error;
+
+  const {error:e}=await client.from("channel_members")
+    .insert({channel_id:c.id,user_id:user.id});
+
+  if(e)throw e;
+
+  activeChannel=c.id;
+  activeConversation=null;
+  $("appView").classList.add("chat-open");
+  closeSettings();
+  $("chatTitle").textContent=name;
+  $("chatSub").textContent="کانال عمومی";
+  $("composer").classList.add("hidden");
+  $("messages").innerHTML='<div class="empty">کانال ساخته شد. ارسال پست کانال هنوز فعال نشده است.</div>';
 }
 $("modal").classList.add("hidden");
 }catch(error){
