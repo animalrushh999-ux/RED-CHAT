@@ -474,7 +474,7 @@ async function getAuthenticatedUser(){
   user=data.user;
   return data.user;
 }
-async function openPrivate(other){
+async async function openPrivate(other){
   if(!other || !other.id) return;
 
   let authUser;
