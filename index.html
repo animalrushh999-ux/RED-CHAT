@@ -575,84 +575,72 @@ $("copyUserProfileId").onclick=async()=>{
 };
 
 async function openPrivate(other){
-  if(!other || !other.id) return;
-
-  let authUser;
-  try {
-    const {data,error}=await client.auth.getUser();
-    if(error) throw error;
-    if(!data.user) throw new Error("لطفاً دوباره وارد حساب شو.");
-    authUser=data.user;
-    user=authUser;
-  } catch(e) {
-    alert(e.message);
+  if(!other || !other.id){
+    alert("اطلاعات این کاربر کامل نیست.");
     return;
   }
-
-  if(other.id===authUser.id) return;
-
-  const {data:mine,error:e1}=await client.from("conversation_members")
-    .select("conversation_id")
-    .eq("user_id",authUser.id);
-
-  if(e1){alert(e1.message);return;}
-
-  const ids=(mine||[]).map(x=>x.conversation_id);
-  let found=null;
-
-  if(ids.length){
-    const {data:members,error:e2}=await client.from("conversation_members")
-      .select("conversation_id")
-      .eq("user_id",other.id)
-      .in("conversation_id",ids);
-
-    if(e2){alert(e2.message);return;}
-
-    if(members?.length){
-      const {data:rooms,error:e3}=await client.from("conversations")
-        .select("*")
-        .in("id",members.map(m=>m.conversation_id))
-        .eq("type","private");
-
-      if(e3){alert(e3.message);return;}
-      if(rooms?.length) found=rooms[0];
+  try{
+    const {data:authData,error:authError}=await client.auth.getUser();
+    if(authError)throw new Error("بررسی ورود ناموفق بود: "+authError.message);
+    if(!authData.user)throw new Error("لطفاً دوباره وارد حساب شو.");
+    const authUser=authData.user;
+    user=authUser;
+    if(other.id===authUser.id){
+      alert("این شناسه متعلق به حساب خودت است.");
+      return;
     }
+
+    const {data:mine,error:e1}=await client.from("conversation_members")
+      .select("conversation_id").eq("user_id",authUser.id);
+    if(e1)throw new Error("خواندن گفت‌وگوهای خودت ناموفق بود: "+e1.message);
+
+    const ids=(mine||[]).map(x=>x.conversation_id);
+    let found=null;
+    if(ids.length){
+      const {data:members,error:e2}=await client.from("conversation_members")
+        .select("conversation_id").eq("user_id",other.id).in("conversation_id",ids);
+      if(e2)throw new Error("بررسی گفت‌وگوی قبلی ناموفق بود: "+e2.message);
+      if(members?.length){
+        const {data:rooms,error:e3}=await client.from("conversations")
+          .select("*").in("id",members.map(m=>m.conversation_id)).eq("type","private");
+        if(e3)throw new Error("خواندن گفت‌وگوی خصوصی ناموفق بود: "+e3.message);
+        if(rooms?.length)found=rooms[0];
+      }
+    }
+
+    if(!found){
+      const {data:c,error}=await client.from("conversations")
+        .insert({type:"private",created_by:authUser.id}).select().single();
+      if(error)throw new Error("ساخت گفت‌وگوی خصوصی ناموفق بود: "+error.message);
+      const {error:meErr}=await client.from("conversation_members").insert([
+        {conversation_id:c.id,user_id:authUser.id},
+        {conversation_id:c.id,user_id:other.id}
+      ]);
+      if(meErr)throw new Error("افزودن اعضای گفت‌وگو ناموفق بود: "+meErr.message);
+      found=c;
+    }
+
+    activeConversation=found.id;
+    activeChannel=null;
+    activePrivatePerson=other;
+    closeUserProfile();
+    $("chatTitle").classList.add("clickable");
+    $("appView").classList.add("chat-open");
+    closeSettings();
+    const otherDisplayName=(other.display_name||"").trim();
+    const otherTitle=(otherDisplayName && otherDisplayName!=="گفتگوی خصوصی" && otherDisplayName!=="گفت‌وگوی خصوصی")
+      ?otherDisplayName:(other.username?"@"+other.username:"کاربر");
+    $("chatTitle").textContent=otherTitle;
+    $("chatSub").textContent="گفت‌وگوی خصوصی";
+    $("composer").classList.remove("hidden");
+    await loadMessages();
+    subscribeMessages();
+    loadRooms();
+  }catch(e){
+    console.error("openPrivate failed:",e);
+    alert("باز کردن گفت‌وگوی خصوصی ناموفق بود:\n"+(e.message||String(e)));
   }
-
-  if(!found){
-    const {data:c,error}=await client.from("conversations")
-      .insert({type:"private",created_by:authUser.id})
-      .select().single();
-
-    if(error){alert("خطا در ساخت گفت‌وگو: "+error.message);return;}
-
-    const {error:meErr}=await client.from("conversation_members").insert([
-      {conversation_id:c.id,user_id:authUser.id},
-      {conversation_id:c.id,user_id:other.id}
-    ]);
-
-    if(meErr){alert("خطا در افزودن اعضا: "+meErr.message);return;}
-    found=c;
-  }
-
-  activeConversation=found.id;
-  activeChannel=null;
-  activePrivatePerson=other;
-  closeUserProfile();
-  $("chatTitle").classList.add("clickable");
-  $("appView").classList.add("chat-open");
-  closeSettings();
-  const otherDisplayName=(other.display_name||"").trim();
-  const otherTitle=(otherDisplayName && otherDisplayName!=="گفتگوی خصوصی" && otherDisplayName!=="گفت‌وگوی خصوصی")
-    ?otherDisplayName:(other.username?"@"+other.username:"کاربر");
-  $("chatTitle").textContent=otherTitle;
-  $("chatSub").textContent="گفت‌وگوی خصوصی";
-  $("composer").classList.remove("hidden");
-  await loadMessages();
-  subscribeMessages();
-  loadRooms();
 }
-
 
 async function loadRooms(){
 if(!user)return;
@@ -863,18 +851,34 @@ function renderMessageText(content,container){
 }
 
 async function openPrivateByShortId(shortId){
-  const normalized=String(shortId||"").trim();
-  if(!/^[A-Za-z0-9]{10}$/.test(normalized))return;
+  const normalized=String(shortId||"").trim().toUpperCase();
+  if(!/^[A-Z0-9]{10}$/.test(normalized)){
+    alert("فرمت شناسه معتبر نیست.");
+    return;
+  }
   try{
+    if(!user){
+      const {data:authData,error:authError}=await client.auth.getUser();
+      if(authError)throw new Error("بررسی ورود ناموفق بود: "+authError.message);
+      if(!authData.user)throw new Error("ابتدا وارد حساب شو.");
+      user=authData.user;
+    }
     const {data:person,error}=await client.from("profiles")
-      .select("*").ilike("public_id",normalized).maybeSingle();
-    if(error)throw error;
-    if(!person){alert("کاربری با این شناسه پیدا نشد.");return;}
+      .select("*").eq("public_id",normalized).maybeSingle();
+    if(error)throw new Error("خطا در جست‌وجوی شناسه در profiles: "+error.message);
+    if(!person){
+      alert("شناسه در جدول profiles پیدا نشد یا دسترسی خواندن پروفایل این کاربر وجود ندارد. شناسه: "+normalized);
+      return;
+    }
+    if(person.id===user.id){
+      alert("این شناسه متعلق به حساب خودت است.");
+      return;
+    }
     profileCache.set(person.id,person);
-    if(person.id===user.id){alert("این شناسه متعلق به حساب خودت است.");return;}
     await openPrivate(person);
   }catch(error){
-    alert("پیدا کردن کاربر ناموفق بود: "+(error.message||String(error)));
+    console.error("openPrivateByShortId failed:",error);
+    alert("خطا هنگام باز کردن شناسه:\n"+(error.message||String(error)));
   }
 }
 
