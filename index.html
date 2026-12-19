@@ -474,7 +474,7 @@ async function getAuthenticatedUser(){
   user=data.user;
   return data.user;
 }
-async async function openPrivate(other){
+async function openPrivate(other){
   if(!other || !other.id) return;
 
   let authUser;
@@ -546,27 +546,7 @@ async async function openPrivate(other){
   subscribeMessages();
   loadRooms();
 }
-if(!found){
-const {data:c,error}=await client.from("conversations").insert({type:"private",created_by:user.id}).select().single();
-if(error){alert("ساخت گفت‌وگو ناموفق: "+error.message);return}
-const {error:meErr}=await client.from("conversation_members").insert([
-{conversation_id:c.id,user_id:user.id},
-{conversation_id:c.id,user_id:other.id}
-]);
-if(meErr){alert("افزودن اعضا ناموفق: "+meErr.message);return}
-found=c;
-}
-activeConversation=found.id;
-activeChannel=null;
-$("appView").classList.add("chat-open");
-closeSettings();
-$("chatTitle").textContent=other.display_name||("@"+other.username);
-$("chatSub").textContent="گفت‌وگوی خصوصی";
-$("composer").classList.remove("hidden");
-await loadMessages();
-subscribeMessages();
-loadRooms();
-}
+
 
 async function loadRooms(){
 if(!user)return;
