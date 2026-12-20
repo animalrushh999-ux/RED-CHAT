@@ -580,11 +580,14 @@ function jump(id){
   e.classList.add('flash');
   setTimeout(()=>e.classList.remove('flash'),1300);
 }
+let rmQ=false,rqQ=false;
+function queueMsgs(){if(rmQ)return;rmQ=true;requestAnimationFrame(()=>{rmQ=false;renderMsgs()})}
+function queueRooms(){if(rqQ)return;rqQ=true;requestAnimationFrame(()=>{rqQ=false;renderRooms()})}
 function addMsg(r,m){
   const arr=threads.get(r.id)||[];
   if(arr.some(x=>x.id===m.id))return;
   arr.push(m);threads.set(r.id,arr);
-  if(cur&&cur.id===r.id)renderMsgs();
+  if(cur&&cur.id===r.id)queueMsgs();
 }
 
 /* ---------- ارتباط زنده ---------- */
@@ -603,7 +606,7 @@ function subscribeRoom(){
     .on('postgres_changes',{event:'UPDATE',schema:'public',table,filter:col+'=eq.'+r.id},p=>{
       if(cur?.id!==r.id)return;
       const x=msgsOf().find(z=>z.id===p.new.id);
-      if(x){x.content=p.new.content;x.edited_at=p.new.edited_at;renderMsgs()}
+      if(x){x.content=p.new.content;x.edited_at=p.new.edited_at;queueMsgs()}
     })
     .on('broadcast',{event:'typing'},p=>{
       if(p.payload?.uid===me.id||cur?.id!==r.id)return;
@@ -618,13 +621,21 @@ function subscribeRoom(){
 function sendSeen(){
   if(roomReady&&cur&&cur.kind!=='channel')roomCh.send({type:'broadcast',event:'seen',payload:{uid:me.id,ts:new Date().toISOString()}});
 }
+function bumpRoom(m){
+  const r=rooms.find(x=>x.id===m.conversation_id);
+  if(!r){scheduleRooms();return}
+  r.last={created_at:m.created_at,sender_id:m.sender_id,content:m.content};
+  if(m.sender_id!==me.id&&!(cur&&cur.id===r.id))r.unread=(r.unread||0)+1;
+  if(!profCache.has(m.sender_id))getProfiles([m.sender_id]).then(queueRooms);
+  queueRooms();
+}
 function startInbox(){
   if(inboxCh)db.removeChannel(inboxCh);
   inboxCh=db.channel('inbox-'+me.id)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{
       const m=p.new;
       if(m&&m.sender_id!==me.id&&cur?.id!==m.conversation_id&&!muted.has(m.conversation_id))beep();
-      scheduleRooms();
+      if(m)bumpRoom(m);else scheduleRooms();
     })
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'channel_messages'},()=>scheduleRooms())
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'announcements'},p=>showAnnouncement(p.new))
@@ -637,8 +648,11 @@ function startPresence(){
   if(presCh)db.removeChannel(presCh);
   presCh=db.channel('online-users',{config:{presence:{key:me.id}}})
     .on('presence',{event:'sync'},()=>{
-      online.clear();Object.keys(presCh.presenceState()).forEach(k=>online.add(k));
-      renderRooms();renderHead();
+      const next=new Set(Object.keys(presCh.presenceState()));
+      const same=next.size===online.size&&[...next].every(k=>online.has(k));
+      if(same)return;
+      online.clear();next.forEach(k=>online.add(k));
+      queueRooms();renderHead();
     })
     .subscribe(async s=>{if(s==='SUBSCRIBED')await presCh.track({username:prof.username,online_at:new Date().toISOString()})});
 }
@@ -682,7 +696,7 @@ async function send(){
       addMsg(r,data);
     }
     inp.value='';inp.style.height='42px';
-    reply=null;setReplyBar();renderMsgs();scheduleRooms();
+    reply=null;setReplyBar();renderMsgs();
   }catch(e){alert(t('fail')+e.message)}
   finally{$('sb').disabled=false;inp.focus()}
 }
