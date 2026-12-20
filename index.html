@@ -134,7 +134,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   </div>
 </div>
 
-<div id="ann" class="ann" hidden><span id="annTxt"></span><button class="ib" id="annX" aria-label="close">✕</button></div>
+<div id="ann" class="ann" hidden><span id="annTxt"></span><span><button class="ib" id="annDel" aria-label="delete" title="حذف برای همه" hidden>🗑</button><button class="ib" id="annX" aria-label="close">✕</button></span></div>
 <div id="app" hidden>
   <aside>
     <div class="top">
@@ -236,8 +236,8 @@ en:{search:'Search',tAll:'All',tPriv:'Chats',tGroup:'Groups',tChan:'Channels',ne
 };
 Object.assign(TX.fa,{adminPanel:'پنل مدیریت',tab_stats:'آمار',tab_users:'کاربرها',tab_reports:'گزارش‌ها',tab_roles:'درجه‌ها',st_users:'کاربر',st_groups:'گروه',st_private:'چت خصوصی',st_channels:'کانال',st_messages:'پیام (گفتگوها)',st_channel_posts:'پست کانال',st_restricted:'کاربر محدود',st_reports_open:'گزارش باز',restrict:'محدود کردن',unrestrict:'رفع محدودیت',restricted:'محدود',protected:'قابل تغییر نیست',newPw:'رمز جدید',setPw:'ثبت رمز',pwSaved:'رمز ذخیره شد.',delAcc:'حذف اکانت',confirmDel:'اکانت این کاربر و همه‌ی داده‌هاش حذف بشه؟ برگشتی ندارد.',noReports:'گزارشی نیست.',resolve:'حل شد',report:'گزارش',reportDesc:'به مدیران خبر داده می‌شود',reported:'گزارش ثبت شد.',rs_spam:'هرزنامه',rs_abuse:'توهین یا آزار',rs_other:'دلیل دیگر',restrictedBar:'حساب تو محدود شده و نمی‌تونی پیام بفرستی.',ab_stats:'آمار کلی',ab_users:'جستجو و محدود کردن کاربرها',ab_reports:'دیدن و بستن گزارش‌ها',ab_accounts:'ریست رمز و حذف اکانت',ab_delete_group_msgs:'حذف پیام دیگران در گروه‌ها'});
 Object.assign(TX.en,{adminPanel:'Admin panel',tab_stats:'Stats',tab_users:'Users',tab_reports:'Reports',tab_roles:'Roles',st_users:'Users',st_groups:'Groups',st_private:'Private chats',st_channels:'Channels',st_messages:'Messages (chats)',st_channel_posts:'Channel posts',st_restricted:'Restricted users',st_reports_open:'Open reports',restrict:'Restrict',unrestrict:'Lift restriction',restricted:'restricted',protected:'Protected',newPw:'New password',setPw:'Set password',pwSaved:'Password saved.',delAcc:'Delete account',confirmDel:'Delete this account and all its data? This cannot be undone.',noReports:'No reports.',resolve:'Resolve',report:'Report',reportDesc:'Notifies the admins',reported:'Report sent.',rs_spam:'Spam',rs_abuse:'Abuse or harassment',rs_other:'Other reason',restrictedBar:'Your account is restricted and you cannot send messages.',ab_stats:'Overall stats',ab_users:'Search and restrict users',ab_reports:'View and resolve reports',ab_accounts:'Reset passwords and delete accounts',ab_delete_group_msgs:'Delete others\' messages in groups'});
-Object.assign(TX.fa,{chOff:'کانال‌ها فعلاً غیرفعال هستن.',tab_announce:'اعلان و تنظیمات',ab_announce:'ارسال اعلان سراسری',annSend:'ارسال اعلان',annPh:'متن اعلان…',annSent:'اعلان ارسال شد.',chToggle:'کانال‌ها',on:'روشن',off:'خاموش',chSwitch:'تغییر وضعیت کانال‌ها',annOpen:'بستن'});
-Object.assign(TX.en,{chOff:'Channels are disabled for now.',tab_announce:'Announcements & settings',ab_announce:'Send global announcements',annSend:'Send announcement',annPh:'Announcement text…',annSent:'Announcement sent.',chToggle:'Channels',on:'On',off:'Off',chSwitch:'Toggle channels',annOpen:'Close'});
+Object.assign(TX.fa,{annDelConf:'این اعلان برای همه‌ی کاربرها حذف بشه؟',annDelBtn:'حذف برای همه',annRecent:'اعلان‌های اخیر',chOff:'کانال‌ها فعلاً غیرفعال هستن.',tab_announce:'اعلان و تنظیمات',ab_announce:'ارسال اعلان سراسری',annSend:'ارسال اعلان',annPh:'متن اعلان…',annSent:'اعلان ارسال شد.',chToggle:'کانال‌ها',on:'روشن',off:'خاموش',chSwitch:'تغییر وضعیت کانال‌ها',annOpen:'بستن'});
+Object.assign(TX.en,{annDelConf:'Delete this announcement for everyone?',annDelBtn:'Delete for everyone',annRecent:'Recent announcements',chOff:'Channels are disabled for now.',tab_announce:'Announcements & settings',ab_announce:'Send global announcements',annSend:'Send announcement',annPh:'Announcement text…',annSent:'Announcement sent.',chToggle:'Channels',on:'On',off:'Off',chSwitch:'Toggle channels',annOpen:'Close'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -628,6 +628,9 @@ function startInbox(){
     })
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'channel_messages'},()=>scheduleRooms())
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'announcements'},p=>showAnnouncement(p.new))
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'announcements'},p=>{
+      if(curAnn&&p.old&&p.old.id===curAnn.id){$('ann').hidden=true;curAnn=null;loadAnnouncement()}
+    })
     .subscribe();
 }
 function startPresence(){
@@ -976,12 +979,40 @@ function applyChannelUI(){
   if(!chOn&&filter==='channels'){filter='all';document.querySelectorAll('#tabs .tab').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.f==='all')))}
   renderRooms();
 }
+let curAnn=null;
 async function showAnnouncement(a){
   if(!a||!me)return;
   if(localStorage['rc_ann_'+me.id]===a.id)return;
+  curAnn=a;
   $('annTxt').textContent=a.body;
   $('ann').hidden=false;
+  $('annDel').hidden=!hasAb('announce');
   $('annX').onclick=()=>{localStorage['rc_ann_'+me.id]=a.id;$('ann').hidden=true};
+  $('annDel').onclick=()=>deleteAnnouncement(a.id);
+}
+async function deleteAnnouncement(id){
+  if(!confirm(t('annDelConf')))return;
+  const {error}=await db.from('announcements').delete().eq('id',id);
+  if(error)return alert(t('fail')+error.message);
+  if(curAnn&&curAnn.id===id){$('ann').hidden=true;curAnn=null}
+  loadAnnList();
+}
+function loadAnnList(){
+  const box=$('annList');
+  if(!box)return;
+  db.from('announcements').select('id,body,created_at').order('created_at',{ascending:false}).limit(10).then(({data,error})=>{
+    box.innerHTML='';
+    if(error)return box.append(errBox(error.message));
+    if(!(data||[]).length)return box.append(el('div','mu',t('nothing')));
+    data.forEach(a=>{
+      const c=stackCard();
+      c.append(el('span',null,a.body),el('span','mu',tm(a.created_at)));
+      const d=el('button','chip danger',t('annDelBtn'));
+      d.onclick=()=>deleteAnnouncement(a.id);
+      c.append(d);
+      box.append(c);
+    });
+  });
 }
 async function loadAnnouncement(){
   const {data}=await db.from('announcements').select('*').order('created_at',{ascending:false}).limit(1);
@@ -1021,6 +1052,10 @@ function admAnnounce(b){
   };
   card.append(ta,send);
   b.append(card);
+  const lh=el('b',null,t('annRecent'));
+  const lb=el('div');lb.id='annList';
+  b.append(lh,lb);
+  loadAnnList();
   if(isOwner){
     const c2=stackCard();
     c2.append(el('b',null,t('chToggle')+': '+(chOn?t('on'):t('off'))));
