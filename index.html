@@ -1153,7 +1153,9 @@ async function admRoles(b){
 }
 function sendReport(target,reason){
   db.from('reports').insert({reporter_id:me.id,target_id:target,reason}).then(({error})=>{
-    alert(error?t('fail')+error.message:t('reported'));
+    if(error)console.error('report error:',error);
+    const info=error?[error.message,error.code,error.details,error.hint].filter(Boolean).join(' | '):'';
+    alert(error?t('fail')+info:t('reported'));
   });
 }
 
