@@ -269,6 +269,7 @@ function beep(){
 
 /* ---------- حالت برنامه ---------- */
 let me=null,prof=null,isOwner=false,cur=null,filter='all',rooms=[];
+let accReady=Promise.resolve();
 const threads=new Map(),profCache=new Map(),seenAt={},online=new Set();
 let blocked=new Set(),muted=new Set(),reply=null,editing=null,chatQ='';
 let roomCh=null,inboxCh=null,presCh=null,roomReady=false,typingUntil=0,lastTyp=0,rt=null,pendingFile=null,mSel=new Set(),mMode='';
@@ -314,7 +315,7 @@ async function enter(user){
   if(error||!data)throw new Error(t('noProfile'));
   prof=data;profCache.set(me.id,prof);
   blocked=listLS('rc_blk_');muted=listLS('rc_mute_');
-  await loadAccess();
+  accReady=loadAccess();
   showApp();
 }
 function showApp(){
@@ -343,20 +344,17 @@ async function getProfiles(ids){
 /* ---------- فهرست گفتگوها ---------- */
 async function loadRooms(){
   if(!me)return;
-  const {data:mine,error}=await db.from('conversation_members').select('conversation_id').eq('user_id',me.id);
+  const rd=readObj();
+  const roomsP=db.rpc('my_room_list',{read_map:rd});
+  const {data:rows,error}=await roomsP;
   if(error){$('list').textContent=error.message;return}
-  const ids=[...new Set((mine||[]).map(x=>x.conversation_id))];
-  let convs=[];
-  const last=new Map(),unread=new Map(),rd=readObj();
-  if(ids.length){
-    const {data}=await db.from('conversations').select('id,name,type').in('id',ids);
-    convs=data||[];
-    const {data:ms}=await db.from('messages').select('conversation_id,created_at,sender_id,content').in('conversation_id',ids).order('created_at',{ascending:false}).limit(1000);
-    (ms||[]).forEach(m=>{
-      if(!last.has(m.conversation_id))last.set(m.conversation_id,m);
-      if(m.sender_id!==me.id&&Date.parse(m.created_at)>Date.parse(rd[m.conversation_id]||0))unread.set(m.conversation_id,(unread.get(m.conversation_id)||0)+1);
-    });
-  }
+  await accReady;
+  const convs=(rows||[]).map(r=>({id:r.conv_id,type:r.conv_type,name:r.conv_name}));
+  const last=new Map(),unread=new Map();
+  (rows||[]).forEach(r=>{
+    if(r.last_at)last.set(r.conv_id,{created_at:r.last_at,sender_id:r.last_sender,content:r.last_content});
+    if(r.unread)unread.set(r.conv_id,r.unread);
+  });
   const priv=convs.filter(c=>c.type==='private');
   const counterpart=new Map();
   if(priv.length){
