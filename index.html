@@ -195,6 +195,15 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   <div class="dh"><button class="ib" id="sx" aria-label="close">✕</button><span data-i="settings"></span></div>
   <div class="dbody" id="sbody"></div>
 </section>
+<div id="repBox" class="ov" hidden>
+  <div class="card" style="text-align:start">
+    <h3 id="repTitle"></h3>
+    <textarea id="repTxt" class="inp" rows="4" maxlength="500"></textarea>
+    <div class="err" id="repErr"></div>
+    <button class="btn" id="repOk"></button>
+    <button class="btn g" id="repNo" data-i="cancel"></button>
+  </div>
+</div>
 <input type="file" id="pf" accept="image/png,image/jpeg,image/webp" hidden>
 
 <div id="modal" class="ov" hidden>
@@ -236,8 +245,8 @@ en:{search:'Search',tAll:'All',tPriv:'Chats',tGroup:'Groups',tChan:'Channels',ne
 };
 Object.assign(TX.fa,{adminPanel:'پنل مدیریت',tab_stats:'آمار',tab_users:'کاربرها',tab_reports:'گزارش‌ها',tab_roles:'درجه‌ها',st_users:'کاربر',st_groups:'گروه',st_private:'چت خصوصی',st_channels:'کانال',st_messages:'پیام (گفتگوها)',st_channel_posts:'پست کانال',st_restricted:'کاربر محدود',st_reports_open:'گزارش باز',restrict:'محدود کردن',unrestrict:'رفع محدودیت',restricted:'محدود',protected:'قابل تغییر نیست',newPw:'رمز جدید',setPw:'ثبت رمز',pwSaved:'رمز ذخیره شد.',delAcc:'حذف اکانت',confirmDel:'اکانت این کاربر و همه‌ی داده‌هاش حذف بشه؟ برگشتی ندارد.',noReports:'گزارشی نیست.',resolve:'حل شد',report:'گزارش',reportDesc:'به مدیران خبر داده می‌شود',reported:'گزارش ثبت شد.',rs_spam:'هرزنامه',rs_abuse:'توهین یا آزار',rs_other:'دلیل دیگر',restrictedBar:'حساب تو محدود شده و نمی‌تونی پیام بفرستی.',ab_stats:'آمار کلی',ab_users:'جستجو و محدود کردن کاربرها',ab_reports:'دیدن و بستن گزارش‌ها',ab_accounts:'ریست رمز و حذف اکانت',ab_delete_group_msgs:'حذف پیام دیگران در گروه‌ها'});
 Object.assign(TX.en,{adminPanel:'Admin panel',tab_stats:'Stats',tab_users:'Users',tab_reports:'Reports',tab_roles:'Roles',st_users:'Users',st_groups:'Groups',st_private:'Private chats',st_channels:'Channels',st_messages:'Messages (chats)',st_channel_posts:'Channel posts',st_restricted:'Restricted users',st_reports_open:'Open reports',restrict:'Restrict',unrestrict:'Lift restriction',restricted:'restricted',protected:'Protected',newPw:'New password',setPw:'Set password',pwSaved:'Password saved.',delAcc:'Delete account',confirmDel:'Delete this account and all its data? This cannot be undone.',noReports:'No reports.',resolve:'Resolve',report:'Report',reportDesc:'Notifies the admins',reported:'Report sent.',rs_spam:'Spam',rs_abuse:'Abuse or harassment',rs_other:'Other reason',restrictedBar:'Your account is restricted and you cannot send messages.',ab_stats:'Overall stats',ab_users:'Search and restrict users',ab_reports:'View and resolve reports',ab_accounts:'Reset passwords and delete accounts',ab_delete_group_msgs:'Delete others\' messages in groups'});
-Object.assign(TX.fa,{annDelConf:'این اعلان برای همه‌ی کاربرها حذف بشه؟',annDelBtn:'حذف برای همه',annRecent:'اعلان‌های اخیر',chOff:'کانال‌ها فعلاً غیرفعال هستن.',tab_announce:'اعلان و تنظیمات',ab_announce:'ارسال اعلان سراسری',annSend:'ارسال اعلان',annPh:'متن اعلان…',annSent:'اعلان ارسال شد.',chToggle:'کانال‌ها',on:'روشن',off:'خاموش',chSwitch:'تغییر وضعیت کانال‌ها',annOpen:'بستن'});
-Object.assign(TX.en,{annDelConf:'Delete this announcement for everyone?',annDelBtn:'Delete for everyone',annRecent:'Recent announcements',chOff:'Channels are disabled for now.',tab_announce:'Announcements & settings',ab_announce:'Send global announcements',annSend:'Send announcement',annPh:'Announcement text…',annSent:'Announcement sent.',chToggle:'Channels',on:'On',off:'Off',chSwitch:'Toggle channels',annOpen:'Close'});
+Object.assign(TX.fa,{sendRep:'ارسال گزارش',reasonPh:'دلیل گزارش را بنویس…',reasonReq:'لطفاً دلیل را بنویس.',annDelConf:'این اعلان برای همه‌ی کاربرها حذف بشه؟',annDelBtn:'حذف برای همه',annRecent:'اعلان‌های اخیر',chOff:'کانال‌ها فعلاً غیرفعال هستن.',tab_announce:'اعلان و تنظیمات',ab_announce:'ارسال اعلان سراسری',annSend:'ارسال اعلان',annPh:'متن اعلان…',annSent:'اعلان ارسال شد.',chToggle:'کانال‌ها',on:'روشن',off:'خاموش',chSwitch:'تغییر وضعیت کانال‌ها',annOpen:'بستن'});
+Object.assign(TX.en,{sendRep:'Send report',reasonPh:'Describe the reason…',reasonReq:'Please describe the reason.',annDelConf:'Delete this announcement for everyone?',annDelBtn:'Delete for everyone',annRecent:'Recent announcements',chOff:'Channels are disabled for now.',tab_announce:'Announcements & settings',ab_announce:'Send global announcements',annSend:'Send announcement',annPh:'Announcement text…',annSent:'Announcement sent.',chToggle:'Channels',on:'On',off:'Off',chSwitch:'Toggle channels',annOpen:'Close'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -792,7 +801,7 @@ function openInfo(){
       saveLS('rc_blk_',blocked);updComposer();renderMsgs();openInfo();
     },'danger'));
     const rep=row('⚠️',t('report'),t('reportDesc'),null);
-    rep.onclick=()=>{const r0=rep.getBoundingClientRect();setTimeout(()=>popMenu(r0.left,r0.bottom,['spam','abuse','other'].map(k=>[t('rs_'+k),()=>sendReport(p.id,k)])),0)};
+    rep.onclick=()=>{const r0=rep.getBoundingClientRect();setTimeout(()=>popMenu(r0.left,r0.bottom,['spam','abuse','other'].map(k=>[t('rs_'+k),()=>k==='other'?writeReport(p.id):sendReport(p.id,k)])),0)};
     b.append(rep);
   }
   if(r.kind==='channel'){
@@ -1170,6 +1179,7 @@ async function admReports(b){
     const c=stackCard();
     c.append(el('b',null,dn(profCache.get(r.target_id))+'  ←  '+dn(profCache.get(r.reporter_id))));
     c.append(el('span','mu',t('rs_'+r.reason)+' · '+tm(r.created_at)));
+    if(r.details)c.append(el('span',null,r.details));
     const ok=el('button','chip',t('resolve'));
     ok.onclick=async()=>{
       const {error:e}=await db.from('reports').update({resolved:true}).eq('id',r.id);
@@ -1200,8 +1210,23 @@ async function admRoles(b){
     b.append(card);
   });
 }
-function sendReport(target,reason){
-  db.from('reports').insert({reporter_id:me.id,target_id:target,reason}).then(({error})=>{
+function writeReport(target){
+  $('repTitle').textContent=t('report');
+  $('repTxt').placeholder=t('reasonPh');
+  $('repOk').textContent=t('sendRep');
+  $('repTxt').value='';$('repErr').textContent='';
+  $('repBox').hidden=false;
+  $('repTxt').focus();
+  $('repOk').onclick=()=>{
+    const v=$('repTxt').value.trim();
+    if(!v){$('repErr').textContent=t('reasonReq');return}
+    $('repBox').hidden=true;
+    sendReport(target,'other',v);
+  };
+}
+$('repNo').onclick=()=>{$('repBox').hidden=true};
+function sendReport(target,reason,details){
+  db.from('reports').insert({reporter_id:me.id,target_id:target,reason,details:details||null}).then(({error})=>{
     if(error)console.error('report error:',error);
     const info=error?[error.message,error.code,error.details,error.hint].filter(Boolean).join(' | '):'';
     alert(error?t('fail')+info:t('reported'));
@@ -1211,6 +1236,7 @@ function sendReport(target,reason){
 /* ---------- کلید‌های میانبر ---------- */
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
+    if(!$('repBox').hidden){$('repBox').hidden=true;return}
     if(!$('modal').hidden){$('modal').hidden=true;return}
     if(!$('set').hidden||!$('info').hidden||!$('adm').hidden){closeDrawers();return}
     if(!$('csb').hidden){closeSearch();return}
