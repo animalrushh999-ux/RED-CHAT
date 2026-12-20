@@ -874,7 +874,8 @@ $('mOk').onclick=async()=>{
 document.addEventListener('click',()=>{$('fm').hidden=true;const c=$('cmn');if(c)c.remove()});
 
 /* ---------- تنظیمات و پروفایل ---------- */
-function openSettings(){
+async function openSettings(){
+  await loadAccess();
   const sb=$('sbody');
   const ck=(k,v)=>cfg[k]===v?' aria-pressed="true"':' aria-pressed="false"';
   sb.innerHTML=`
@@ -994,7 +995,8 @@ function admTabList(){
   return [['stats',hasAb('stats')],['users',hasAb('users')||hasAb('accounts')],['reports',hasAb('reports')],['announce',hasAb('announce')],['roles',isOwner]]
     .filter(x=>x[1]).map(x=>x[0]);
 }
-function openAdmin(tab){
+async function openAdmin(tab){
+  await loadAccess();
   const list=admTabList();
   if(!list.length)return;
   const active=list.includes(tab)?tab:list[0];
