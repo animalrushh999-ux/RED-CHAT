@@ -86,6 +86,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 #inp{flex:1;resize:none;border:0;background:var(--hover);border-radius:20px;padding:9px 16px;max-height:140px;height:42px}
 .send{width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;font-size:18px;flex:none}
 .empty{margin:auto;color:var(--mu);background:var(--side);padding:8px 14px;border-radius:14px;text-align:center}
+.ann{position:fixed;top:0;left:0;right:0;z-index:45;background:var(--red);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 2px 10px #0004}
+.ann button{color:#fff}
 .shade{position:fixed;inset:0;background:#0006;z-index:39}
 .drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(380px,100%);background:var(--side);border-inline-start:1px solid var(--line);z-index:40;display:flex;flex-direction:column;box-shadow:0 0 30px #0003}
 .dh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700}
@@ -132,6 +134,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   </div>
 </div>
 
+<div id="ann" class="ann" hidden><span id="annTxt"></span><button class="ib" id="annX" aria-label="close">✕</button></div>
 <div id="app" hidden>
   <aside>
     <div class="top">
@@ -142,13 +145,13 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
       <button class="tab" data-f="all" aria-selected="true" data-i="tAll"></button>
       <button class="tab" data-f="private" aria-selected="false" data-i="tPriv"></button>
       <button class="tab" data-f="groups" aria-selected="false" data-i="tGroup"></button>
-      <button class="tab" data-f="channels" aria-selected="false" data-i="tChan"></button>
+      <button class="tab" id="tabChan" data-f="channels" aria-selected="false" data-i="tChan" hidden></button>
     </div>
     <div class="list" id="list"></div>
     <button class="fab" id="fab" aria-label="new">✎</button>
     <div class="dd" id="fm" hidden>
       <button id="mGroup" data-i="newGroup"></button>
-      <button id="mChan" data-i="newChan"></button>
+      <button id="mChan" data-i="newChan" hidden></button>
     </div>
   </aside>
   <main>
@@ -233,6 +236,8 @@ en:{search:'Search',tAll:'All',tPriv:'Chats',tGroup:'Groups',tChan:'Channels',ne
 };
 Object.assign(TX.fa,{adminPanel:'پنل مدیریت',tab_stats:'آمار',tab_users:'کاربرها',tab_reports:'گزارش‌ها',tab_roles:'درجه‌ها',st_users:'کاربر',st_groups:'گروه',st_private:'چت خصوصی',st_channels:'کانال',st_messages:'پیام (گفتگوها)',st_channel_posts:'پست کانال',st_restricted:'کاربر محدود',st_reports_open:'گزارش باز',restrict:'محدود کردن',unrestrict:'رفع محدودیت',restricted:'محدود',protected:'قابل تغییر نیست',newPw:'رمز جدید',setPw:'ثبت رمز',pwSaved:'رمز ذخیره شد.',delAcc:'حذف اکانت',confirmDel:'اکانت این کاربر و همه‌ی داده‌هاش حذف بشه؟ برگشتی ندارد.',noReports:'گزارشی نیست.',resolve:'حل شد',report:'گزارش',reportDesc:'به مدیران خبر داده می‌شود',reported:'گزارش ثبت شد.',rs_spam:'هرزنامه',rs_abuse:'توهین یا آزار',rs_other:'دلیل دیگر',restrictedBar:'حساب تو محدود شده و نمی‌تونی پیام بفرستی.',ab_stats:'آمار کلی',ab_users:'جستجو و محدود کردن کاربرها',ab_reports:'دیدن و بستن گزارش‌ها',ab_accounts:'ریست رمز و حذف اکانت',ab_delete_group_msgs:'حذف پیام دیگران در گروه‌ها'});
 Object.assign(TX.en,{adminPanel:'Admin panel',tab_stats:'Stats',tab_users:'Users',tab_reports:'Reports',tab_roles:'Roles',st_users:'Users',st_groups:'Groups',st_private:'Private chats',st_channels:'Channels',st_messages:'Messages (chats)',st_channel_posts:'Channel posts',st_restricted:'Restricted users',st_reports_open:'Open reports',restrict:'Restrict',unrestrict:'Lift restriction',restricted:'restricted',protected:'Protected',newPw:'New password',setPw:'Set password',pwSaved:'Password saved.',delAcc:'Delete account',confirmDel:'Delete this account and all its data? This cannot be undone.',noReports:'No reports.',resolve:'Resolve',report:'Report',reportDesc:'Notifies the admins',reported:'Report sent.',rs_spam:'Spam',rs_abuse:'Abuse or harassment',rs_other:'Other reason',restrictedBar:'Your account is restricted and you cannot send messages.',ab_stats:'Overall stats',ab_users:'Search and restrict users',ab_reports:'View and resolve reports',ab_accounts:'Reset passwords and delete accounts',ab_delete_group_msgs:'Delete others\' messages in groups'});
+Object.assign(TX.fa,{chOff:'کانال‌ها فعلاً غیرفعال هستن.',tab_announce:'اعلان و تنظیمات',ab_announce:'ارسال اعلان سراسری',annSend:'ارسال اعلان',annPh:'متن اعلان…',annSent:'اعلان ارسال شد.',chToggle:'کانال‌ها',on:'روشن',off:'خاموش',chSwitch:'تغییر وضعیت کانال‌ها',annOpen:'بستن'});
+Object.assign(TX.en,{chOff:'Channels are disabled for now.',tab_announce:'Announcements & settings',ab_announce:'Send global announcements',annSend:'Send announcement',annPh:'Announcement text…',annSent:'Announcement sent.',chToggle:'Channels',on:'On',off:'Off',chSwitch:'Toggle channels',annOpen:'Close'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -315,7 +320,7 @@ async function enter(user){
 function showApp(){
   $('auth').hidden=true;$('app').hidden=false;
   applyLang();
-  loadRooms();startPresence();startInbox();
+  loadRooms();startPresence();startInbox();loadAnnouncement();
 }
 async function logout(){
   [roomCh,inboxCh,presCh].forEach(c=>c&&db.removeChannel(c));
@@ -371,7 +376,7 @@ async function loadRooms(){
   });
   built.push(...best.values());
   convs.filter(c=>c.type==='group').forEach(c=>built.push({kind:'group',id:c.id,title:c.name||t('group'),last:last.get(c.id),unread:unread.get(c.id)||0}));
-  const {data:chs}=await db.from('channels').select('id,name,description,owner_id').eq('is_public',true).limit(100);
+  const {data:chs}=chOn?await db.from('channels').select('id,name,description,owner_id').eq('is_public',true).limit(100):{data:[]};
   (chs||[]).forEach(c=>built.push({kind:'channel',id:c.id,title:c.name,desc:c.description||'',owner:c.owner_id===me.id}));
   rooms=built;
   renderRooms();
@@ -411,6 +416,7 @@ document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>{
 });
 $('q').oninput=renderRooms;
 async function joinChannel(r){
+  if(!chOn)return alert(t('chOff'));
   const {error}=await db.from('channel_members').upsert({channel_id:r.id,user_id:me.id});
   if(error)return alert(t('fail')+error.message);
   openRoom(r);
@@ -623,6 +629,7 @@ function startInbox(){
       scheduleRooms();
     })
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'channel_messages'},()=>scheduleRooms())
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'announcements'},p=>showAnnouncement(p.new))
     .subscribe();
 }
 function startPresence(){
@@ -951,18 +958,40 @@ async function saveProfile(){
 let access={owner:false,restricted:false,abilities:[]};
 const hasAb=x=>isOwner||(access.abilities||[]).includes(x);
 const canAdmin=()=>isOwner||(access.abilities||[]).length>0;
-const ABILITIES=['stats','users','reports','accounts','delete_group_msgs'];
+const ABILITIES=['stats','users','reports','accounts','delete_group_msgs','announce'];
 const ROLE_LIST=['moderator','admin','pro','vip'];
 async function loadAccess(){
   const {data,error}=await db.rpc('my_access');
   if(error){console.error('my_access:',error.message);return}
   access=data||access;
   isOwner=!!access.owner;
+  chOn=false;
+  const {data:cs}=await db.from('app_settings').select('value').eq('key','channels_enabled').maybeSingle();
+  chOn=cs?.value===true;
+  applyChannelUI();
+}
+let chOn=false;
+function applyChannelUI(){
+  $('tabChan').hidden=!chOn;
+  $('mChan').hidden=!chOn;
+  if(!chOn&&filter==='channels'){filter='all';document.querySelectorAll('#tabs .tab').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.f==='all')))}
+  renderRooms();
+}
+async function showAnnouncement(a){
+  if(!a||!me)return;
+  if(localStorage['rc_ann_'+me.id]===a.id)return;
+  $('annTxt').textContent=a.body;
+  $('ann').hidden=false;
+  $('annX').onclick=()=>{localStorage['rc_ann_'+me.id]=a.id;$('ann').hidden=true};
+}
+async function loadAnnouncement(){
+  const {data}=await db.from('announcements').select('*').order('created_at',{ascending:false}).limit(1);
+  showAnnouncement(data&&data[0]);
 }
 const errBox=msg=>el('div','err',msg);
 const stackCard=()=>{const c=el('div','adm');c.style.flexDirection='column';c.style.alignItems='stretch';return c};
 function admTabList(){
-  return [['stats',hasAb('stats')],['users',hasAb('users')||hasAb('accounts')],['reports',hasAb('reports')],['roles',isOwner]]
+  return [['stats',hasAb('stats')],['users',hasAb('users')||hasAb('accounts')],['reports',hasAb('reports')],['announce',hasAb('announce')],['roles',isOwner]]
     .filter(x=>x[1]).map(x=>x[0]);
 }
 function openAdmin(tab){
@@ -978,7 +1007,33 @@ function openAdmin(tab){
     tb.append(b);
   });
   const body=$('admBody');body.innerHTML='';
-  ({stats:admStats,users:admUsers,reports:admReports,roles:admRoles})[active](body);
+  ({stats:admStats,users:admUsers,reports:admReports,announce:admAnnounce,roles:admRoles})[active](body);
+}
+function admAnnounce(b){
+  const card=stackCard();
+  const ta=el('textarea','inp');ta.rows=4;ta.placeholder=t('annPh');
+  const send=el('button','btn',t('annSend'));
+  send.onclick=async()=>{
+    const v=ta.value.trim();if(!v)return;
+    const {error}=await db.from('announcements').insert({author_id:me.id,body:v});
+    if(error)return alert(t('fail')+error.message);
+    ta.value='';alert(t('annSent'));
+  };
+  card.append(ta,send);
+  b.append(card);
+  if(isOwner){
+    const c2=stackCard();
+    c2.append(el('b',null,t('chToggle')+': '+(chOn?t('on'):t('off'))));
+    const sw=el('button','chip',t('chSwitch'));
+    sw.onclick=async()=>{
+      const {error}=await db.rpc('admin_set_channels_enabled',{enabled:!chOn});
+      if(error)return alert(t('fail')+error.message);
+      await loadAccess();
+      openAdmin('announce');
+    };
+    c2.append(sw);
+    b.append(c2);
+  }
 }
 async function admStats(b){
   const {data,error}=await db.rpc('admin_stats');
