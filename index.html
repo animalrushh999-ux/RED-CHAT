@@ -183,6 +183,11 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   <div class="dh"><button class="ib" id="ix" aria-label="close">✕</button><span id="it"></span></div>
   <div class="dbody" id="ibody"></div>
 </section>
+<section id="adm" class="drawer" hidden>
+  <div class="dh"><button class="ib" id="ax" aria-label="close">✕</button><span data-i="adminPanel"></span></div>
+  <div class="row-chips" id="admTabs" style="padding:10px 16px"></div>
+  <div class="dbody" id="admBody"></div>
+</section>
 <section id="set" class="drawer" hidden>
   <div class="dh"><button class="ib" id="sx" aria-label="close">✕</button><span data-i="settings"></span></div>
   <div class="dbody" id="sbody"></div>
@@ -226,6 +231,8 @@ const TX={
 fa:{search:'جستجو',tAll:'همه',tPriv:'چت‌ها',tGroup:'گروه‌ها',tChan:'کانال‌ها',newGroup:'گروه جدید',newChan:'کانال جدید',pick:'یک گفتگو را انتخاب کن',typeMsg:'پیام بنویس…',searchChat:'جستجو در گفتگو',reply:'پاسخ',copy:'کپی متن',edit:'ویرایش',del:'حذف',editing:'در حال ویرایش پیام',edited:'ویرایش‌شده',online:'آنلاین',typing:'در حال تایپ…',group:'گروه',channel:'کانال',members:'اعضا',today:'امروز',yesterday:'دیروز',empty:'هنوز پیامی نیست. اولین پیام را بفرست.',settings:'تنظیمات',profile:'پروفایل من',name:'نام نمایشی',photo:'تغییر عکس',save:'ذخیره',theme:'حالت نمایش',auto:'خودکار',light:'روشن',dark:'تیره',accent:'رنگ اصلی',size:'اندازه متن',sm:'کوچک',md:'متوسط',lg:'بزرگ',enter:'ارسال با Enter',sound:'صدای پیام جدید',lang:'زبان',admin:'مدیریت کاربران',adminHint:'تغییر درجه فقط برای مالک انجام می‌شود.',logout:'خروج از حساب',login:'ورود',signup:'ثبت‌نام',user:'نام کاربری',pass:'رمز عبور',authHint:'برای ساخت حساب فقط نام کاربری و رمز عبور لازم است.',cancel:'انصراف',create:'ساختن',gName:'اسم گروه',cName:'اسم کانال',desc:'توضیحات',addM:'افزودن عضو',info:'اطلاعات',notif:'اعلان‌های این گفتگو',block:'مسدود کردن',unblock:'رفع مسدودی',blockedBar:'این کاربر مسدود شده.',onlyOwner:'فقط مدیر کانال می‌تواند پیام بگذارد.',delConf:'این پیام حذف شود؟',leave:'ترک گروه',leaveConf:'از این گروه خارج می‌شوی؟',idLabel:'شناسه RED CHAT',copied:'کپی شد',fail:'انجام نشد: ',nameReq:'نام را وارد کن.',passReq:'رمز عبور باید حداقل ۶ کاراکتر باشد.',userBad:'نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا _ باشد.',created:'حساب ساخته شد. حالا وارد شو.',loginBad:'نام کاربری یا رمز عبور درست نیست، یا حساب فعال نشده.',noProfile:'پروفایل این حساب پیدا نشد.',saved:'ذخیره شد.',roleSaved:'درجه ذخیره شد: ',noCode:'شناسه پیدا نشد: ',ownCode:'این شناسه متعلق به خودت است.',owner:'مالک',you:'تو',welcome:'به RED CHAT خوش آمدی.',sizeErr:'حجم عکس باید کمتر از ۲ مگابایت باشد.',typeErr:'فقط JPG، PNG یا WEBP.',ownerOnly:'فقط برای مالک',unreadT:'پیام‌های خوانده‌نشده',chanDesc:'توضیحات کانال',nothing:'موردی نیست.'},
 en:{search:'Search',tAll:'All',tPriv:'Chats',tGroup:'Groups',tChan:'Channels',newGroup:'New group',newChan:'New channel',pick:'Select a chat',typeMsg:'Write a message…',searchChat:'Search in chat',reply:'Reply',copy:'Copy text',edit:'Edit',del:'Delete',editing:'Editing message',edited:'edited',online:'online',typing:'typing…',group:'Group',channel:'Channel',members:'Members',today:'Today',yesterday:'Yesterday',empty:'No messages yet. Send the first one.',settings:'Settings',profile:'My profile',name:'Display name',photo:'Change photo',save:'Save',theme:'Appearance',auto:'Auto',light:'Light',dark:'Dark',accent:'Accent color',size:'Text size',sm:'Small',md:'Medium',lg:'Large',enter:'Send with Enter',sound:'New message sound',lang:'Language',admin:'User management',adminHint:'Only the owner can change roles.',logout:'Log out',login:'Log in',signup:'Sign up',user:'Username',pass:'Password',authHint:'Only a username and password are needed to sign up.',cancel:'Cancel',create:'Create',gName:'Group name',cName:'Channel name',desc:'Description',addM:'Add member',info:'Info',notif:'Notifications for this chat',block:'Block',unblock:'Unblock',blockedBar:'This user is blocked.',onlyOwner:'Only the channel owner can post.',delConf:'Delete this message?',leave:'Leave group',leaveConf:'Leave this group?',idLabel:'RED CHAT ID',copied:'Copied',fail:'Failed: ',nameReq:'Enter a name.',passReq:'Password must be at least 6 characters.',userBad:'Username must be 3 to 24 letters, digits or _.',created:'Account created. Now log in.',loginBad:'Wrong username or password, or the account is not active.',noProfile:'No profile found for this account.',saved:'Saved.',roleSaved:'Role saved: ',noCode:'No user with ID: ',ownCode:'This ID is yours.',owner:'owner',you:'You',welcome:'Welcome to RED CHAT.',sizeErr:'Photo must be under 2 MB.',typeErr:'JPG, PNG or WEBP only.',ownerOnly:'Owner only',unreadT:'Unread messages',chanDesc:'Channel description',nothing:'Nothing here.'}
 };
+Object.assign(TX.fa,{adminPanel:'پنل مدیریت',tab_stats:'آمار',tab_users:'کاربرها',tab_reports:'گزارش‌ها',tab_roles:'درجه‌ها',st_users:'کاربر',st_groups:'گروه',st_private:'چت خصوصی',st_channels:'کانال',st_messages:'پیام (گفتگوها)',st_channel_posts:'پست کانال',st_restricted:'کاربر محدود',st_reports_open:'گزارش باز',restrict:'محدود کردن',unrestrict:'رفع محدودیت',restricted:'محدود',protected:'قابل تغییر نیست',newPw:'رمز جدید',setPw:'ثبت رمز',pwSaved:'رمز ذخیره شد.',delAcc:'حذف اکانت',confirmDel:'اکانت این کاربر و همه‌ی داده‌هاش حذف بشه؟ برگشتی ندارد.',noReports:'گزارشی نیست.',resolve:'حل شد',report:'گزارش',reportDesc:'به مدیران خبر داده می‌شود',reported:'گزارش ثبت شد.',rs_spam:'هرزنامه',rs_abuse:'توهین یا آزار',rs_other:'دلیل دیگر',restrictedBar:'حساب تو محدود شده و نمی‌تونی پیام بفرستی.',ab_stats:'آمار کلی',ab_users:'جستجو و محدود کردن کاربرها',ab_reports:'دیدن و بستن گزارش‌ها',ab_accounts:'ریست رمز و حذف اکانت',ab_delete_group_msgs:'حذف پیام دیگران در گروه‌ها'});
+Object.assign(TX.en,{adminPanel:'Admin panel',tab_stats:'Stats',tab_users:'Users',tab_reports:'Reports',tab_roles:'Roles',st_users:'Users',st_groups:'Groups',st_private:'Private chats',st_channels:'Channels',st_messages:'Messages (chats)',st_channel_posts:'Channel posts',st_restricted:'Restricted users',st_reports_open:'Open reports',restrict:'Restrict',unrestrict:'Lift restriction',restricted:'restricted',protected:'Protected',newPw:'New password',setPw:'Set password',pwSaved:'Password saved.',delAcc:'Delete account',confirmDel:'Delete this account and all its data? This cannot be undone.',noReports:'No reports.',resolve:'Resolve',report:'Report',reportDesc:'Notifies the admins',reported:'Report sent.',rs_spam:'Spam',rs_abuse:'Abuse or harassment',rs_other:'Other reason',restrictedBar:'Your account is restricted and you cannot send messages.',ab_stats:'Overall stats',ab_users:'Search and restrict users',ab_reports:'View and resolve reports',ab_accounts:'Reset passwords and delete accounts',ab_delete_group_msgs:'Delete others\' messages in groups'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -302,16 +309,13 @@ async function enter(user){
   if(error||!data)throw new Error(t('noProfile'));
   prof=data;profCache.set(me.id,prof);
   blocked=listLS('rc_blk_');muted=listLS('rc_mute_');
+  await loadAccess();
   showApp();
 }
 function showApp(){
   $('auth').hidden=true;$('app').hidden=false;
   applyLang();
-  loadRooms();startPresence();startInbox();checkOwner();
-}
-async function checkOwner(){
-  const {data,error}=await db.rpc('my_redchat_role');
-  isOwner=!error&&data==='owner';
+  loadRooms();startPresence();startInbox();
 }
 async function logout(){
   [roomCh,inboxCh,presCh].forEach(c=>c&&db.removeChannel(c));
@@ -493,7 +497,7 @@ function renderHead(){
 function updComposer(){
   const r=cur;if(!r)return;
   const bp=r.kind==='private'&&blocked.has(r.person.id);
-  const can=r.kind!=='channel'||r.owner;
+  const can=(r.kind!=='channel'||r.owner)&&!access.restricted;
   $('comp').hidden=!can||bp;
   $('ro').hidden=can&&!bp;
   $('ro').innerHTML='';
@@ -502,7 +506,8 @@ function updComposer(){
     const b=el('button','chip',t('unblock'));
     b.onclick=()=>{blocked.delete(r.person.id);saveLS('rc_blk_',blocked);updComposer();renderMsgs()};
     $('ro').append(b);
-  }else if(!can)$('ro').textContent=t('onlyOwner');
+  }else if(access.restricted)$('ro').textContent=t('restrictedBar');
+  else if(!can)$('ro').textContent=t('onlyOwner');
 }
 const seenOk=m=>!!seenAt[cur.id]&&new Date(m.created_at)<=new Date(seenAt[cur.id]);
 function hl(box,s){
@@ -645,7 +650,7 @@ $('sb').onclick=send;
 /* ---------- ارسال، ویرایش، حذف ---------- */
 async function send(){
   const r=cur,inp=$('inp'),v=inp.value.trim();
-  if(!r||!v)return;
+  if(!r||!v||access.restricted)return;
   if(r.kind==='private'&&blocked.has(r.person.id))return;
   if(r.kind==='channel'&&!r.owner)return;
   $('sb').disabled=true;
@@ -712,7 +717,7 @@ function msgMenu(e,m){
   if(!ch)items.push([t('reply'),()=>setReply(m)]);
   items.push([t('copy'),()=>navigator.clipboard?.writeText(m.content||'').catch(()=>{})]);
   if(mine&&!ch)items.push([t('edit'),()=>startEdit(m)]);
-  if(mine||(ch&&cur.owner))items.push([t('del'),()=>delMsg(m),'danger']);
+  if(mine||(ch&&cur.owner)||(cur.kind==='group'&&hasAb('delete_group_msgs')))items.push([t('del'),()=>delMsg(m),'danger']);
   setTimeout(()=>popMenu(x,y,items),0);
 }
 
@@ -726,10 +731,11 @@ $('cs').oninput=()=>{
 };
 
 /* ---------- پنل اطلاعات ---------- */
-function closeDrawers(){$('info').hidden=true;$('set').hidden=true;$('shade').hidden=true}
+function closeDrawers(){$('info').hidden=true;$('set').hidden=true;$('adm').hidden=true;$('shade').hidden=true}
 $('shade').onclick=closeDrawers;
 $('ix').onclick=closeDrawers;
 $('sx').onclick=closeDrawers;
+$('ax').onclick=closeDrawers;
 function row(icon,title,sub,fn,cls){
   const x=el('button','ir');
   x.append(typeof icon==='string'?el('span','ic',icon):icon);
@@ -763,6 +769,9 @@ function openInfo(){
       if(isBlk)blocked.delete(p.id);else blocked.add(p.id);
       saveLS('rc_blk_',blocked);updComposer();renderMsgs();openInfo();
     },'danger'));
+    const rep=row('⚠️',t('report'),t('reportDesc'),null);
+    rep.onclick=()=>{const r0=rep.getBoundingClientRect();setTimeout(()=>popMenu(r0.left,r0.bottom,['spam','abuse','other'].map(k=>[t('rs_'+k),()=>sendReport(p.id,k)])),0)};
+    b.append(rep);
   }
   if(r.kind==='channel'){
     b.append(el('div','fld',r.desc||t('chanDesc')));
@@ -890,46 +899,11 @@ function openSettings(){
   </div>
   <button class="tg" data-tog="enter" role="switch" aria-checked="${cfg.enter}"><span>${t('enter')}</span><span class="sw2"></span></button>
   <button class="tg" data-tog="sound" role="switch" aria-checked="${cfg.sound}"><span>${t('sound')}</span><span class="sw2"></span></button>
-  <div id="admBox" hidden>
-    <div class="sec">${t('admin')}</div>
-    <div class="mu" style="font-size:12px;padding:0 16px">${t('adminHint')}</div>
-    <div id="admList"></div>
-    <div class="err" id="admMsg" style="padding:0 16px"></div>
-  </div>
+  ${canAdmin()?`<button class="tg" id="openAdm"><span>${t('adminPanel')}</span><span class="mu">›</span></button>`:''}
   <div style="padding:16px"><button class="btn d" id="logoutBtn">${t('logout')}</button></div>`;
   $('dName').value=prof.display_name||prof.username||'';
   const av=$('pvw');paintAv(av,prof,me.id,dn(prof));
   $('set').hidden=false;$('shade').hidden=false;
-  checkOwnerAndLoad();
-}
-async function checkOwnerAndLoad(){
-  const {data,error}=await db.rpc('my_redchat_role');
-  if(error){
-    $('admBox').hidden=false;
-    $('admList').textContent='';
-    $('admMsg').textContent=t('fail')+error.message;
-    return;
-  }
-  isOwner=data==='owner';
-  if(isOwner){$('admBox').hidden=false;loadAdmin()}
-}
-async function loadAdmin(){
-  const box=$('admList');box.textContent='…';
-  const {data,error}=await db.rpc('admin_list_users');
-  if(error){box.textContent=error.message;return}
-  box.innerHTML='';
-  (data||[]).forEach(p=>{
-    const row=el('div','adm');
-    const sel=document.createElement('select');
-    Object.entries(ROLES).forEach(([v,l])=>{const o=el('option',null,l);o.value=v;if(v===p.role)o.selected=true;sel.append(o)});
-    const btn=el('button','chip','✓');
-    btn.onclick=async()=>{
-      const {error:e}=await db.rpc('admin_set_role',{target_user_id:p.user_id,new_role:sel.value});
-      $('admMsg').textContent=e?t('fail')+e.message:t('roleSaved')+'@'+p.username;
-    };
-    row.append(el('b',null,'@'+p.username),sel,btn);
-    box.append(row);
-  });
 }
 $('set').addEventListener('click',async e=>{
   const c=e.target.closest('[data-k]'),tg=e.target.closest('[data-tog]');
@@ -942,6 +916,7 @@ $('set').addEventListener('click',async e=>{
   if(e.target.id==='pickPhoto')$('pf').click();
   if(e.target.id==='saveProf')saveProfile();
   if(e.target.id==='logoutBtn'&&confirm(t('logout')))logout();
+  if(e.target.closest('#openAdm'))openAdmin();
 });
 $('pf').onchange=()=>{
   const f=$('pf').files[0];if(!f)return;
@@ -972,11 +947,166 @@ async function saveProfile(){
   }catch(e){$('profErr').textContent=t('fail')+e.message}
 }
 
+/* ---------- دسترسی‌ها و پنل مدیریت ---------- */
+let access={owner:false,restricted:false,abilities:[]};
+const hasAb=x=>isOwner||(access.abilities||[]).includes(x);
+const canAdmin=()=>isOwner||(access.abilities||[]).length>0;
+const ABILITIES=['stats','users','reports','accounts','delete_group_msgs'];
+const ROLE_LIST=['moderator','admin','pro','vip'];
+async function loadAccess(){
+  const {data,error}=await db.rpc('my_access');
+  if(error){console.error('my_access:',error.message);return}
+  access=data||access;
+  isOwner=!!access.owner;
+}
+const errBox=msg=>el('div','err',msg);
+const stackCard=()=>{const c=el('div','adm');c.style.flexDirection='column';c.style.alignItems='stretch';return c};
+function admTabList(){
+  return [['stats',hasAb('stats')],['users',hasAb('users')||hasAb('accounts')],['reports',hasAb('reports')],['roles',isOwner]]
+    .filter(x=>x[1]).map(x=>x[0]);
+}
+function openAdmin(tab){
+  const list=admTabList();
+  if(!list.length)return;
+  const active=list.includes(tab)?tab:list[0];
+  $('set').hidden=true;$('adm').hidden=false;$('shade').hidden=false;
+  const tb=$('admTabs');tb.innerHTML='';
+  list.forEach(k=>{
+    const b=el('button','chip',t('tab_'+k));
+    b.setAttribute('aria-pressed',String(k===active));
+    b.onclick=()=>openAdmin(k);
+    tb.append(b);
+  });
+  const body=$('admBody');body.innerHTML='';
+  ({stats:admStats,users:admUsers,reports:admReports,roles:admRoles})[active](body);
+}
+async function admStats(b){
+  const {data,error}=await db.rpc('admin_stats');
+  if(error)return b.append(errBox(error.message));
+  ['users','groups','private','channels','messages','channel_posts','restricted','reports_open'].forEach(k=>{
+    b.append(row('📊',String(data[k]??0),t('st_'+k)));
+  });
+}
+function admUsers(b){
+  const bar=el('div','fld');bar.style.gridTemplateColumns='1fr auto';
+  bar.innerHTML=`<input id="uq" class="inp" placeholder="${esc(t('search'))}"><button class="chip" id="uqb">${esc(t('search'))}</button>`;
+  const res=el('div');res.id='ures';
+  b.append(bar,res);
+  const go=()=>loadUsers($('uq').value.trim(),res);
+  $('uqb').onclick=go;
+  $('uq').onkeydown=e=>{if(e.key==='Enter')go()};
+  go();
+}
+async function loadUsers(q,box){
+  box.textContent='…';
+  const {data,error}=await db.rpc('admin_search_users',{q});
+  box.innerHTML='';
+  if(error)return box.append(errBox(error.message));
+  if(!(data||[]).length)return box.append(el('div','mu',t('nothing')));
+  data.forEach(u=>box.append(userCard(u)));
+}
+function userCard(u){
+  const card=stackCard();
+  const head=el('div');head.style.display='flex';head.style.gap='8px';head.style.alignItems='center';head.style.flexWrap='wrap';
+  head.append(el('b',null,'@'+u.username),el('span','mu',ROLES[u.role]||u.role||''));
+  if(u.restricted)head.append(el('span','danger',t('restricted')));
+  card.append(head);
+  if(u.user_id===me.id||u.role==='owner'){card.append(el('span','mu',t('protected')));return card}
+  const again=()=>loadUsers($('uq')?.value.trim()||'',$('ures'));
+  const acts=el('div');acts.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+  if(isOwner){
+    const sel=el('select');
+    Object.entries(ROLES).forEach(([v,l])=>{const o=el('option',null,l);o.value=v;if(v===u.role)o.selected=true;sel.append(o)});
+    const sv=el('button','chip','✓');
+    sv.onclick=async()=>{
+      const {error}=await db.rpc('admin_set_role',{target_user_id:u.user_id,new_role:sel.value});
+      if(error)return alert(t('fail')+error.message);
+      alert(t('roleSaved')+'@'+u.username);
+    };
+    acts.append(sel,sv);
+  }
+  if(hasAb('users')){
+    const rb=el('button','chip',u.restricted?t('unrestrict'):t('restrict'));
+    rb.onclick=async()=>{
+      const {error}=await db.rpc('admin_set_restriction',{target_user_id:u.user_id,set_on:!u.restricted});
+      if(error)return alert(t('fail')+error.message);
+      again();
+    };
+    acts.append(rb);
+  }
+  if(acts.childNodes.length)card.append(acts);
+  if(hasAb('accounts')){
+    const acc=el('div');acc.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+    const pw=el('input','inp');pw.dir='ltr';pw.placeholder=t('newPw');pw.style.cssText='flex:1;min-width:120px';
+    const pb=el('button','chip',t('setPw'));
+    pb.onclick=async()=>{
+      if(pw.value.length<6)return alert(t('passReq'));
+      const {error}=await db.rpc('admin_reset_password',{target_user_id:u.user_id,new_pass:pw.value});
+      if(error)return alert(t('fail')+error.message);
+      pw.value='';alert(t('pwSaved'));
+    };
+    const dl=el('button','chip danger',t('delAcc'));
+    dl.onclick=async()=>{
+      if(!confirm(t('confirmDel')))return;
+      const {error}=await db.rpc('admin_delete_user',{target_user_id:u.user_id});
+      if(error)return alert(t('fail')+error.message);
+      again();
+    };
+    acc.append(pw,pb,dl);
+    card.append(acc);
+  }
+  return card;
+}
+async function admReports(b){
+  const {data,error}=await db.from('reports').select('*').eq('resolved',false).order('created_at',{ascending:false}).limit(100);
+  if(error)return b.append(errBox(error.message));
+  if(!(data||[]).length)return b.append(el('div','mu',t('noReports')));
+  await getProfiles(data.flatMap(r=>[r.reporter_id,r.target_id]));
+  data.forEach(r=>{
+    const c=stackCard();
+    c.append(el('b',null,dn(profCache.get(r.target_id))+'  ←  '+dn(profCache.get(r.reporter_id))));
+    c.append(el('span','mu',t('rs_'+r.reason)+' · '+tm(r.created_at)));
+    const ok=el('button','chip',t('resolve'));
+    ok.onclick=async()=>{
+      const {error:e}=await db.from('reports').update({resolved:true}).eq('id',r.id);
+      if(e)return alert(t('fail')+e.message);
+      c.remove();
+    };
+    c.append(ok);
+    b.append(c);
+  });
+}
+async function admRoles(b){
+  const {data,error}=await db.from('role_abilities').select('*');
+  if(error)return b.append(errBox(error.message));
+  const on=new Set((data||[]).map(x=>x.role+':'+x.ability));
+  ROLE_LIST.forEach(rl=>{
+    const card=stackCard();
+    card.append(el('b',null,ROLES[rl]));
+    ABILITIES.forEach(ab=>{
+      const l=el('label');l.style.cssText='display:flex;gap:8px;align-items:center';
+      const cb=el('input');cb.type='checkbox';cb.checked=on.has(rl+':'+ab);
+      cb.onchange=async()=>{
+        const {error:e}=await db.rpc('admin_set_role_ability',{role_name:rl,ab,enabled:cb.checked});
+        if(e){cb.checked=!cb.checked;alert(t('fail')+e.message)}
+      };
+      l.append(cb,el('span',null,t('ab_'+ab)));
+      card.append(l);
+    });
+    b.append(card);
+  });
+}
+function sendReport(target,reason){
+  db.from('reports').insert({reporter_id:me.id,target_id:target,reason}).then(({error})=>{
+    alert(error?t('fail')+error.message:t('reported'));
+  });
+}
+
 /* ---------- کلید‌های میانبر ---------- */
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(!$('modal').hidden){$('modal').hidden=true;return}
-    if(!$('set').hidden||!$('info').hidden){closeDrawers();return}
+    if(!$('set').hidden||!$('info').hidden||!$('adm').hidden){closeDrawers();return}
     if(!$('csb').hidden){closeSearch();return}
     if(reply||editing){reply=null;editing=null;setReplyBar();return}
     if(cur&&innerWidth<=720)closeRoom();
