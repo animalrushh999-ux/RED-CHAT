@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d6213a">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzExMTExMSIvPgogIDxwYXRoIGQ9Ik0xMzAgMTcwIFExMzAgMTMwIDE3MCAxMzAgSDM0MiBRMzgyIDEzMCAzODIgMTcwIFYyOTAgUTM4MiAzMzAgMzQyIDMzMCBIMjUwIEwxODAgMzkwIFYzMzAgSDE3MCBRMTMwIDMzMCAxMzAgMjkwIFoiIGZpbGw9IiNkNjIxM2EiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMzAiIHI9IjE4IiBmaWxsPSIjZmZmZmZmIi8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjMwIiByPSIxOCIgZmlsbD0iI2ZmZmZmZiIvPgogIDxjaXJjbGUgY3g9IjMxMiIgY3k9IjIzMCIgcj0iMTgiIGZpbGw9IiNmZmZmZmYiLz4KPC9zdmc+Cg==">
 <title>RED CHAT</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -430,7 +431,9 @@ async function joinChannel(r){
 }
 
 /* ---------- باز کردن گفتگو ---------- */
-async function openRoom(r){
+async function openRoom(r,push=true){
+  const same=history.state&&history.state.rc&&history.state.room.kind===r.kind&&history.state.room.id===r.id;
+  if(push&&!same)history.pushState({rc:1,room:{kind:r.kind,id:r.id,title:r.title,person:r.person,owner:r.owner,desc:r.desc}},'');
   cur=r;reply=null;editing=null;chatQ='';
   $('csb').hidden=true;$('cs').value='';
   $('inp').value='';
@@ -443,6 +446,18 @@ async function openRoom(r){
   subscribeRoom();
   markRead();renderRooms();
 }
+// دکمه‌ی بک (برنامه و مرورگر) به گفتگوی قبلی برمی‌گرده؛ اگه گفتگوی قبلی نبود، به لیست گفتگوها
+function leaveRoom(){
+  if(history.state&&history.state.rc)history.back();
+  else closeRoom();
+}
+window.addEventListener('popstate',e=>{
+  const st=e.state;
+  if(st&&st.rc&&me){
+    const r=rooms.find(x=>x.kind===st.room.kind&&x.id===st.room.id)||st.room;
+    if(!cur||cur.kind!==r.kind||cur.id!==r.id)openRoom(r,false);
+  }else if(cur)closeRoom();
+});
 function closeRoom(){
   cur=null;reply=null;editing=null;
   $('chat').hidden=true;$('none').hidden=false;
@@ -831,7 +846,7 @@ async function leaveGroup(){
   if(!confirm(t('leaveConf')))return;
   const {error}=await db.from('conversation_members').delete().eq('conversation_id',cur.id).eq('user_id',me.id);
   if(error)return alert(t('fail')+error.message);
-  threads.delete(cur.id);closeDrawers();closeRoom();loadRooms();
+  threads.delete(cur.id);closeDrawers();leaveRoom();loadRooms();
 }
 $('hinfo').onclick=()=>{if(cur)openInfo()};
 
@@ -1241,7 +1256,7 @@ document.addEventListener('keydown',e=>{
     if(!$('set').hidden||!$('info').hidden||!$('adm').hidden){closeDrawers();return}
     if(!$('csb').hidden){closeSearch();return}
     if(reply||editing){reply=null;editing=null;setReplyBar();return}
-    if(cur&&innerWidth<=720)closeRoom();
+    if(cur&&innerWidth<=720)leaveRoom();
     return;
   }
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus();return}
@@ -1252,7 +1267,7 @@ document.addEventListener('keydown',e=>{
     if(n)n.kind==='channel'?joinChannel(n):openRoom(n);
   }
 });
-$('bk').onclick=closeRoom;
+$('bk').onclick=leaveRoom;
 
 /* ---------- شروع ---------- */
 applyCfg();
