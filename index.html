@@ -1662,19 +1662,24 @@ $('g3tv').onclick=()=>{
   tvShowLink(tvQ);
 };
 $('tvClose').onclick=()=>{tvOpen=false;$('tvp').classList.add('hide')};
-// سایت‌های آماده: هر کدوم رو بزنی توی تب جدید باز می‌شه (این لیست رو می‌تونی عوض کنی)
-const TV_SITES=[
-  {n:'YouTube',u:'https://www.youtube.com'},
-  {n:'Aparat',u:'https://www.aparat.com'},
-  {n:'Vimeo',u:'https://vimeo.com'},
-  {n:'Archive.org',u:'https://archive.org'},
-  {n:'Tubi',u:'https://tubitv.com'},
-  {n:'Pluto TV',u:'https://pluto.tv'},
-  {n:'Plex',u:'https://watch.plex.tv'},
-  {n:'ویکی‌پدیا فارسی',u:'https://fa.wikipedia.org'},
-  {n:'فیلم',u:'https://nmedia.ir/language/dubbed'},
-  {n:'فیلم 1',u:'https://parsimondo.de'}
-];
+// سایت‌های آماده: هر خط یه سایته به شکل «اسم | آدرس». خط‌هایی که با # شروع بشن نادیده گرفته میشن.
+// برای اضافه کردن سایت، فقط یه خط جدید بنویس؛ نیازی به کاما یا آکولاد نیست.
+const TV_SITES_LIST=`
+YouTube | https://www.youtube.com
+Aparat | https://www.aparat.com
+Vimeo | https://vimeo.com
+Archive.org | https://archive.org
+Tubi | https://tubitv.com
+Pluto TV | https://pluto.tv
+Plex | https://watch.plex.tv
+ویکی‌پدیا فارسی | https://fa.wikipedia.org
+Parsimondo | https://parsimondo.de
+NMedia | https://nmedia.ir
+`;
+const TV_SITES=TV_SITES_LIST.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>{
+  const [n,u]=l.includes('|')?l.split('|').map(x=>x.trim()):[l.replace(/^https?:\/\//,'').split('/')[0],l];
+  return {n,u};
+}).filter(x=>/^https?:\/\//.test(x.u));
 TV_SITES.forEach(x=>{
   const a=document.createElement('a');
   a.className='tvp-site';a.href=x.u;a.target='_blank';a.rel='noopener';a.textContent=x.n;
