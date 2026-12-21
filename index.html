@@ -469,6 +469,10 @@ function markRead(){
   if(!cur||cur.kind==='channel')return;
   const o=readObj();o[cur.id]=new Date().toISOString();
   localStorage['rc_read_'+me.id]=JSON.stringify(o);
+  const rr=rooms.find(x=>x.kind===cur.kind&&x.id===cur.id);
+  if(rr)rr.unread=0;
+  cur.unread=0;
+  queueRooms();
 }
 async function loadThread(){
   const r=cur,ch=r.kind==='channel';
