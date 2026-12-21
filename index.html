@@ -126,7 +126,10 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .g3in{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;gap:8px;padding:10px 12px;background:#0b0d12f2}
 .g3in input{flex:1;height:44px;border-radius:22px;border:0;padding:0 16px;font-size:16px;background:#ffffff1f;color:#fff;outline:0}
 .g3in button{width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;font-size:18px;flex:none}
-.g3.typing .g3pad{display:none}
+.g3.typing .g3pad,.g3.typing .g3joy{display:none}
+.g3,#g3c{touch-action:none;user-select:none;-webkit-user-select:none}
+.g3joy{position:absolute;left:22px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff55;z-index:3}
+.g3knob{position:absolute;left:50%;top:50%;width:60px;height:60px;border-radius:50%;background:#ffffffc8;box-shadow:0 2px 10px #0006;transform:translate(-50%,-50%);pointer-events:none}
 .g3top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff;background:linear-gradient(#000a,transparent)}
 .g3top .ib{color:#fff}
 .g3pad{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;display:grid;grid-template-columns:repeat(3,52px);gap:8px;direction:ltr}
@@ -239,14 +242,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
     <span id="g3t" style="font-weight:700"></span>
   </div>
   <div id="g3c"></div>
-  <div class="g3pad">
-    <button data-k="q" aria-label="turn left">⟲</button>
-    <button data-k="w" aria-label="forward">▲</button>
-    <button data-k="e" aria-label="turn right">⟳</button>
-    <button data-k="a" aria-label="left">◀</button>
-    <button data-k="s" aria-label="back">▼</button>
-    <button data-k="d" aria-label="right">▶</button>
-  </div>
+  <div class="g3joy" id="g3joy"><div class="g3knob" id="g3knob"></div></div>
   <div class="g3hint" id="g3h"></div>
   <button class="g3msg" id="g3msgb" aria-label="message">💬</button>
   <div class="g3in" id="g3in" hidden>
@@ -301,8 +297,8 @@ Object.assign(TX.fa,{adminPanel:'پنل مدیریت',tab_stats:'آمار',tab_u
 Object.assign(TX.en,{adminPanel:'Admin panel',tab_stats:'Stats',tab_users:'Users',tab_reports:'Reports',tab_roles:'Roles',st_users:'Users',st_groups:'Groups',st_private:'Private chats',st_channels:'Channels',st_messages:'Messages (chats)',st_channel_posts:'Channel posts',st_restricted:'Restricted users',st_reports_open:'Open reports',restrict:'Restrict',unrestrict:'Lift restriction',restricted:'restricted',protected:'Protected',newPw:'New password',setPw:'Set password',pwSaved:'Password saved.',delAcc:'Delete account',confirmDel:'Delete this account and all its data? This cannot be undone.',noReports:'No reports.',resolve:'Resolve',report:'Report',reportDesc:'Notifies the admins',reported:'Report sent.',rs_spam:'Spam',rs_abuse:'Abuse or harassment',rs_other:'Other reason',restrictedBar:'Your account is restricted and you cannot send messages.',ab_stats:'Overall stats',ab_users:'Search and restrict users',ab_reports:'View and resolve reports',ab_accounts:'Reset passwords and delete accounts',ab_delete_group_msgs:'Delete others\' messages in groups'});
 Object.assign(TX.fa,{catPrivacy:'حریم خصوصی',catNotif:'اعلان‌ها',catAccess:'دسترسی‌پذیری و میانبرها',catData:'داده و ابزارها',chatBg:'پس‌زمینه‌ی چت',bgDefault:'پیش‌فرض',bgSoft:'گرادیان ملایم',bgPlain:'ساده',bubble:'شکل حباب پیام',bRound:'گرد',bSharp:'تیز',font:'فونت',fVazir:'وزیر',fSystem:'سیستمی',motion:'انیمیشن‌ها',density:'تراکم لیست',dComfy:'معمولی',dCompact:'فشرده',titleBadge:'تعداد خوانده‌نشده در عنوان تب',h24:'ساعت ۲۴ ساعته',hideOnline:'مخفی کردن وضعیت آنلاین',noReceipts:'نشون ندادن تیک خوانده‌شدن',noTyping:'نشون ندادن «در حال تایپ»',nPrivate:'صدا برای چت‌های خصوصی',nGroup:'صدا برای گروه‌ها',nDesktop:'اعلان دسکتاپ (وقتی تب بسته‌ست)',nPreview:'نمایش متن پیام در اعلان',qOn:'ساعت سکوت',qFrom:'از ساعت',qTo:'تا ساعت',privNote:'این گزینه‌ها تجربه‌ی برنامه‌ی RED CHAT رو تغییر می‌دن. اگه کسی از یه نسخه‌ی تغییرداده استفاده کنه، ممکنه این‌ها رو نبینه.',contrast:'کنتراست بالا',shortcuts:'میانبرهای کیبورد',scEsc:'Esc: بستن / برگشت',scK:'Ctrl+K: جستجوی گفتگوها',scAlt:'Alt+↑/↓: گفتگوی قبلی یا بعدی',scEnter:'Enter: ارسال پیام',exportBtn:'خروجی گرفتن از گفتگوهای بارگذاری‌شده',clearLocal:'پاک کردن داده‌های محلی',resetCfg:'بازنشانی تنظیمات',clearConf:'خوانده‌شدن‌ها، بی‌صدا و مسدودی‌های این مرورگر پاک بشن؟',resetConf:'همه‌ی تنظیمات به حالت اولیه برگردن؟',notifDenied:'اجازه‌ی اعلان داده نشد.',newMsg:'پیام جدید',palette:'تم رنگی',custom:'رنگ دلخواه',catAccount:'حساب من',catLook:'ظاهر',catLang:'زبان',catChats:'گفتگوها و اعلان‌ها',pRed:'قرمز',pIce:'آبی یخی',pGraphite:'نوک مدادی',sendRep:'ارسال گزارش',reasonPh:'دلیل گزارش را بنویس…',reasonReq:'لطفاً دلیل را بنویس.',annDelConf:'این اعلان برای همه‌ی کاربرها حذف بشه؟',annDelBtn:'حذف برای همه',annRecent:'اعلان‌های اخیر',chOff:'کانال‌ها فعلاً غیرفعال هستن.',tab_announce:'اعلان و تنظیمات',ab_announce:'ارسال اعلان سراسری',annSend:'ارسال اعلان',annPh:'متن اعلان…',annSent:'اعلان ارسال شد.',chToggle:'کانال‌ها',on:'روشن',off:'خاموش',chSwitch:'تغییر وضعیت کانال‌ها',annOpen:'بستن'});
 Object.assign(TX.en,{catPrivacy:'Privacy',catNotif:'Notifications',catAccess:'Accessibility & shortcuts',catData:'Data & tools',chatBg:'Chat background',bgDefault:'Default',bgSoft:'Soft gradient',bgPlain:'Plain',bubble:'Bubble shape',bRound:'Round',bSharp:'Sharp',font:'Font',fVazir:'Vazir',fSystem:'System',motion:'Animations',density:'List density',dComfy:'Comfortable',dCompact:'Compact',titleBadge:'Unread count in tab title',h24:'24-hour time',hideOnline:'Hide online status',noReceipts:'Do not show read receipts',noTyping:'Do not show typing',nPrivate:'Sound for private chats',nGroup:'Sound for groups',nDesktop:'Desktop notifications (when tab is hidden)',nPreview:'Show message text in notifications',qOn:'Quiet hours',qFrom:'From',qTo:'To',privNote:'These options change how RED CHAT behaves for you. A modified copy of the app may ignore them.',contrast:'High contrast',shortcuts:'Keyboard shortcuts',scEsc:'Esc: close / go back',scK:'Ctrl+K: search chats',scAlt:'Alt+↑/↓: previous or next chat',scEnter:'Enter: send message',exportBtn:'Export loaded chats',clearLocal:'Clear local data',resetCfg:'Reset settings',clearConf:'Clear read marks, muted chats and blocked users in this browser?',resetConf:'Reset all settings to default?',notifDenied:'Notification permission was not granted.',newMsg:'New message',palette:'Color theme',custom:'Custom color',catAccount:'My account',catLook:'Appearance',catLang:'Language',catChats:'Chats & notifications',pRed:'Red',pIce:'Icy blue',pGraphite:'Pencil graphite',sendRep:'Send report',reasonPh:'Describe the reason…',reasonReq:'Please describe the reason.',annDelConf:'Delete this announcement for everyone?',annDelBtn:'Delete for everyone',annRecent:'Recent announcements',chOff:'Channels are disabled for now.',tab_announce:'Announcements & settings',ab_announce:'Send global announcements',annSend:'Send announcement',annPh:'Announcement text…',annSent:'Announcement sent.',chToggle:'Channels',on:'On',off:'Off',chSwitch:'Toggle channels',annOpen:'Close'});
-Object.assign(TX.fa,{g3hint:'حرکت: W A S D یا فلش‌ها  ·  چرخش: Q E  ·  Esc: بستن'});
-Object.assign(TX.en,{g3hint:'Move: W A S D or arrows  ·  Turn: Q E  ·  Esc: close'});
+Object.assign(TX.fa,{g3hint:'جوی‌استیک یا W A S D: حرکت  ·  کشیدن روی صفحه یا Q E: چرخش'});
+Object.assign(TX.en,{g3hint:'Joystick or W A S D: move  ·  Drag the screen or Q E: turn'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1480,15 +1476,49 @@ $('g3msgb').onclick=()=>{$('g3in').hidden?openG3Input():closeG3Input()};
 $('g3send').onclick=sendG3;
 $('g3inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendG3()}});
 window.addEventListener('resize',applyOrientation);
-document.querySelectorAll('#g3 .g3pad button').forEach(b=>{
-  const k=b.dataset.k;
-  const down=e=>{e.preventDefault();if(g3)g3.keys[k]=true};
-  const up=()=>{if(g3)g3.keys[k]=false};
-  b.addEventListener('pointerdown',down);
-  b.addEventListener('pointerup',up);
-  b.addEventListener('pointerleave',up);
-  b.addEventListener('pointercancel',up);
+const joy=$('g3joy'),knob=$('g3knob');
+let joyId=null,jcx=0,jcy=0,jr=50;
+const isRot=()=>$('g3').classList.contains('rot');
+function joyMove(e){
+  let dx=e.clientX-jcx,dy=e.clientY-jcy;
+  if(isRot()){const t=dx;dx=dy;dy=-t}
+  const d=Math.hypot(dx,dy),k=d>jr?jr/d:1;
+  const x=dx*k,y=dy*k;
+  knob.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))';
+  if(g3)g3.stick={x:x/jr,y:y/jr};
+}
+function joyEnd(){
+  joyId=null;
+  knob.style.transform='translate(-50%,-50%)';
+  if(g3)g3.stick={x:0,y:0};
+}
+joy.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  joyId=e.pointerId;joy.setPointerCapture(e.pointerId);
+  const r=joy.getBoundingClientRect();
+  jcx=r.left+r.width/2;jcy=r.top+r.height/2;jr=r.width/2-30;
+  joyMove(e);
 });
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
+joy.addEventListener('pointerup',e=>{if(e.pointerId===joyId)joyEnd()});
+joy.addEventListener('pointercancel',joyEnd);
+
+const lookArea=$('g3c');
+let lookId=null,lx=0,ly=0;
+lookArea.addEventListener('pointerdown',e=>{
+  if(lookId!==null||!g3)return;
+  lookId=e.pointerId;lx=e.clientX;ly=e.clientY;
+  lookArea.setPointerCapture(e.pointerId);
+});
+lookArea.addEventListener('pointermove',e=>{
+  if(e.pointerId!==lookId||!g3)return;
+  let dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+  if(isRot()){const t=dx;dx=dy;dy=-t}
+  g3.look(dx);
+});
+const lookEnd=e=>{if(e.pointerId===lookId)lookId=null};
+lookArea.addEventListener('pointerup',lookEnd);
+lookArea.addEventListener('pointercancel',lookEnd);
 $('g3b').onclick=open3D;
 $('g3x').onclick=close3D;
 function roundRect(c,x,y,w,h,r){
@@ -1669,6 +1699,46 @@ function make3D(box){
     add(new T.PlaneGeometry(2.2,1.4),std({map:pt,roughness:0.8}),1.0,2.4,-R+0.12);
   }
 
+  // TV on a free-standing stand in the middle of the room, facing the sofa
+  const tvStandMat=std({color:0x2a2a2e,roughness:0.5});
+  add(rbox(3.2,0.45,0.75,0.08,tvStandMat),null,-3.2,0.25,1.5);
+  add(new T.CylinderGeometry(0.08,0.08,0.7,16),tvStandMat,-3.2,0.8,1.5);
+  add(rbox(2.84,1.66,0.12,0.06,std({color:0x111114,roughness:0.4})),null,-3.2,1.9,1.3);
+  const tvC=document.createElement('canvas');tvC.width=1024;tvC.height=576;
+  const tvx=tvC.getContext('2d');
+  if(tvx){
+    tvx.fillStyle='#ffffff';tvx.fillRect(0,0,1024,576);
+    tvx.font='16px Arial, sans-serif';tvx.fillStyle='#5f6368';tvx.textAlign='right';tvx.textBaseline='middle';
+    tvx.fillText('Gmail   Images',990,28);
+    const cols=['#4285F4','#EA4335','#FBBC05','#4285F4','#34A853','#EA4335'];
+    const word='Google';
+    tvx.font='bold 120px Arial, sans-serif';
+    const widths=[...word].map(ch=>tvx.measureText(ch).width);
+    const total=widths.reduce((a,b)=>a+b,0);
+    let gx=512-total/2;
+    tvx.textAlign='left';
+    [...word].forEach((ch,i)=>{tvx.fillStyle=cols[i];tvx.fillText(ch,gx,200);gx+=widths[i]});
+    tvx.strokeStyle='#dfe1e5';tvx.lineWidth=2;tvx.fillStyle='#ffffff';
+    roundRect(tvx,212,290,600,70,35);tvx.fill();tvx.stroke();
+    tvx.strokeStyle='#9aa0a6';tvx.lineWidth=4;
+    tvx.beginPath();tvx.arc(256,325,12,0,Math.PI*2);tvx.stroke();
+    tvx.beginPath();tvx.moveTo(264,333);tvx.lineTo(276,345);tvx.stroke();
+    tvx.fillStyle='#f8f9fa';tvx.strokeStyle='#f1f3f4';tvx.lineWidth=2;
+    roundRect(tvx,330,392,180,44,8);tvx.fill();tvx.stroke();
+    roundRect(tvx,514,392,240,44,8);tvx.fill();tvx.stroke();
+    tvx.fillStyle='#3c4043';tvx.font='18px Arial, sans-serif';tvx.textAlign='center';tvx.textBaseline='middle';
+    tvx.fillText('Google Search',420,414);
+    tvx.fillText("I'm Feeling Lucky",634,414);
+    tvx.fillStyle='#f2f2f2';tvx.fillRect(0,540,1024,36);
+    tvx.fillStyle='#70757a';tvx.font='15px Arial, sans-serif';tvx.textAlign='left';
+    tvx.fillText('Settings      Privacy      Terms',24,558);
+  }
+  const tvTex=new T.CanvasTexture(tvC);
+  if(T.sRGBEncoding)tvTex.encoding=T.sRGBEncoding;
+  const tvScreen=new T.Mesh(new T.PlaneGeometry(2.6,1.4625),new T.MeshBasicMaterial({map:tvTex,toneMapped:false}));
+  tvScreen.position.set(-3.2,1.9,1.22);tvScreen.rotation.y=Math.PI;scene.add(tvScreen);
+  obstacles.push({x:-3.2,z:1.5,r:1.6});
+
   // character: rounded, not blocky
   const hero=new T.Group();
   scene.add(hero);
@@ -1747,7 +1817,7 @@ function make3D(box){
     return sp;
   }
 
-  const st={keys:{},running:false,raf:0,last:0,walk:0,yaw:0,hero};
+  const st={keys:{},stick:{x:0,y:0},running:false,raf:0,last:0,walk:0,yaw:0,hero};
   const dist=5.6,height=2.4;
   function resize(){
     const w=box.clientWidth||1,h=box.clientHeight||1;
@@ -1755,15 +1825,19 @@ function make3D(box){
   }
   function frame(now){
     const dt=Math.min(0.05,(now-st.last)/1000);st.last=now;
-    const K=st.keys;
-    const fwd=(K.w?1:0)-(K.s?1:0), side=(K.d?1:0)-(K.a?1:0), turn=(K.e?1:0)-(K.q?1:0);
+    const K=st.keys,J=st.stick;
+    const fwd=Math.max(-1,Math.min(1,(K.w?1:0)-(K.s?1:0)-J.y));
+    const side=Math.max(-1,Math.min(1,(K.d?1:0)-(K.a?1:0)+J.x));
+    const turn=(K.e?1:0)-(K.q?1:0);
     st.yaw+=turn*dt*2.2;
     const sn=Math.sin(st.yaw),cs=Math.cos(st.yaw);
     let wx=fwd*sn+side*cs, wz=fwd*cs-side*sn;
-    const len=Math.hypot(wx,wz);
+    const raw=Math.hypot(wx,wz);
+    const len=raw>0.001?raw:0;
     if(len>0){
-      wx/=len;wz/=len;
-      const step=dt*3.6;
+      const mag=Math.min(1,raw);
+      wx/=raw;wz/=raw;
+      const step=dt*3.6*mag;
       const nx=hero.position.x+wx*step, nz=hero.position.z+wz*step;
       if(free(nx,nz)){hero.position.x=nx;hero.position.z=nz}
       else if(free(nx,hero.position.z))hero.position.x=nx;
@@ -1800,6 +1874,7 @@ function make3D(box){
     bubbleTimer=setTimeout(()=>{if(bubbleSprite===sp){hero.remove(sp);bubbleSprite=null}},12000);
   };
   st.resize=resize;
+  st.look=d=>{st.yaw+=d*0.008};
   st.start=()=>{
     st.running=true;st.keys={};
     resize();
@@ -1807,7 +1882,7 @@ function make3D(box){
     st.last=performance.now();st.raf=requestAnimationFrame(frame);
   };
   st.stop=()=>{
-    st.running=false;cancelAnimationFrame(st.raf);st.keys={};
+    st.running=false;cancelAnimationFrame(st.raf);st.keys={};st.stick={x:0,y:0};
     removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);
   };
   return st;
