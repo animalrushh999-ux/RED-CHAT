@@ -140,6 +140,9 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .tvp-sites{display:flex;flex-wrap:wrap;gap:8px}
 .tvp-site{padding:8px 14px;border-radius:14px;border:1px solid #dfe1e5;color:#222;text-decoration:none;font-size:14px;background:#fafafa}
 .tvp-site:hover{background:#f1f3f4}
+.tvp-screen{position:relative;flex:1;min-height:240px;background:#000;border-radius:10px;overflow:hidden}
+#tvVideo{width:100%;height:100%;min-height:240px;border:0;display:block}
+.tvp-empty{position:absolute;inset:0;display:grid;place-items:center;color:#888;font-size:14px;text-align:center;padding:12px}
 .tvp-open{display:inline-block;align-self:flex-start;padding:10px 16px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
 .g3tv{position:absolute;right:22px;bottom:22px;z-index:3;padding:12px 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 14px #0006}
 .g3,#g3c{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -261,11 +264,10 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   <button class="g3tv" id="g3tv" hidden></button>
   <div class="tvp hide" id="tvp">
     <div class="tvp-top"><span id="tvLabel"></span><button class="ib" id="tvClose" aria-label="close">✕</button></div>
-    <form class="tvp-bar" id="tvForm" hidden><input id="tvQ" autocomplete="off"><button type="submit" aria-label="search">🔍</button></form>
+    <form class="tvp-bar" id="tvForm" hidden><input id="tvQ" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."><button type="submit" aria-label="play">▶</button></form>
     <div class="tvp-hint" id="tvHint"></div>
+    <div class="tvp-screen"><iframe id="tvVideo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe><div class="tvp-empty" id="tvEmpty"></div></div>
     <div class="tvp-sites" id="tvSites"></div>
-    <a class="tvp-open" id="tvOpen" target="_blank" rel="noopener" hidden></a>
-    <div class="gcse-searchresults-only" data-gname="tv"></div>
   </div>
   <div class="g3hint" id="g3h"></div>
   <button class="g3msg" id="g3msgb" aria-label="message">💬</button>
@@ -327,6 +329,8 @@ Object.assign(TX.fa,{gOwner:'مالک',gAdmin:'ادمین',gMkAdmin:'ادمین 
 Object.assign(TX.en,{gOwner:'owner',gAdmin:'admin',gMkAdmin:'Make admin',gRmAdmin:'Remove admin',gRemove:'Remove from group',gRemoveConf:'Remove this member from the group?',tvCtrl:'TV control',tvHintCtrl:'You control the TV; whatever you search is shown to everyone in the room.',tvHintView:'Someone else controls the TV; you can only view the results.',openTv:'📺 TV'});
 Object.assign(TX.fa,{tvOpenRes:'نتایج کامل گوگل برای'});
 Object.assign(TX.en,{tvOpenRes:'Full Google results for'});
+Object.assign(TX.fa,{tvHintCtrl:'تو کنترل تلویزیونی؛ لینک یوتیوب رو بذار تا برای همه پخش بشه.',tvHintView:'کنترل با یکی دیگه‌ست؛ ویدیو رو همون‌جا که اون گذاشته می‌بینی.',tvEmpty:'لینک یوتیوب رو توی کادر بالا بذار تا پخش بشه',tvBadLink:'فقط لینک یوتیوب قبوله.'});
+Object.assign(TX.en,{tvHintCtrl:'You control the TV; paste a YouTube link to play it for everyone.',tvHintView:'Someone else controls the TV; you are watching their video.',tvEmpty:'Paste a YouTube link above to play it',tvBadLink:'Only YouTube links are accepted.'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1516,7 +1520,7 @@ async function open3D(){
   $('g3h').textContent=t('g3hint');
   if(GOOGLE_CSE_ID&&!window.__cseLoaded){window.__cseLoaded=true;const sc=document.createElement('script');sc.async=true;sc.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(GOOGLE_CSE_ID);document.head.append(sc)}
   if(g3)g3.dispose();
-  g3Room=cur;tvQ='';tvExec='';tvCtrl=null;tvOpen=false;$('tvp').classList.add('hide');
+  g3Room=cur;tvQ='';tvCtrl=null;tvOpen=false;$('tvp').classList.add('hide');
   g3=make3D($('g3c'),cur.id);
   g3.start();
   applyOrientation();
@@ -1608,8 +1612,12 @@ $('g3x').onclick=close3D;
 function roundRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
-// ---- TV control: one person searches for the whole room (owner > admins > whoever joined first)
-let g3Room=null,tvCtrl=null,tvCtrlName='',tvQ='',tvExec='',tvOpen=false,tvPres={};
+// ---- TV: the controller pastes a YouTube link and everyone in the room watches the same video
+let g3Room=null,tvCtrl=null,tvCtrlName='',tvQ='',tvOpen=false,tvPres={};
+function ytId(u){
+  const m=String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m?m[1]:null;
+}
 function tvElect(pres){
   const room=g3Room;
   const rank=uid=>(room&&uid===room.gOwner)?0:(room&&room.gAdmins&&room.gAdmins.has(uid))?1:2;
@@ -1625,43 +1633,38 @@ function tvUpdateUI(){
   $('tvForm').hidden=!isC;
   $('tvLabel').textContent=t('tvCtrl')+': '+(tvCtrlName||'…')+(isC?' ('+t('you')+')':'');
   $('tvHint').textContent=isC?t('tvHintCtrl'):t('tvHintView');
+  $('tvEmpty').textContent=tvQ?'':t('tvEmpty');
+}
+function tvPlay(url){
+  tvQ=url||'';
+  const id=ytId(tvQ);
+  const f=$('tvVideo');
+  if(id){f.src='https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0';f.hidden=false}
+  else{f.removeAttribute('src');f.hidden=true}
+  tvUpdateUI();
 }
 function tvOnPresence(pres){
   tvPres=pres||{};
   const c=tvElect(tvPres);
   tvCtrl=c?c.uid:null;tvCtrlName=c?c.name:'';
-  if(c&&c.uid!==me.id&&c.q&&c.q!==tvQ){tvQ=c.q;if(tvOpen)tvExecute(tvQ);else tvShowLink(tvQ)}
-  tvUpdateUI();
-}
-function tvShowLink(q){
-  const a=$('tvOpen');
-  if(!q){a.hidden=true;return}
-  a.href='https://www.google.com/search?q='+encodeURIComponent(q);
-  a.textContent='🔎 '+t('tvOpenRes')+' «'+q+'»';
-  a.hidden=false;
-}
-function tvExecute(q){
-  tvShowLink(q);
-  if(!q||q===tvExec)return;
-  tvExec=q;
-  let n=0;
-  const run=()=>{
-    try{
-      const el=window.google&&google.search&&google.search.cse&&google.search.cse.element&&google.search.cse.element.getElement('tv');
-      if(el){el.execute(q);return}
-    }catch(e){}
-    if(++n<30)setTimeout(run,300);
-  };
-  run();
+  if(c&&c.q&&c.q!==tvQ)tvPlay(c.q);   // anyone who joins later gets the current video
+  else tvUpdateUI();
 }
 $('g3tv').onclick=()=>{
   tvOpen=true;
   $('tvp').classList.remove('hide');
   tvUpdateUI();
-  if(tvQ)tvExecute(tvQ);
-  tvShowLink(tvQ);
 };
 $('tvClose').onclick=()=>{tvOpen=false;$('tvp').classList.add('hide')};
+$('tvForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('tvQ').value.trim();
+  if(!v||tvCtrl!==me.id)return;
+  if(!ytId(v)){alert(t('tvBadLink'));return}
+  tvPlay(v);
+  if(g3)g3.shareQuery(v);
+  $('tvQ').value='';
+});
 // سایت‌های آماده: هر خط یه سایته به شکل «اسم | آدرس». خط‌هایی که با # شروع بشن نادیده گرفته میشن.
 // برای اضافه کردن سایت، فقط یه خط جدید بنویس؛ نیازی به کاما یا آکولاد نیست.
 const TV_SITES_LIST=`
@@ -1673,8 +1676,6 @@ Tubi | https://tubitv.com
 Pluto TV | https://pluto.tv
 Plex | https://watch.plex.tv
 ویکی‌پدیا فارسی | https://fa.wikipedia.org
-Parsimondo | https://parsimondo.de
-NMedia | https://nmedia.ir
 `;
 const TV_SITES=TV_SITES_LIST.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>{
   const [n,u]=l.includes('|')?l.split('|').map(x=>x.trim()):[l.replace(/^https?:\/\//,'').split('/')[0],l];
@@ -1685,14 +1686,6 @@ TV_SITES.forEach(x=>{
   a.className='tvp-site';a.href=x.u;a.target='_blank';a.rel='noopener';a.textContent=x.n;
   $('tvSites').append(a);
 });
-$('tvForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const q=$('tvQ').value.trim();
-  if(!q||tvCtrl!==me.id)return;
-  tvQ=q;tvExecute(q);
-  if(g3)g3.shareQuery(q);
-});
-
 function make3D(box,roomId){
   const T=window.THREE;
   const scene=new T.Scene();
@@ -2028,8 +2021,7 @@ function make3D(box,roomId){
     });
     st.ch.on('broadcast',{event:'tvq'},({payload})=>{
       if(!payload||payload.uid!==tvCtrl)return;
-      tvQ=String(payload.q||'').slice(0,200);
-      if(tvOpen)tvExecute(tvQ);else tvShowLink(tvQ);
+      tvPlay(String(payload.q||'').slice(0,300));
     });
     st.ch.subscribe(async s=>{
       if(s==='SUBSCRIBED'){
