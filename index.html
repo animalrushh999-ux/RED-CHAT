@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzNiM2Y0NSIvPgogIDxwYXRoIGQ9Ik0xMzAgMTcwIFExMzAgMTMwIDE3MCAxMzAgSDM0MiBRMzgyIDEzMCAzODIgMTcwIFYyOTAgUTM4MiAzMzAgMzQyIDMzMCBIMjUwIEwxODAgMzkwIFYzMzAgSDE3MCBRMTMwIDMzMCAxMzAgMjkwIFoiIGZpbGw9IiNkNjIxM2EiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMzAiIHI9IjE4IiBmaWxsPSIjZmZmZmZmIi8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjMwIiByPSIxOCIgZmlsbD0iI2ZmZmZmZiIvPgogIDxjaXJjbGUgY3g9IjMxMiIgY3k9IjIzMCIgcj0iMTgiIGZpbGw9IiNmZmZmZmYiLz4KPC9zdmc+Cg==">
 <title>RED CHAT</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
-<script>window.REDCHAT_CSE_ID='308ffa046099c44e5';</script>
+<script>window.REDCHAT_CSE_ID='c2e69188d1146416a';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--red:#d6213a;--bg:#fff;--side:#fff;--chat:color-mix(in srgb,var(--red) 9%,#fff);--in:#fff;--out:color-mix(in srgb,var(--red) 22%,#fff);--tx:#1d1215;--mu:#8a6f74;--line:#f0dcdf;--hover:#fdf1f2;--fs:15px}
@@ -137,6 +137,10 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .tvp-bar input{flex:1;height:44px;border:1px solid #dfe1e5;border-radius:22px;padding:0 16px;font-size:16px;outline:0}
 .tvp-bar button{width:50px;height:44px;border-radius:22px;background:var(--red);color:#fff;font-size:18px}
 .tvp-hint{font-size:12px;color:#70757a}
+.tvp-sites{display:flex;flex-wrap:wrap;gap:8px}
+.tvp-site{padding:8px 14px;border-radius:14px;border:1px solid #dfe1e5;color:#222;text-decoration:none;font-size:14px;background:#fafafa}
+.tvp-site:hover{background:#f1f3f4}
+.tvp-open{display:inline-block;align-self:flex-start;padding:10px 16px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
 .g3tv{position:absolute;right:22px;bottom:22px;z-index:3;padding:12px 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 14px #0006}
 .g3,#g3c{touch-action:none;user-select:none;-webkit-user-select:none}
 .g3joy{position:absolute;left:22px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff55;z-index:3}
@@ -259,6 +263,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
     <div class="tvp-top"><span id="tvLabel"></span><button class="ib" id="tvClose" aria-label="close">✕</button></div>
     <form class="tvp-bar" id="tvForm" hidden><input id="tvQ" autocomplete="off"><button type="submit" aria-label="search">🔍</button></form>
     <div class="tvp-hint" id="tvHint"></div>
+    <div class="tvp-sites" id="tvSites"></div>
+    <a class="tvp-open" id="tvOpen" target="_blank" rel="noopener" hidden></a>
     <div class="gcse-searchresults-only" data-gname="tv"></div>
   </div>
   <div class="g3hint" id="g3h"></div>
@@ -319,6 +325,8 @@ Object.assign(TX.fa,{openGoogle:'🌐 باز کردن گوگل',g3hint:'جوی�
 Object.assign(TX.en,{openGoogle:'🌐 Open Google',g3hint:'Joystick or W A S D: move  ·  Drag the screen or Q E: turn'});
 Object.assign(TX.fa,{gOwner:'مالک',gAdmin:'ادمین',gMkAdmin:'ادمین کردن',gRmAdmin:'برداشتن ادمین',gRemove:'حذف از گروه',gRemoveConf:'این عضو از گروه حذف بشه؟',tvCtrl:'کنترل تلویزیون',tvHintCtrl:'تو کنترل تلویزیونی؛ هر چی سرچ کنی برای همه‌ی اتاق نشون داده می‌شه.',tvHintView:'کنترل با یکی دیگه‌ست؛ فقط می‌تونی نتیجه‌ها رو ببینی.',openTv:'📺 تلویزیون'});
 Object.assign(TX.en,{gOwner:'owner',gAdmin:'admin',gMkAdmin:'Make admin',gRmAdmin:'Remove admin',gRemove:'Remove from group',gRemoveConf:'Remove this member from the group?',tvCtrl:'TV control',tvHintCtrl:'You control the TV; whatever you search is shown to everyone in the room.',tvHintView:'Someone else controls the TV; you can only view the results.',openTv:'📺 TV'});
+Object.assign(TX.fa,{tvOpenRes:'نتایج کامل گوگل برای'});
+Object.assign(TX.en,{tvOpenRes:'Full Google results for'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1622,10 +1630,18 @@ function tvOnPresence(pres){
   tvPres=pres||{};
   const c=tvElect(tvPres);
   tvCtrl=c?c.uid:null;tvCtrlName=c?c.name:'';
-  if(c&&c.uid!==me.id&&c.q&&c.q!==tvQ){tvQ=c.q;if(tvOpen)tvExecute(tvQ)}
+  if(c&&c.uid!==me.id&&c.q&&c.q!==tvQ){tvQ=c.q;if(tvOpen)tvExecute(tvQ);else tvShowLink(tvQ)}
   tvUpdateUI();
 }
+function tvShowLink(q){
+  const a=$('tvOpen');
+  if(!q){a.hidden=true;return}
+  a.href='https://www.google.com/search?q='+encodeURIComponent(q);
+  a.textContent='🔎 '+t('tvOpenRes')+' «'+q+'»';
+  a.hidden=false;
+}
 function tvExecute(q){
+  tvShowLink(q);
   if(!q||q===tvExec)return;
   tvExec=q;
   let n=0;
@@ -1643,8 +1659,27 @@ $('g3tv').onclick=()=>{
   $('tvp').classList.remove('hide');
   tvUpdateUI();
   if(tvQ)tvExecute(tvQ);
+  tvShowLink(tvQ);
 };
 $('tvClose').onclick=()=>{tvOpen=false;$('tvp').classList.add('hide')};
+// سایت‌های آماده: هر کدوم رو بزنی توی تب جدید باز می‌شه (این لیست رو می‌تونی عوض کنی)
+const TV_SITES=[
+  {n:'YouTube',u:'https://www.youtube.com'},
+  {n:'Aparat',u:'https://www.aparat.com'},
+  {n:'Vimeo',u:'https://vimeo.com'},
+  {n:'Archive.org',u:'https://archive.org'},
+  {n:'Tubi',u:'https://tubitv.com'},
+  {n:'Pluto TV',u:'https://pluto.tv'},
+  {n:'Plex',u:'https://watch.plex.tv'},
+  {n:'ویکی‌پدیا فارسی',u:'https://fa.wikipedia.org'}
+  {n:'فیلم',u:'https://nmedia.ir/language/dubbed'},
+  {n:'فیلم 1',u:'https://parsimondo.de'},
+];
+TV_SITES.forEach(x=>{
+  const a=document.createElement('a');
+  a.className='tvp-site';a.href=x.u;a.target='_blank';a.rel='noopener';a.textContent=x.n;
+  $('tvSites').append(a);
+});
 $('tvForm').addEventListener('submit',e=>{
   e.preventDefault();
   const q=$('tvQ').value.trim();
@@ -1989,7 +2024,7 @@ function make3D(box,roomId){
     st.ch.on('broadcast',{event:'tvq'},({payload})=>{
       if(!payload||payload.uid!==tvCtrl)return;
       tvQ=String(payload.q||'').slice(0,200);
-      if(tvOpen)tvExecute(tvQ);
+      if(tvOpen)tvExecute(tvQ);else tvShowLink(tvQ);
     });
     st.ch.subscribe(async s=>{
       if(s==='SUBSCRIBED'){
