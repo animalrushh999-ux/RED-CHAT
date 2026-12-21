@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d6213a">
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzExMTExMSIvPgogIDxwYXRoIGQ9Ik0xMzAgMTcwIFExMzAgMTMwIDE3MCAxMzAgSDM0MiBRMzgyIDEzMCAzODIgMTcwIFYyOTAgUTM4MiAzMzAgMzQyIDMzMCBIMjUwIEwxODAgMzkwIFYzMzAgSDE3MCBRMTMwIDMzMCAxMzAgMjkwIFoiIGZpbGw9IiNkNjIxM2EiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMzAiIHI9IjE4IiBmaWxsPSIjZmZmZmZmIi8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjMwIiByPSIxOCIgZmlsbD0iI2ZmZmZmZiIvPgogIDxjaXJjbGUgY3g9IjMxMiIgY3k9IjIzMCIgcj0iMTgiIGZpbGw9IiNmZmZmZmYiLz4KPC9zdmc+Cg==">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzNiM2Y0NSIvPgogIDxwYXRoIGQ9Ik0xMzAgMTcwIFExMzAgMTMwIDE3MCAxMzAgSDM0MiBRMzgyIDEzMCAzODIgMTcwIFYyOTAgUTM4MiAzMzAgMzQyIDMzMCBIMjUwIEwxODAgMzkwIFYzMzAgSDE3MCBRMTMwIDMzMCAxMzAgMjkwIFoiIGZpbGw9IiNkNjIxM2EiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMzAiIHI9IjE4IiBmaWxsPSIjZmZmZmZmIi8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjMwIiByPSIxOCIgZmlsbD0iI2ZmZmZmZiIvPgogIDxjaXJjbGUgY3g9IjMxMiIgY3k9IjIzMCIgcj0iMTgiIGZpbGw9IiNmZmZmZmYiLz4KPC9zdmc+Cg==">
 <title>RED CHAT</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -112,6 +112,13 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .row-chips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px}
 .swc{width:30px;height:30px;border-radius:50%}
 .swc[aria-pressed=true]{outline:2px solid var(--tx);outline-offset:2px}
+.cat{border-bottom:1px solid var(--line)}
+.cat>summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:700;color:var(--red);display:flex;justify-content:space-between;align-items:center}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary::after{content:"‹";font-size:20px;transform:rotate(-90deg);transition:transform .15s}
+.cat[open]>summary::after{transform:rotate(90deg)}
+.catb{padding:2px 0 12px}
+.sub{padding:10px 16px 4px;font-size:12px}
 .picks{max-height:40vh;overflow:auto;text-align:start}
 .picks label{display:flex;gap:10px;align-items:center;padding:8px 4px}
 .adm{display:flex;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:9px;margin:6px 16px;font-size:13px;flex-wrap:wrap}
@@ -246,8 +253,8 @@ en:{search:'Search',tAll:'All',tPriv:'Chats',tGroup:'Groups',tChan:'Channels',ne
 };
 Object.assign(TX.fa,{adminPanel:'پنل مدیریت',tab_stats:'آمار',tab_users:'کاربرها',tab_reports:'گزارش‌ها',tab_roles:'درجه‌ها',st_users:'کاربر',st_groups:'گروه',st_private:'چت خصوصی',st_channels:'کانال',st_messages:'پیام (گفتگوها)',st_channel_posts:'پست کانال',st_restricted:'کاربر محدود',st_reports_open:'گزارش باز',restrict:'محدود کردن',unrestrict:'رفع محدودیت',restricted:'محدود',protected:'قابل تغییر نیست',newPw:'رمز جدید',setPw:'ثبت رمز',pwSaved:'رمز ذخیره شد.',delAcc:'حذف اکانت',confirmDel:'اکانت این کاربر و همه‌ی داده‌هاش حذف بشه؟ برگشتی ندارد.',noReports:'گزارشی نیست.',resolve:'حل شد',report:'گزارش',reportDesc:'به مدیران خبر داده می‌شود',reported:'گزارش ثبت شد.',rs_spam:'هرزنامه',rs_abuse:'توهین یا آزار',rs_other:'دلیل دیگر',restrictedBar:'حساب تو محدود شده و نمی‌تونی پیام بفرستی.',ab_stats:'آمار کلی',ab_users:'جستجو و محدود کردن کاربرها',ab_reports:'دیدن و بستن گزارش‌ها',ab_accounts:'ریست رمز و حذف اکانت',ab_delete_group_msgs:'حذف پیام دیگران در گروه‌ها'});
 Object.assign(TX.en,{adminPanel:'Admin panel',tab_stats:'Stats',tab_users:'Users',tab_reports:'Reports',tab_roles:'Roles',st_users:'Users',st_groups:'Groups',st_private:'Private chats',st_channels:'Channels',st_messages:'Messages (chats)',st_channel_posts:'Channel posts',st_restricted:'Restricted users',st_reports_open:'Open reports',restrict:'Restrict',unrestrict:'Lift restriction',restricted:'restricted',protected:'Protected',newPw:'New password',setPw:'Set password',pwSaved:'Password saved.',delAcc:'Delete account',confirmDel:'Delete this account and all its data? This cannot be undone.',noReports:'No reports.',resolve:'Resolve',report:'Report',reportDesc:'Notifies the admins',reported:'Report sent.',rs_spam:'Spam',rs_abuse:'Abuse or harassment',rs_other:'Other reason',restrictedBar:'Your account is restricted and you cannot send messages.',ab_stats:'Overall stats',ab_users:'Search and restrict users',ab_reports:'View and resolve reports',ab_accounts:'Reset passwords and delete accounts',ab_delete_group_msgs:'Delete others\' messages in groups'});
-Object.assign(TX.fa,{sendRep:'ارسال گزارش',reasonPh:'دلیل گزارش را بنویس…',reasonReq:'لطفاً دلیل را بنویس.',annDelConf:'این اعلان برای همه‌ی کاربرها حذف بشه؟',annDelBtn:'حذف برای همه',annRecent:'اعلان‌های اخیر',chOff:'کانال‌ها فعلاً غیرفعال هستن.',tab_announce:'اعلان و تنظیمات',ab_announce:'ارسال اعلان سراسری',annSend:'ارسال اعلان',annPh:'متن اعلان…',annSent:'اعلان ارسال شد.',chToggle:'کانال‌ها',on:'روشن',off:'خاموش',chSwitch:'تغییر وضعیت کانال‌ها',annOpen:'بستن'});
-Object.assign(TX.en,{sendRep:'Send report',reasonPh:'Describe the reason…',reasonReq:'Please describe the reason.',annDelConf:'Delete this announcement for everyone?',annDelBtn:'Delete for everyone',annRecent:'Recent announcements',chOff:'Channels are disabled for now.',tab_announce:'Announcements & settings',ab_announce:'Send global announcements',annSend:'Send announcement',annPh:'Announcement text…',annSent:'Announcement sent.',chToggle:'Channels',on:'On',off:'Off',chSwitch:'Toggle channels',annOpen:'Close'});
+Object.assign(TX.fa,{palette:'تم رنگی',custom:'رنگ دلخواه',catAccount:'حساب من',catLook:'ظاهر',catLang:'زبان',catChats:'گفتگوها و اعلان‌ها',pRed:'قرمز',pIce:'آبی یخی',pGraphite:'نوک مدادی',sendRep:'ارسال گزارش',reasonPh:'دلیل گزارش را بنویس…',reasonReq:'لطفاً دلیل را بنویس.',annDelConf:'این اعلان برای همه‌ی کاربرها حذف بشه؟',annDelBtn:'حذف برای همه',annRecent:'اعلان‌های اخیر',chOff:'کانال‌ها فعلاً غیرفعال هستن.',tab_announce:'اعلان و تنظیمات',ab_announce:'ارسال اعلان سراسری',annSend:'ارسال اعلان',annPh:'متن اعلان…',annSent:'اعلان ارسال شد.',chToggle:'کانال‌ها',on:'روشن',off:'خاموش',chSwitch:'تغییر وضعیت کانال‌ها',annOpen:'بستن'});
+Object.assign(TX.en,{palette:'Color theme',custom:'Custom color',catAccount:'My account',catLook:'Appearance',catLang:'Language',catChats:'Chats & notifications',pRed:'Red',pIce:'Icy blue',pGraphite:'Pencil graphite',sendRep:'Send report',reasonPh:'Describe the reason…',reasonReq:'Please describe the reason.',annDelConf:'Delete this announcement for everyone?',annDelBtn:'Delete for everyone',annRecent:'Recent announcements',chOff:'Channels are disabled for now.',tab_announce:'Announcements & settings',ab_announce:'Send global announcements',annSend:'Send announcement',annPh:'Announcement text…',annSent:'Announcement sent.',chToggle:'Channels',on:'On',off:'Off',chSwitch:'Toggle channels',annOpen:'Close'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -917,53 +924,62 @@ $('mOk').onclick=async()=>{
 document.addEventListener('click',()=>{$('fm').hidden=true;const c=$('cmn');if(c)c.remove()});
 
 /* ---------- تنظیمات و پروفایل ---------- */
-async function openSettings(){
+async function openSettings(keep){
   await loadAccess();
   const sb=$('sbody');
   const ck=(k,v)=>cfg[k]===v?' aria-pressed="true"':' aria-pressed="false"';
-  sb.innerHTML=`
-  <div class="sec">${t('profile')}</div>
-  <div class="fld" style="grid-template-columns:auto 1fr;align-items:center">
-    <span id="pvw" class="av" style="width:64px;height:64px"></span>
-    <button class="chip" id="pickPhoto" style="justify-self:start">${t('photo')}</button>
-  </div>
-  <div class="fld"><label for="dName">${t('name')}</label><input id="dName" class="inp" maxlength="40"></div>
-  <div class="fld"><button class="btn" id="saveProf">${t('save')}</button><div class="err" id="profErr"></div></div>
-  <div class="sec">${t('theme')}</div>
-  <div class="row-chips">
-    <button class="chip" data-k="theme" data-v="auto"${ck('theme','auto')}>${t('auto')}</button>
-    <button class="chip" data-k="theme" data-v="light"${ck('theme','light')}>${t('light')}</button>
-    <button class="chip" data-k="theme" data-v="dark"${ck('theme','dark')}>${t('dark')}</button>
-  </div>
-  <div class="sec">${t('accent')}</div>
-  <div class="row-chips">${['#d6213a','#b3122b','#e11d74','#e8590c','#8e1b3a'].map(c=>`<button class="swc" style="background:${c}" data-k="accent" data-v="${c}"${ck('accent',c)} aria-label="${c}"></button>`).join('')}</div>
-  <div class="sec">${t('size')}</div>
-  <div class="row-chips">
-    <button class="chip" data-k="size" data-v="13"${ck('size',13)}>${t('sm')}</button>
-    <button class="chip" data-k="size" data-v="15"${ck('size',15)}>${t('md')}</button>
-    <button class="chip" data-k="size" data-v="17"${ck('size',17)}>${t('lg')}</button>
-  </div>
-  <div class="sec">${t('lang')}</div>
-  <div class="row-chips">
-    <button class="chip" data-k="lang" data-v="fa"${ck('lang','fa')}>فارسی</button>
-    <button class="chip" data-k="lang" data-v="en"${ck('lang','en')}>English</button>
-  </div>
-  <button class="tg" data-tog="enter" role="switch" aria-checked="${cfg.enter}"><span>${t('enter')}</span><span class="sw2"></span></button>
-  <button class="tg" data-tog="sound" role="switch" aria-checked="${cfg.sound}"><span>${t('sound')}</span><span class="sw2"></span></button>
-  ${canAdmin()?`<button class="tg" id="openAdm"><span>${t('adminPanel')}</span><span class="mu">›</span></button>`:''}
-  <div style="padding:16px"><button class="btn d" id="logoutBtn">${t('logout')}</button></div>`;
+  const cat=(title,open,html)=>`<details class="cat"${open?' open':''}><summary>${title}</summary><div class="catb">${html}</div></details>`;
+  const PRESETS=[['#d6213a',t('pRed')],['#4fa3d1',t('pIce')],['#4a525c',t('pGraphite')]];
+  const CUSTOM=['#b3122b','#e11d74','#e8590c','#8e1b3a','#d6213a'];
+  sb.innerHTML=
+    cat(t('catAccount'),true,`
+      <div class="fld" style="grid-template-columns:auto 1fr;align-items:center">
+        <span id="pvw" class="av" style="width:64px;height:64px"></span>
+        <button class="chip" id="pickPhoto" style="justify-self:start">${t('photo')}</button>
+      </div>
+      <div class="fld"><label for="dName">${t('name')}</label><input id="dName" class="inp" maxlength="40"></div>
+      <div class="fld"><button class="btn" id="saveProf">${t('save')}</button><div class="err" id="profErr"></div></div>
+      ${canAdmin()?`<button class="tg" id="openAdm"><span>${t('adminPanel')}</span><span class="mu">›</span></button>`:''}
+      <div style="padding:12px 16px"><button class="btn d" id="logoutBtn">${t('logout')}</button></div>`)
+    + cat(t('catLook'),true,`
+      <div class="sub mu">${t('theme')}</div>
+      <div class="row-chips">
+        <button class="chip" data-k="theme" data-v="auto"${ck('theme','auto')}>${t('auto')}</button>
+        <button class="chip" data-k="theme" data-v="light"${ck('theme','light')}>${t('light')}</button>
+        <button class="chip" data-k="theme" data-v="dark"${ck('theme','dark')}>${t('dark')}</button>
+      </div>
+      <div class="sub mu">${t('palette')}</div>
+      <div class="row-chips">${PRESETS.map(([c,l])=>`<button class="chip" data-k="accent" data-v="${c}"${ck('accent',c)}>${l}</button>`).join('')}</div>
+      <div class="sub mu">${t('custom')}</div>
+      <div class="row-chips">${CUSTOM.map(c=>`<button class="swc" style="background:${c}" data-k="accent" data-v="${c}"${ck('accent',c)} aria-label="${c}"></button>`).join('')}</div>
+      <div class="sub mu">${t('size')}</div>
+      <div class="row-chips">
+        <button class="chip" data-k="size" data-v="13"${ck('size',13)}>${t('sm')}</button>
+        <button class="chip" data-k="size" data-v="15"${ck('size',15)}>${t('md')}</button>
+        <button class="chip" data-k="size" data-v="17"${ck('size',17)}>${t('lg')}</button>
+      </div>`)
+    + cat(t('catLang'),false,`
+      <div class="row-chips">
+        <button class="chip" data-k="lang" data-v="fa"${ck('lang','fa')}>فارسی</button>
+        <button class="chip" data-k="lang" data-v="en"${ck('lang','en')}>English</button>
+      </div>`)
+    + cat(t('catChats'),false,`
+      <button class="tg" data-tog="enter" role="switch" aria-checked="${cfg.enter}"><span>${t('enter')}</span><span class="sw2"></span></button>
+      <button class="tg" data-tog="sound" role="switch" aria-checked="${cfg.sound}"><span>${t('sound')}</span><span class="sw2"></span></button>`);
   $('dName').value=prof.display_name||prof.username||'';
-  const av=$('pvw');paintAv(av,prof,me.id,dn(prof));
+  paintAv($('pvw'),prof,me.id,dn(prof));
+  if(keep)sb.querySelectorAll('details').forEach((d,i)=>{if(keep[i]!==undefined)d.open=keep[i]});
   $('set').hidden=false;$('shade').hidden=false;
 }
 $('set').addEventListener('click',async e=>{
   const c=e.target.closest('[data-k]'),tg=e.target.closest('[data-tog]');
   if(c){
     const v=c.dataset.v,k=c.dataset.k;
+    const keep=[...$('sbody').querySelectorAll('details')].map(d=>d.open);
     cfg[k]=k==='size'?Number(v):v;
-    saveCfg();applyCfg();applyLang();openSettings();
+    saveCfg();applyCfg();applyLang();openSettings(keep);
   }
-  if(tg){cfg[tg.dataset.tog]=!cfg[tg.dataset.tog];saveCfg();openSettings()}
+  if(tg){const keep=[...$('sbody').querySelectorAll('details')].map(d=>d.open);cfg[tg.dataset.tog]=!cfg[tg.dataset.tog];saveCfg();openSettings(keep)}
   if(e.target.id==='pickPhoto')$('pf').click();
   if(e.target.id==='saveProf')saveProfile();
   if(e.target.id==='logoutBtn'&&confirm(t('logout')))logout();
