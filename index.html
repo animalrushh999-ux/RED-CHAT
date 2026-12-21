@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzNiM2Y0NSIvPgogIDxwYXRoIGQ9Ik0xMzAgMTcwIFExMzAgMTMwIDE3MCAxMzAgSDM0MiBRMzgyIDEzMCAzODIgMTcwIFYyOTAgUTM4MiAzMzAgMzQyIDMzMCBIMjUwIEwxODAgMzkwIFYzMzAgSDE3MCBRMTMwIDMzMCAxMzAgMjkwIFoiIGZpbGw9IiNkNjIxM2EiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMzAiIHI9IjE4IiBmaWxsPSIjZmZmZmZmIi8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjMwIiByPSIxOCIgZmlsbD0iI2ZmZmZmZiIvPgogIDxjaXJjbGUgY3g9IjMxMiIgY3k9IjIzMCIgcj0iMTgiIGZpbGw9IiNmZmZmZmYiLz4KPC9zdmc+Cg==">
 <title>RED CHAT</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>window.REDCHAT_CSE_ID='308ffa046099c44e5';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--red:#d6213a;--bg:#fff;--side:#fff;--chat:color-mix(in srgb,var(--red) 9%,#fff);--in:#fff;--out:color-mix(in srgb,var(--red) 22%,#fff);--tx:#1d1215;--mu:#8a6f74;--line:#f0dcdf;--hover:#fdf1f2;--fs:15px}
@@ -127,6 +128,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .g3in input{flex:1;height:44px;border-radius:22px;border:0;padding:0 16px;font-size:16px;background:#ffffff1f;color:#fff;outline:0}
 .g3in button{width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;font-size:18px;flex:none}
 .g3.typing .g3pad,.g3.typing .g3joy{display:none}
+.g3web{position:absolute;z-index:2;background:#fff;border-radius:4px;overflow:hidden;padding:8px;direction:ltr;box-sizing:border-box}
+.g3tv{position:absolute;right:22px;bottom:22px;z-index:3;padding:12px 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 14px #0006}
 .g3,#g3c{touch-action:none;user-select:none;-webkit-user-select:none}
 .g3joy{position:absolute;left:22px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff55;z-index:3}
 .g3knob{position:absolute;left:50%;top:50%;width:60px;height:60px;border-radius:50%;background:#ffffffc8;box-shadow:0 2px 10px #0006;transform:translate(-50%,-50%);pointer-events:none}
@@ -243,6 +246,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   </div>
   <div id="g3c"></div>
   <div class="g3joy" id="g3joy"><div class="g3knob" id="g3knob"></div></div>
+  <button class="g3tv" id="g3tv" hidden></button>
+  <div class="g3web" id="g3web" hidden><div class="gcse-searchbox-only"></div></div>
   <div class="g3hint" id="g3h"></div>
   <button class="g3msg" id="g3msgb" aria-label="message">💬</button>
   <div class="g3in" id="g3in" hidden>
@@ -297,8 +302,8 @@ Object.assign(TX.fa,{adminPanel:'پنل مدیریت',tab_stats:'آمار',tab_u
 Object.assign(TX.en,{adminPanel:'Admin panel',tab_stats:'Stats',tab_users:'Users',tab_reports:'Reports',tab_roles:'Roles',st_users:'Users',st_groups:'Groups',st_private:'Private chats',st_channels:'Channels',st_messages:'Messages (chats)',st_channel_posts:'Channel posts',st_restricted:'Restricted users',st_reports_open:'Open reports',restrict:'Restrict',unrestrict:'Lift restriction',restricted:'restricted',protected:'Protected',newPw:'New password',setPw:'Set password',pwSaved:'Password saved.',delAcc:'Delete account',confirmDel:'Delete this account and all its data? This cannot be undone.',noReports:'No reports.',resolve:'Resolve',report:'Report',reportDesc:'Notifies the admins',reported:'Report sent.',rs_spam:'Spam',rs_abuse:'Abuse or harassment',rs_other:'Other reason',restrictedBar:'Your account is restricted and you cannot send messages.',ab_stats:'Overall stats',ab_users:'Search and restrict users',ab_reports:'View and resolve reports',ab_accounts:'Reset passwords and delete accounts',ab_delete_group_msgs:'Delete others\' messages in groups'});
 Object.assign(TX.fa,{catPrivacy:'حریم خصوصی',catNotif:'اعلان‌ها',catAccess:'دسترسی‌پذیری و میانبرها',catData:'داده و ابزارها',chatBg:'پس‌زمینه‌ی چت',bgDefault:'پیش‌فرض',bgSoft:'گرادیان ملایم',bgPlain:'ساده',bubble:'شکل حباب پیام',bRound:'گرد',bSharp:'تیز',font:'فونت',fVazir:'وزیر',fSystem:'سیستمی',motion:'انیمیشن‌ها',density:'تراکم لیست',dComfy:'معمولی',dCompact:'فشرده',titleBadge:'تعداد خوانده‌نشده در عنوان تب',h24:'ساعت ۲۴ ساعته',hideOnline:'مخفی کردن وضعیت آنلاین',noReceipts:'نشون ندادن تیک خوانده‌شدن',noTyping:'نشون ندادن «در حال تایپ»',nPrivate:'صدا برای چت‌های خصوصی',nGroup:'صدا برای گروه‌ها',nDesktop:'اعلان دسکتاپ (وقتی تب بسته‌ست)',nPreview:'نمایش متن پیام در اعلان',qOn:'ساعت سکوت',qFrom:'از ساعت',qTo:'تا ساعت',privNote:'این گزینه‌ها تجربه‌ی برنامه‌ی RED CHAT رو تغییر می‌دن. اگه کسی از یه نسخه‌ی تغییرداده استفاده کنه، ممکنه این‌ها رو نبینه.',contrast:'کنتراست بالا',shortcuts:'میانبرهای کیبورد',scEsc:'Esc: بستن / برگشت',scK:'Ctrl+K: جستجوی گفتگوها',scAlt:'Alt+↑/↓: گفتگوی قبلی یا بعدی',scEnter:'Enter: ارسال پیام',exportBtn:'خروجی گرفتن از گفتگوهای بارگذاری‌شده',clearLocal:'پاک کردن داده‌های محلی',resetCfg:'بازنشانی تنظیمات',clearConf:'خوانده‌شدن‌ها، بی‌صدا و مسدودی‌های این مرورگر پاک بشن؟',resetConf:'همه‌ی تنظیمات به حالت اولیه برگردن؟',notifDenied:'اجازه‌ی اعلان داده نشد.',newMsg:'پیام جدید',palette:'تم رنگی',custom:'رنگ دلخواه',catAccount:'حساب من',catLook:'ظاهر',catLang:'زبان',catChats:'گفتگوها و اعلان‌ها',pRed:'قرمز',pIce:'آبی یخی',pGraphite:'نوک مدادی',sendRep:'ارسال گزارش',reasonPh:'دلیل گزارش را بنویس…',reasonReq:'لطفاً دلیل را بنویس.',annDelConf:'این اعلان برای همه‌ی کاربرها حذف بشه؟',annDelBtn:'حذف برای همه',annRecent:'اعلان‌های اخیر',chOff:'کانال‌ها فعلاً غیرفعال هستن.',tab_announce:'اعلان و تنظیمات',ab_announce:'ارسال اعلان سراسری',annSend:'ارسال اعلان',annPh:'متن اعلان…',annSent:'اعلان ارسال شد.',chToggle:'کانال‌ها',on:'روشن',off:'خاموش',chSwitch:'تغییر وضعیت کانال‌ها',annOpen:'بستن'});
 Object.assign(TX.en,{catPrivacy:'Privacy',catNotif:'Notifications',catAccess:'Accessibility & shortcuts',catData:'Data & tools',chatBg:'Chat background',bgDefault:'Default',bgSoft:'Soft gradient',bgPlain:'Plain',bubble:'Bubble shape',bRound:'Round',bSharp:'Sharp',font:'Font',fVazir:'Vazir',fSystem:'System',motion:'Animations',density:'List density',dComfy:'Comfortable',dCompact:'Compact',titleBadge:'Unread count in tab title',h24:'24-hour time',hideOnline:'Hide online status',noReceipts:'Do not show read receipts',noTyping:'Do not show typing',nPrivate:'Sound for private chats',nGroup:'Sound for groups',nDesktop:'Desktop notifications (when tab is hidden)',nPreview:'Show message text in notifications',qOn:'Quiet hours',qFrom:'From',qTo:'To',privNote:'These options change how RED CHAT behaves for you. A modified copy of the app may ignore them.',contrast:'High contrast',shortcuts:'Keyboard shortcuts',scEsc:'Esc: close / go back',scK:'Ctrl+K: search chats',scAlt:'Alt+↑/↓: previous or next chat',scEnter:'Enter: send message',exportBtn:'Export loaded chats',clearLocal:'Clear local data',resetCfg:'Reset settings',clearConf:'Clear read marks, muted chats and blocked users in this browser?',resetConf:'Reset all settings to default?',notifDenied:'Notification permission was not granted.',newMsg:'New message',palette:'Color theme',custom:'Custom color',catAccount:'My account',catLook:'Appearance',catLang:'Language',catChats:'Chats & notifications',pRed:'Red',pIce:'Icy blue',pGraphite:'Pencil graphite',sendRep:'Send report',reasonPh:'Describe the reason…',reasonReq:'Please describe the reason.',annDelConf:'Delete this announcement for everyone?',annDelBtn:'Delete for everyone',annRecent:'Recent announcements',chOff:'Channels are disabled for now.',tab_announce:'Announcements & settings',ab_announce:'Send global announcements',annSend:'Send announcement',annPh:'Announcement text…',annSent:'Announcement sent.',chToggle:'Channels',on:'On',off:'Off',chSwitch:'Toggle channels',annOpen:'Close'});
-Object.assign(TX.fa,{g3hint:'جوی‌استیک یا W A S D: حرکت  ·  کشیدن روی صفحه یا Q E: چرخش'});
-Object.assign(TX.en,{g3hint:'Joystick or W A S D: move  ·  Drag the screen or Q E: turn'});
+Object.assign(TX.fa,{openGoogle:'🌐 باز کردن گوگل',g3hint:'جوی‌استیک یا W A S D: حرکت  ·  کشیدن روی صفحه یا Q E: چرخش'});
+Object.assign(TX.en,{openGoogle:'🌐 Open Google',g3hint:'Joystick or W A S D: move  ·  Drag the screen or Q E: turn'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1412,6 +1417,7 @@ function sendReport(target,reason,details){
 
 /* ---------- صحنه‌ی 3D ---------- */
 let g3=null,g3Load=null;
+const GOOGLE_CSE_ID=(window.REDCHAT_CSE_ID||'').trim();
 function loadThree(){
   if(window.THREE)return Promise.resolve();
   if(!g3Load)g3Load=new Promise((res,rej)=>{
@@ -1434,6 +1440,7 @@ async function open3D(){
   $('g3').hidden=false;
   $('g3t').textContent=cur.title+' · 3D';
   $('g3h').textContent=t('g3hint');
+  if(GOOGLE_CSE_ID&&!window.__cseLoaded){window.__cseLoaded=true;const sc=document.createElement('script');sc.async=true;sc.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(GOOGLE_CSE_ID);document.head.append(sc)}
   if(!g3)g3=make3D($('g3c'));
   g3.start();
   applyOrientation();
@@ -1519,6 +1526,7 @@ lookArea.addEventListener('pointermove',e=>{
 const lookEnd=e=>{if(e.pointerId===lookId)lookId=null};
 lookArea.addEventListener('pointerup',lookEnd);
 lookArea.addEventListener('pointercancel',lookEnd);
+$('g3tv').onclick=()=>window.open('https://www.google.com','_blank','noopener');
 $('g3b').onclick=open3D;
 $('g3x').onclick=close3D;
 function roundRect(c,x,y,w,h,r){
@@ -1855,6 +1863,21 @@ function make3D(box){
     const cz=Math.max(-lim,Math.min(lim,hero.position.z-cs*dist));
     cam.position.set(cx,height,cz);
     cam.lookAt(hero.position.x,hero.position.y+1.5,hero.position.z);
+    const near=Math.hypot(hero.position.x+3.2,hero.position.z-1.4)<4;
+    if(near!==st.nearTV){st.nearTV=near;const gb=$('g3tv');gb.hidden=!near;gb.textContent=t('openGoogle')}
+    if(GOOGLE_CSE_ID){
+      const W=box.clientWidth||1,H=box.clientHeight||1;
+      const c=new T.Vector3(-3.2,1.9,1.22).project(cam);
+      const l=new T.Vector3(-4.5,1.9,1.22).project(cam),r=new T.Vector3(-1.9,1.9,1.22).project(cam);
+      const show=near&&c.z<1&&Math.abs(c.x)<1.1&&Math.abs(c.y)<1.1;
+      const web=$('g3web');
+      if(show){
+        const w=Math.abs(r.x-l.x)/2*W,h=w*0.5625;
+        web.style.width=w+'px';web.style.height=h+'px';
+        web.style.left=((c.x+1)/2*W-w/2)+'px';web.style.top=((1-c.y)/2*H-h/2)+'px';
+      }
+      web.hidden=!show;
+    }
     ren.render(scene,cam);
     if(st.running)st.raf=requestAnimationFrame(frame);
   }
