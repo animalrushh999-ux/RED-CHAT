@@ -162,6 +162,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 #tvLocal{width:100%;height:100%;min-height:240px;background:#000;display:block}
 .tvp-up{display:inline-block;align-self:flex-start;padding:8px 14px;border-radius:12px;background:#f1f3f4;color:#222;cursor:pointer}
 .tvp-open{display:inline-block;align-self:flex-start;padding:10px 16px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
+.g3sit{position:absolute;right:22px;bottom:86px;z-index:3;width:50px;height:50px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:22px;box-shadow:0 2px 8px #0006}
 .g3tv{position:absolute;right:22px;bottom:22px;z-index:3;padding:12px 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 14px #0006}
 .g3,#g3c{touch-action:none;user-select:none;-webkit-user-select:none}
 .g3joy{position:absolute;left:22px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff55;z-index:3}
@@ -280,6 +281,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   <div id="g3c"></div>
   <div class="g3joy" id="g3joy"><div class="g3knob" id="g3knob"></div></div>
   <button class="g3tv" id="g3tv" hidden></button>
+  <button class="g3sit" id="g3sit" aria-label="sit">🪑</button>
   <div class="tvp hide" id="tvp">
     <div class="tvp-top"><span id="tvLabel"></span><span class="tvp-acts"><button class="ib micb" aria-label="microphone">🔇</button><button class="ib rcb" aria-label="chat">🗨</button><button class="ib" id="tvClose" aria-label="close">✕</button></span></div>
     <form class="tvp-bar" id="tvForm" hidden><input id="tvQ" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."><button type="submit" aria-label="play">▶</button></form>
@@ -360,8 +362,8 @@ Object.assign(TX.fa,{micDenied:'دسترسی میکروفن داده نشد.'});
 Object.assign(TX.en,{micDenied:'Microphone access was not granted.'});
 Object.assign(TX.fa,{uploadFile:'📁 آپلود فیلم',uploading:'در حال آپلود…',vidBig:'حجم فایل باید کمتر از ۵۰ مگابایت باشه.'});
 Object.assign(TX.en,{uploadFile:'📁 Upload video',uploading:'Uploading…',vidBig:'The file must be under 50 MB.'});
-Object.assign(TX.fa,{});
-Object.assign(TX.en,{});
+Object.assign(TX.fa,{sitFar:'برای نشستن باید نزدیک مبل باشی.'});
+Object.assign(TX.en,{sitFar:'Move closer to the sofa to sit.'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1549,6 +1551,7 @@ async function open3D(){
   $('g3').hidden=false;
   $('g3t').textContent=cur.title+' · 3D';
   $('g3h').textContent=t('g3hint');
+  $('g3tv').textContent=t('openTv');
   if(GOOGLE_CSE_ID&&!window.__cseLoaded){window.__cseLoaded=true;const sc=document.createElement('script');sc.async=true;sc.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(GOOGLE_CSE_ID);document.head.append(sc)}
   if(g3)g3.dispose();
   g3Room=cur;tvQ='';tvCtrl=null;tvOpen=false;$('tvp').classList.add('hide');
@@ -1760,6 +1763,7 @@ function tvOnPresence(pres){
   else if(c&&c.f&&c.f!==tvFile)tvPlayFile(c.f);
   else tvUpdateUI();
 }
+$('g3sit').onclick=()=>{if(g3)g3.toggleSit()};
 $('g3tv').onclick=()=>{
   tvOpen=true;
   $('tvp').classList.remove('hide');
@@ -2030,11 +2034,22 @@ function make3D(box,roomId){
     const hairM=std({color:0x2b1d14,roughness:0.6});
     const cyl=(rt,rb,len,m,parent,x,y,z)=>{const o=new T.Mesh(new T.CylinderGeometry(rt,rb,len,20),m);o.position.set(x,y,z);o.castShadow=true;(parent||g).add(o);return o};
     const sph=(r,m,parent,x,y,z,sx,sy,sz)=>{const o=new T.Mesh(new T.SphereGeometry(r,24,24),m);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);o.castShadow=true;(parent||g).add(o);return o};
+    const hair2=std({color:0x2b1d14,roughness:0.6});
+    const shirtLite=std({color:new T.Color(shirtHex).offsetHSL(0,0,0.08),roughness:0.6});
     cyl(0.4,0.34,0.95,shirt,g,0,1.2,0);
     sph(0.4,shirt,g,0,1.67,0,1,0.45,1);
+    const collar=new T.Mesh(new T.TorusGeometry(0.3,0.04,12,40),shirtLite);
+    collar.position.set(0,1.68,0.02);collar.rotation.x=Math.PI/2;collar.castShadow=true;g.add(collar);
+    cyl(0.37,0.36,0.08,std({color:0x222222,roughness:0.4}),g,0,0.78,0);
     cyl(0.14,0.14,0.18,skin,g,0,1.75,0);
     sph(0.4,skin,g,0,2.05,0);
-    sph(0.44,hairM,g,0,2.14,-0.02,1,0.8,1.05);
+    sph(0.1,skin,g,-0.41,2.05,0,0.5,1,0.8);
+    sph(0.1,skin,g,0.41,2.05,0,0.5,1,0.8);
+    sph(0.055,skin,g,0,1.98,0.42,1,1.2,1);
+    sph(0.44,hair2,g,0,2.14,-0.02,1,0.8,1.05);
+    sph(0.3,hair2,g,0,2.3,0.2,1,0.4,1);
+    const brow=(x)=>{const o=new T.Mesh(new T.BoxGeometry(0.14,0.03,0.03),hair2);o.position.set(x,2.22,0.37);g.add(o)};
+    brow(-0.15);brow(0.15);
     sph(0.075,std({color:0xffffff,roughness:0.3}),g,-0.15,2.08,0.36);
     sph(0.075,std({color:0xffffff,roughness:0.3}),g,0.15,2.08,0.36);
     sph(0.045,std({color:0x111111,roughness:0.3}),g,-0.15,2.08,0.41);
@@ -2057,7 +2072,16 @@ function make3D(box,roomId){
       const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(tagC),transparent:true,toneMapped:false,fog:false}));
       tag.scale.set(2.2,0.55,1);tag.position.y=2.7;g.add(tag);
     }
-    g.legL=legL;g.legR=legR;g.armL=armL;g.armR=armR;g.walk=0;g.bubble=null;g.bt=0;
+    g.legL=legL;g.legR=legR;g.armL=armL;g.armR=armR;g.walk=0;g.bubble=null;g.bt=0;g.sitting=false;
+    const sc=document.createElement('canvas');sc.width=sc.height=128;
+    const sx2=sc.getContext('2d');
+    if(sx2){
+      const gr=sx2.createRadialGradient(64,64,4,64,64,64);
+      gr.addColorStop(0,'rgba(0,0,0,0.45)');gr.addColorStop(1,'rgba(0,0,0,0)');
+      sx2.fillStyle=gr;sx2.fillRect(0,0,128,128);
+      const blob=new T.Mesh(new T.PlaneGeometry(1.5,1.5),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));
+      blob.rotation.x=-Math.PI/2;blob.position.y=0.02;g.add(blob);g.blob=blob;
+    }
     g.say=text=>{
       if(g.bubble){g.remove(g.bubble);g.bubble=null}
       clearTimeout(g.bt);
@@ -2069,6 +2093,12 @@ function make3D(box,roomId){
     return g;
   }
   function animate(av,dt,moving){
+    if(av.blob)av.blob.visible=!av.sitting;
+    if(av.sitting){
+      av.legL.rotation.x=-Math.PI/2;av.legR.rotation.x=-Math.PI/2;
+      av.armL.rotation.x=0.15;av.armR.rotation.x=0.15;
+      return;
+    }
     av.walk=moving?av.walk+dt*9:av.walk*0.9;
     const sw=moving?Math.sin(av.walk)*0.55:0;
     av.legL.rotation.x=sw;av.legR.rotation.x=-sw;
@@ -2105,7 +2135,7 @@ function make3D(box,roomId){
     });
     st.ch.on('broadcast',{event:'pos'},({payload})=>{
       const r=st.remote[payload&&payload.uid];
-      if(r){r.tx=Number(payload.x)||0;r.tz=Number(payload.z)||0}
+      if(r){r.tx=Number(payload.x)||0;r.tz=Number(payload.z)||0;r.ty=Number(payload.y)||0;r.sitting=!!payload.sit}
     });
     st.ch.on('broadcast',{event:'say'},({payload})=>{
       const r=st.remote[payload&&payload.uid];
@@ -2255,7 +2285,7 @@ function make3D(box,roomId){
     // forward is the way the camera looks; right is 90 degrees clockwise from it
     let wx=fwd*sn-side*cs, wz=fwd*cs+side*sn;
     const raw=Math.hypot(wx,wz);
-    const moving=raw>0.001;
+    const moving=!hero.sitting&&raw>0.001;
     if(moving){
       const mag=Math.min(1,raw);
       wx/=raw;wz/=raw;
@@ -2274,7 +2304,7 @@ function make3D(box,roomId){
       const x=hero.position.x,z=hero.position.z,yaw=hero.rotation.y;
       const moved=isNaN(st.lx)||Math.abs(x-st.lx)+Math.abs(z-st.lz)+Math.abs(yaw-st.lyaw)>0.01;
       if(moved||st.forcePos||now-st.lastSent>1000){
-        st.ch.send({type:'broadcast',event:'pos',payload:{uid:me.id,x,z,yaw}});
+        st.ch.send({type:'broadcast',event:'pos',payload:{uid:me.id,x,z,yaw,y:hero.position.y,sit:!!hero.sitting}});
         st.lx=x;st.lz=z;st.lyaw=yaw;st.lastSent=now;
         if(st.forcePos){st.forcePos=false;st.trackMe()}
       }
@@ -2285,6 +2315,7 @@ function make3D(box,roomId){
       const dx=r.tx-r.position.x,dz=r.tz-r.position.z;
       const k=Math.min(1,dt*8);
       r.position.x+=dx*k;r.position.z+=dz*k;
+      r.position.y+=((r.ty||0)-r.position.y)*k;
       const mv=Math.hypot(dx,dz)>0.05;
       if(mv){
         const tg=Math.atan2(dx,dz);
@@ -2296,10 +2327,10 @@ function make3D(box,roomId){
     const lim=R-0.35;
     const cx=Math.max(-lim,Math.min(lim,hero.position.x-sn*dist));
     const cz=Math.max(-lim,Math.min(lim,hero.position.z-cs*dist));
-    cam.position.set(cx,height,cz);
-    cam.lookAt(hero.position.x,hero.position.y+1.5,hero.position.z);
-    const near=Math.hypot(hero.position.x+3.2,hero.position.z-1.4)<4;
-    if(near!==st.nearTV){st.nearTV=near;const gb=$('g3tv');gb.hidden=!near;gb.textContent=t('openTv')}
+    // seated: the camera rises above the sofa back and looks down at the character
+    cam.position.set(cx,hero.sitting?3.5:height,cz);
+    cam.lookAt(hero.position.x,hero.position.y+(hero.sitting?1.0:1.5),hero.position.z);
+    $('g3tv').hidden=false;
     ren.render(scene,cam);
     if(st.running)st.raf=requestAnimationFrame(frame);
   }
@@ -2309,6 +2340,7 @@ function make3D(box,roomId){
     const k=e.key.toLowerCase(),name=keyMap[k]||k;
     if(keyMap[k])e.preventDefault();
     if(['w','a','s','d','q','e'].includes(name))st.keys[name]=e.type==='keydown';
+    if(name==='z'&&e.type==='keydown'&&!e.repeat)st.toggleSit();
   };
   st.say=text=>{
     hero.say(text);
@@ -2326,6 +2358,21 @@ function make3D(box,roomId){
     const m={uid:me.id,name:String(prof.display_name||prof.username||'me').slice(0,30),text:String(text).slice(0,300),ts:Date.now()};
     rcAdd(m);
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'rc',payload:m});
+  };
+  st.toggleSit=()=>{
+    const SX=-3.2,SZ=-6.45;
+    if(hero.sitting){
+      hero.sitting=false;
+      hero.position.set(SX,0,-4.2);
+      hero.rotation.y=Math.PI;
+    }else{
+      if(Math.hypot(hero.position.x-SX,hero.position.z-SZ)>2.8){alert(t('sitFar'));return}
+      hero.sitting=true;
+      hero.position.set(SX,0.2,SZ);
+      hero.rotation.y=0;
+    }
+    st.forcePos=true;
+    st.trackMe();
   };
   st.shareFile=path=>{
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'vfile',payload:{uid:me.id,path}});
