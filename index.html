@@ -270,7 +270,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
     <div class="tvp-top"><span id="tvLabel"></span><button class="ib" id="tvClose" aria-label="close">✕</button></div>
     <form class="tvp-bar" id="tvForm" hidden><input id="tvQ" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."><button type="submit" aria-label="play">▶</button></form>
     <div class="tvp-hint" id="tvHint"></div>
-    <label class="tvp-up" id="tvUpLbl" hidden><span id="tvUpTxt"></span><input type="file" id="tvFileIn" accept="video/*" hidden></label>
+    <label class="tvp-up" id="tvUpLbl" hidden><span id="tvUpTxt">📁 آپلود فیلم</span><input type="file" id="tvFileIn" accept="video/*" hidden></label>
     <div class="tvp-screen"><video id="tvLocal" playsinline hidden></video><iframe id="tvVideo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe><div class="tvp-empty" id="tvEmpty"></div></div>
   </div>
   <div class="g3hint" id="g3h"></div>
@@ -1684,6 +1684,7 @@ function tvUpdateUI(){
   $('tvHint').textContent=isC?t('tvHintCtrl'):t('tvHintView');
   $('tvEmpty').textContent=(tvQ||tvFile)?'':t('tvEmpty');
   $('tvUpLbl').hidden=!isC;
+  $('tvUpTxt').textContent=t('uploadFile');
   $('tvLocal').controls=isC;
   $('tvLocal').style.pointerEvents=isC?'auto':'none';
 }
@@ -2041,6 +2042,7 @@ function make3D(box,roomId){
         const av=makeAvatar(colorOf(k),String(meta.name||'…'));
         av.position.set(Number(meta.x)||0,0,Number(meta.z)||0);
         st.remote[k]=av;
+        st.forcePos=true;
       });
       Object.keys(st.remote).forEach(k=>{
         if(!pres[k]){scene.remove(st.remote[k]);delete st.remote[k]}
@@ -2209,9 +2211,11 @@ function make3D(box,roomId){
     // tell the others where you are (about 10 times a second, only when something changed)
     if(st.ready&&st.ch&&now-st.lastSent>100){
       const x=hero.position.x,z=hero.position.z,yaw=hero.rotation.y;
-      if(isNaN(st.lx)||Math.abs(x-st.lx)+Math.abs(z-st.lz)+Math.abs(yaw-st.lyaw)>0.01){
+      const moved=isNaN(st.lx)||Math.abs(x-st.lx)+Math.abs(z-st.lz)+Math.abs(yaw-st.lyaw)>0.01;
+      if(moved||st.forcePos||now-st.lastSent>1000){
         st.ch.send({type:'broadcast',event:'pos',payload:{uid:me.id,x,z,yaw}});
         st.lx=x;st.lz=z;st.lyaw=yaw;st.lastSent=now;
+        if(st.forcePos){st.forcePos=false;st.trackMe()}
       }
     }
     // other members: glide to their last known position
