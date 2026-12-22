@@ -373,6 +373,8 @@ Object.assign(TX.fa,{jumpBtn:'پرش',sitFar:'برای نشستن باید نز�
 Object.assign(TX.en,{jumpBtn:'Jump',sitFar:'Move closer to the sofa to sit.'});
 Object.assign(TX.fa,{tv3dGroup:'حالت ۳ بعدی این گروه',tv3dGlobal:'حالت ۳ بعدی (همه‌ی گروه‌ها)',tv3dOff:'حالت ۳ بعدی برای این گروه خاموشه.',delVid:'🗑 حذف فیلم',delVidConf:'این فیلم از تلویزیون و دیتابیس حذف بشه؟'});
 Object.assign(TX.en,{tv3dGroup:'3D mode for this group',tv3dGlobal:'3D mode (all groups)',tv3dOff:'3D mode is turned off for this group.',delVid:'🗑 Delete video',delVidConf:'Delete this video from the TV and storage?'});
+Object.assign(TX.fa,{delMe:'حذف برای خودم',delAll:'حذف برای همه',groupSet:'تنظیمات گروه',gDesc:'توضیحات گروه',gPhoto:'🖼 عکس گروه',gSave:'ذخیره',gLock:'بستن ارسال پیام',gMembersAdd:'اعضا بتونن عضو اضافه کنن',lockedBar:'ارسال پیام در این گروه بسته‌ست.',noPerm:'دسترسی نداری.'});
+Object.assign(TX.en,{delMe:'Delete for me',delAll:'Delete for everyone',groupSet:'Group settings',gDesc:'Group description',gPhoto:'🖼 Group photo',gSave:'Save',gLock:'Lock messages',gMembersAdd:'Members can add people',lockedBar:'Messages are locked in this group.',noPerm:'You do not have permission.'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -431,7 +433,7 @@ function beep(){
 let me=null,prof=null,isOwner=false,cur=null,filter='all',rooms=[];
 let accReady=Promise.resolve();
 const threads=new Map(),profCache=new Map(),seenAt={},online=new Set();
-let blocked=new Set(),muted=new Set(),reply=null,editing=null,chatQ='';
+let blocked=new Set(),muted=new Set(),hidMe=new Set(),reply=null,editing=null,chatQ='';
 let roomCh=null,inboxCh=null,presCh=null,roomReady=false,typingUntil=0,lastTyp=0,rt=null,pendingFile=null,mSel=new Set(),mMode='';
 const msgsOf=()=>(cur&&threads.get(cur.id))||[];
 const tm=ts=>new Date(ts).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:!cfg.h24});
@@ -474,7 +476,7 @@ async function enter(user){
   const {data,error}=await db.from('profiles').select('*').eq('id',me.id).single();
   if(error||!data)throw new Error(t('noProfile'));
   prof=data;profCache.set(me.id,prof);
-  blocked=listLS('rc_blk_');muted=listLS('rc_mute_');
+  blocked=listLS('rc_blk_');muted=listLS('rc_mute_');hidMe=listLS('rc_hid_');
   accReady=loadAccess();
   showApp();
 }
@@ -553,7 +555,7 @@ function renderRooms(){
     const on=cur&&cur.kind===r.kind&&cur.id===r.id;
     const d=el('div','row'+(on?' on':''));
     const aw=el('span','avw'),a=el('span','av');
-    paintAv(a,r.person,r.id,r.title);aw.append(a);
+    paintAv(a,r.person||{avatar_url:r.avatar},r.id,r.title);aw.append(a);
     if(r.kind==='private'&&online.has(r.person.id))aw.append(el('span','dot'));
     const b=el('div','rb'),top=el('div','rl');
     top.append(el('span','nm',r.title));
@@ -586,7 +588,7 @@ async function openRoom(r,push=true){
   const same=history.state&&history.state.rc&&history.state.room.kind===r.kind&&history.state.room.id===r.id;
   if(push&&!same)history.pushState({rc:1,room:{kind:r.kind,id:r.id,title:r.title,person:r.person,owner:r.owner,desc:r.desc}},'');
   cur=r;reply=null;editing=null;chatQ='';
-  if(r.kind==='group')loadGroupRoles(r).then(()=>{if(cur&&cur.id===r.id)renderHead()}).catch(()=>{});
+  if(r.kind==='group')loadGroupRoles(r).then(()=>{if(cur&&cur.id===r.id){renderHead();updComposer()}}).catch(()=>{});
   $('csb').hidden=true;$('cs').value='';
   $('inp').value='';
   setReplyBar();
@@ -671,7 +673,7 @@ async function openByCode(code){
 function renderHead(){
   const r=cur;if(!r)return;
   $('g3b').hidden=r.kind!=='group'||!threeD||r.tv3d===false;
-  paintAv($('hav'),r.person,r.id,r.title);
+  paintAv($('hav'),r.person||{avatar_url:r.avatar},r.id,r.title);
   $('hn').textContent=r.title;
   let s='';
   if(Date.now()<typingUntil)s=t('typing');
@@ -682,7 +684,8 @@ function renderHead(){
 function updComposer(){
   const r=cur;if(!r)return;
   const bp=r.kind==='private'&&blocked.has(r.person.id);
-  const can=(r.kind!=='channel'||r.owner)&&!access.restricted;
+  const gl=r.kind==='group'&&r.locked&&!isGroupStaff(r);
+  const can=(r.kind!=='channel'||r.owner)&&!access.restricted&&!gl;
   $('comp').hidden=!can||bp;
   $('ro').hidden=can&&!bp;
   $('ro').innerHTML='';
@@ -692,6 +695,7 @@ function updComposer(){
     b.onclick=()=>{blocked.delete(r.person.id);saveLS('rc_blk_',blocked);updComposer();renderMsgs()};
     $('ro').append(b);
   }else if(access.restricted)$('ro').textContent=t('restrictedBar');
+  else if(gl)$('ro').textContent=t('lockedBar');
   else if(!can)$('ro').textContent=t('onlyOwner');
 }
 const seenOk=m=>!!seenAt[cur.id]&&new Date(m.created_at)<=new Date(seenAt[cur.id]);
@@ -721,7 +725,7 @@ function renderMsgs(){
   if(!cur)return;
   const all=msgsOf();
   const byId=new Map(all.map(m=>[m.id,m]));
-  const list=all.filter(m=>m.sender_id===me.id||!blocked.has(m.sender_id));
+  const list=all.filter(m=>(m.sender_id===me.id||!blocked.has(m.sender_id))&&!hidMe.has(m.id));
   if(!list.length){st.append(el('div','empty',t('empty')));return}
   let ld='';
   list.forEach(m=>{
@@ -801,6 +805,12 @@ function subscribeRoom(){
       if(p.payload?.uid===me.id||cur?.id!==r.id)return;
       seenAt[r.id]=p.payload.ts;renderMsgs();
     })
+    .on('broadcast',{event:'mdel'},p=>{
+      if(cur?.id!==r.id)return;
+      const id=p.payload&&p.payload.id;
+      threads.set(r.id,(threads.get(r.id)||[]).filter(x=>x.id!==id));
+      renderMsgs();
+    })
     .subscribe(s=>{if(s==='SUBSCRIBED'){roomReady=true;sendSeen()}});
 }
 function sendSeen(){
@@ -862,6 +872,7 @@ $('sb').onclick=send;
 async function send(){
   const r=cur,inp=$('inp'),v=inp.value.trim();
   if(!r||!v||access.restricted)return;
+  if(r.kind==='group'&&r.locked&&!isGroupStaff(r))return;
   if(r.kind==='private'&&blocked.has(r.person.id))return;
   if(r.kind==='channel'&&!r.owner)return;
   $('sb').disabled=true;
@@ -909,6 +920,7 @@ async function delMsg(m){
   const arr=threads.get(cur.id)||[];
   threads.set(cur.id,arr.filter(x=>x.id!==m.id));
   renderMsgs();
+  if(roomCh&&roomReady)roomCh.send({type:'broadcast',event:'mdel',payload:{id:m.id}});
 }
 function popMenu(x,y,items){
   const old=$('cmn');if(old)old.remove();
@@ -928,7 +940,9 @@ function msgMenu(e,m){
   if(!ch)items.push([t('reply'),()=>setReply(m)]);
   items.push([t('copy'),()=>navigator.clipboard?.writeText(m.content||'').catch(()=>{})]);
   if(mine&&!ch)items.push([t('edit'),()=>startEdit(m)]);
-  if(mine||(ch&&cur.owner)||(cur.kind==='group'&&(hasAb('delete_group_msgs')||isGroupStaff(cur))))items.push([t('del'),()=>delMsg(m),'danger']);
+  const canAll=mine||(ch&&cur.owner)||(cur.kind==='group'&&(hasAb('delete_group_msgs')||isGroupStaff(cur)));
+  if(canAll)items.push([t('delAll'),()=>delMsg(m),'danger']);
+  items.push([t('delMe'),()=>{hidMe.add(m.id);saveLS('rc_hid_',hidMe);renderMsgs()}]);
   setTimeout(()=>popMenu(x,y,items),0);
 }
 
@@ -996,6 +1010,7 @@ function openInfo(){
       await getProfiles(ids);
       if(cur!==r||$('info').hidden)return;
       mc.innerHTML='';
+      mc.append(groupSettingsBlock(r));
       {
         const on=r.tv3d!==false;
         const sw=el('button','tg');
@@ -1036,7 +1051,7 @@ function openInfo(){
         mc.append(wrap);
       });
     });
-    b.append(row('＋',t('addM'),'',()=>openModal('addm')));
+    b.append(row('＋',t('addM'),'',()=>{if(!(isGroupStaff(r)||r.membersAdd))return alert(t('noPerm'));openModal('addm')}));
     b.append(row('↩',t('leave'),'',leaveGroup,'danger'));
   }
   $('info').hidden=false;$('shade').hidden=false;
@@ -1052,17 +1067,77 @@ $('hinfo').onclick=()=>{if(cur)openInfo()};
 // ---- group roles: owner (creator) and admins chosen by the owner, both only inside their own group
 async function loadGroupRoles(r){
   const [{data:c},{data:a}]=await Promise.all([
-    db.from('conversations').select('created_by,tv3d_enabled').eq('id',r.id).maybeSingle(),
+    db.from('conversations').select('created_by,tv3d_enabled,msg_locked,members_can_add,description,avatar_url,name').eq('id',r.id).maybeSingle(),
     db.from('group_admins').select('user_id').eq('conversation_id',r.id)
   ]);
   r.gOwner=c?c.created_by:null;
   r.tv3d=c?c.tv3d_enabled!==false:true;
+  r.locked=!!(c&&c.msg_locked);
+  r.membersAdd=!!(c&&c.members_can_add);
+  r.desc=(c&&c.description)||'';
+  r.avatar=(c&&c.avatar_url)||null;
+  if(c&&c.name)r.title=c.name;
   r.gAdmins=new Set((a||[]).map(x=>x.user_id));
   if(g3Room&&g3Room.id===r.id&&g3&&g3.running)tvOnPresence(tvPres);
   return r;
 }
 function isGroupStaff(r){
   return !!r&&r.kind==='group'&&(r.gOwner===me.id||!!(r.gAdmins&&r.gAdmins.has(me.id)));
+}
+function groupSettingsBlock(r){
+  const box=el('div');
+  box.append(el('div','sec',t('groupSet')));
+  if(r.gOwner!==me.id){
+    if(r.desc)box.append(el('div','fld mu',r.desc));
+    return box;
+  }
+  const save=async patch=>{
+    const {error}=await db.from('conversations').update(patch).eq('id',r.id);
+    if(error)return alert(t('fail')+error.message);
+    await loadGroupRoles(r);
+    renderHead();updComposer();loadRooms();openInfo();
+  };
+  const field=(label,value,max,key,multi)=>{
+    const w=el('div','fld');
+    w.append(el('label',null,label));
+    const inp=el(multi?'textarea':'input','inp');
+    if(!multi)inp.type='text';
+    inp.value=value;inp.maxLength=max;
+    const btn=el('button','chip',t('gSave'));
+    btn.onclick=()=>{
+      const v=inp.value.trim();
+      if(key==='name'&&!v)return alert(t('nameReq'));
+      save({[key]:v||null});
+    };
+    w.append(inp,btn);
+    box.append(w);
+  };
+  field(t('gName'),r.title,40,'name',false);
+  field(t('gDesc'),r.desc||'',300,'description',true);
+  const ph=el('button','chip',t('gPhoto'));
+  ph.onclick=()=>{
+    const inp=el('input');inp.type='file';inp.accept='image/*';
+    inp.onchange=async()=>{
+      const f=inp.files[0];if(!f)return;
+      if(f.size>2*1024*1024)return alert(t('sizeErr'));
+      const path=`groups/${r.id}/cover.jpg`;
+      const {error}=await db.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type,cacheControl:'3600'});
+      if(error)return alert(t('fail')+error.message);
+      save({avatar_url:db.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now()});
+    };
+    inp.click();
+  };
+  const pw=el('div','fld');pw.append(ph);box.append(pw);
+  const tog=(label,key,cur)=>{
+    const b=el('button','tg');
+    b.setAttribute('role','switch');b.setAttribute('aria-checked',String(!!cur));
+    b.innerHTML=`<span>${esc(label)}</span><span class="sw2"></span>`;
+    b.onclick=()=>save({[key]:!cur});
+    box.append(b);
+  };
+  tog(t('gLock'),'msg_locked',r.locked);
+  tog(t('gMembersAdd'),'members_can_add',r.membersAdd);
+  return box;
 }
 async function toggleGroupAdmin(r,id){
   const isA=!!(r.gAdmins&&r.gAdmins.has(id));
@@ -1733,9 +1808,10 @@ async function tvPlayFile(path){
 }
 function applyVideoSync(p){
   const v=$('tvLocal');
-  if(!v.src||!p)return;
-  const target=p.playing?p.time+(Date.now()-p.ts)/1000:p.time;
-  if(Math.abs(v.currentTime-target)>0.7)v.currentTime=target;
+  if(!v.src||!p||v.readyState<2)return;
+  // the controller's clock may differ from ours, so we only use the time they send, plus a small allowance
+  const target=p.playing?p.time+0.3:p.time;
+  if(Math.abs(v.currentTime-target)>1.5)v.currentTime=target;
   if(p.playing&&v.paused)v.play().catch(()=>{});
   if(!p.playing&&!v.paused)v.pause();
 }
@@ -2409,7 +2485,7 @@ function make3D(box,roomId){
     cam.position.set(cx,hero.sitting?3.5:height,cz);
     cam.lookAt(hero.position.x,hero.position.y+(hero.sitting?1.0:1.5),hero.position.z);
     $('g3tv').hidden=false;
-    ren.render(scene,cam);
+    if(!tvOpen)ren.render(scene,cam);
     if(st.running)st.raf=requestAnimationFrame(frame);
   }
   const keyMap={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
@@ -2482,7 +2558,7 @@ function make3D(box,roomId){
     resize();
     addEventListener('keydown',onKey);addEventListener('keyup',onKey);
     st.last=performance.now();st.raf=requestAnimationFrame(frame);
-    st.hb=setInterval(()=>{if(tvCtrl===me.id&&tvFile)st.sendSync()},2000);
+    st.hb=setInterval(()=>{if(tvCtrl===me.id&&tvFile)st.sendSync()},3000);
     netStart();
   };
   st.stop=()=>{
