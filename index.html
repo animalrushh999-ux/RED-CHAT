@@ -145,6 +145,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .tvp-screen{position:relative;flex:1;min-height:240px;background:#000;border-radius:10px;overflow:hidden}
 #tvVideo{width:100%;height:100%;min-height:240px;border:0;display:block}
 .tvp-empty{position:absolute;inset:0;display:grid;place-items:center;color:#888;font-size:14px;text-align:center;padding:12px}
+#tvLocal{width:100%;height:100%;min-height:240px;background:#000;display:block}
+.tvp-up{display:inline-block;align-self:flex-start;padding:8px 14px;border-radius:12px;background:#f1f3f4;color:#222;cursor:pointer}
 .tvp-open{display:inline-block;align-self:flex-start;padding:10px 16px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
 .g3tv{position:absolute;right:22px;bottom:22px;z-index:3;padding:12px 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 14px #0006}
 .g3,#g3c{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -268,7 +270,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
     <div class="tvp-top"><span id="tvLabel"></span><button class="ib" id="tvClose" aria-label="close">✕</button></div>
     <form class="tvp-bar" id="tvForm" hidden><input id="tvQ" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."><button type="submit" aria-label="play">▶</button></form>
     <div class="tvp-hint" id="tvHint"></div>
-    <div class="tvp-screen"><iframe id="tvVideo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe><div class="tvp-empty" id="tvEmpty"></div></div>
+    <label class="tvp-up" id="tvUpLbl" hidden><span id="tvUpTxt"></span><input type="file" id="tvFileIn" accept="video/*" hidden></label>
+    <div class="tvp-screen"><video id="tvLocal" playsinline hidden></video><iframe id="tvVideo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe><div class="tvp-empty" id="tvEmpty"></div></div>
     <div class="tvp-sites" id="tvSites"></div>
   </div>
   <div class="g3hint" id="g3h"></div>
@@ -336,6 +339,8 @@ Object.assign(TX.fa,{tvHintCtrl:'تو کنترل تلویزیونی؛ لینک �
 Object.assign(TX.en,{tvHintCtrl:'You control the TV; paste a YouTube link to play it for everyone.',tvHintView:'Someone else controls the TV; you are watching their video.',tvEmpty:'Paste a YouTube link above to play it',tvBadLink:'Only YouTube links are accepted.'});
 Object.assign(TX.fa,{micDenied:'دسترسی میکروفن داده نشد.'});
 Object.assign(TX.en,{micDenied:'Microphone access was not granted.'});
+Object.assign(TX.fa,{uploadFile:'📁 آپلود فیلم',uploading:'در حال آپلود…',vidBig:'حجم فایل باید کمتر از ۵۰ مگابایت باشه.'});
+Object.assign(TX.en,{uploadFile:'📁 Upload video',uploading:'Uploading…',vidBig:'The file must be under 50 MB.'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1619,7 +1624,46 @@ function roundRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 // ---- TV: the controller pastes a YouTube link and everyone in the room watches the same video
-let g3Room=null,tvCtrl=null,tvCtrlName='',tvQ='',tvOpen=false,tvPres={};
+let g3Room=null,tvCtrl=null,tvCtrlName='',tvQ='',tvFile=null,tvOpen=false,tvPres={};
+const TV_MAX_BYTES=50*1024*1024;
+async function tvPlayFile(path){
+  tvFile=path||null;
+  const v=$('tvLocal');
+  $('tvVideo').hidden=true;$('tvVideo').removeAttribute('src');tvQ='';
+  if(!path){v.removeAttribute('src');v.hidden=true;tvUpdateUI();return}
+  const {data,error}=await db.storage.from('tv-videos').createSignedUrl(path,6*3600);
+  if(error||!data){tvUpdateUI();return}
+  if(tvFile!==path)return;
+  v.src=data.signedUrl;v.hidden=false;
+  tvUpdateUI();
+}
+function applyVideoSync(p){
+  const v=$('tvLocal');
+  if(!v.src||!p)return;
+  const target=p.playing?p.time+(Date.now()-p.ts)/1000:p.time;
+  if(Math.abs(v.currentTime-target)>0.7)v.currentTime=target;
+  if(p.playing&&v.paused)v.play().catch(()=>{});
+  if(!p.playing&&!v.paused)v.pause();
+}
+function sendVideoSync(){
+  if(tvCtrl!==me.id||!tvFile||!g3)return;
+  g3.sendSync();
+}
+['play','pause','seeked'].forEach(ev=>$('tvLocal').addEventListener(ev,sendVideoSync));
+$('tvFileIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];
+  e.target.value='';
+  if(!f||tvCtrl!==me.id)return;
+  if(f.size>TV_MAX_BYTES){alert(t('vidBig'));return}
+  const ext=((f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')).slice(0,5)||'mp4';
+  const path=`${me.id}/${Date.now()}.${ext}`;
+  $('tvUpTxt').textContent=t('uploading');
+  const {error}=await db.storage.from('tv-videos').upload(path,f,{contentType:f.type||'video/mp4',upsert:false});
+  $('tvUpTxt').textContent=t('uploadFile');
+  if(error)return alert(t('fail')+error.message);
+  tvPlayFile(path);
+  if(g3)g3.shareFile(path);
+});
 function ytId(u){
   const m=String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
   return m?m[1]:null;
@@ -1629,7 +1673,7 @@ function tvElect(pres){
   const rank=uid=>(room&&uid===room.gOwner)?0:(room&&room.gAdmins&&room.gAdmins.has(uid))?1:2;
   const list=Object.keys(pres).map(uid=>{
     const m=(pres[uid]&&pres[uid][0])||{};
-    return {uid,name:String(m.name||'…'),joined:Number(m.joined)||0,rank:rank(uid),q:m.q||''};
+    return {uid,name:String(m.name||'…'),joined:Number(m.joined)||0,rank:rank(uid),q:m.q||'',f:m.f||''};
   });
   list.sort((a,b)=>a.rank-b.rank||a.joined-b.joined||(a.uid<b.uid?-1:1));
   return list[0]||null;
@@ -1639,10 +1683,14 @@ function tvUpdateUI(){
   $('tvForm').hidden=!isC;
   $('tvLabel').textContent=t('tvCtrl')+': '+(tvCtrlName||'…')+(isC?' ('+t('you')+')':'');
   $('tvHint').textContent=isC?t('tvHintCtrl'):t('tvHintView');
-  $('tvEmpty').textContent=tvQ?'':t('tvEmpty');
+  $('tvEmpty').textContent=(tvQ||tvFile)?'':t('tvEmpty');
+  $('tvUpLbl').hidden=!isC;
+  $('tvLocal').controls=isC;
+  $('tvLocal').style.pointerEvents=isC?'auto':'none';
 }
 function tvPlay(url){
   tvQ=url||'';
+  tvFile=null;$('tvLocal').hidden=true;$('tvLocal').removeAttribute('src');
   const id=ytId(tvQ);
   const f=$('tvVideo');
   if(id){f.src='https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0';f.hidden=false}
@@ -1654,6 +1702,7 @@ function tvOnPresence(pres){
   const c=tvElect(tvPres);
   tvCtrl=c?c.uid:null;tvCtrlName=c?c.name:'';
   if(c&&c.q&&c.q!==tvQ)tvPlay(c.q);   // anyone who joins later gets the current video
+  else if(c&&c.f&&c.f!==tvFile)tvPlayFile(c.f);
   else tvUpdateUI();
 }
 $('g3tv').onclick=()=>{
@@ -2031,6 +2080,14 @@ function make3D(box,roomId){
       tvPlay(String(payload.q||'').slice(0,300));
     });
     st.ch.on('broadcast',{event:'rtc'},({payload})=>{onRtcSignal(payload).catch(()=>{})});
+    st.ch.on('broadcast',{event:'vfile'},({payload})=>{
+      if(!payload||payload.uid!==tvCtrl)return;
+      tvPlayFile(String(payload.path||''));
+    });
+    st.ch.on('broadcast',{event:'vsync'},({payload})=>{
+      if(!payload||payload.uid!==tvCtrl||payload.uid===me.id)return;
+      applyVideoSync(payload);
+    });
     st.ch.subscribe(async s=>{
       if(s==='SUBSCRIBED'){
         st.ready=true;
@@ -2218,7 +2275,17 @@ function make3D(box,roomId){
     if(!st.ch||!st.ready)return;
     const m={name:String(prof.display_name||prof.username||'me'),x:hero.position.x,z:hero.position.z,joined:st.joined};
     if(tvCtrl===me.id&&tvQ)m.q=tvQ;
+    if(tvCtrl===me.id&&tvFile)m.f=tvFile;
     return st.ch.track(m);
+  };
+  st.shareFile=path=>{
+    if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'vfile',payload:{uid:me.id,path}});
+    st.trackMe();
+  };
+  st.sendSync=()=>{
+    if(!st.ready||!st.ch)return;
+    const v=$('tvLocal');
+    st.ch.send({type:'broadcast',event:'vsync',payload:{uid:me.id,time:v.currentTime,playing:!v.paused,ts:Date.now()}});
   };
   st.shareQuery=q=>{
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'tvq',payload:{uid:me.id,q}});
@@ -2230,10 +2297,11 @@ function make3D(box,roomId){
     resize();
     addEventListener('keydown',onKey);addEventListener('keyup',onKey);
     st.last=performance.now();st.raf=requestAnimationFrame(frame);
+    st.hb=setInterval(()=>{if(tvCtrl===me.id&&tvFile)st.sendSync()},2000);
     netStart();
   };
   st.stop=()=>{
-    st.running=false;cancelAnimationFrame(st.raf);st.keys={};st.stick={x:0,y:0};
+    st.running=false;cancelAnimationFrame(st.raf);clearInterval(st.hb);st.keys={};st.stick={x:0,y:0};
     removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);
     netStop();
   };
