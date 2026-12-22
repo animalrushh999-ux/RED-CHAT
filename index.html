@@ -123,6 +123,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 #g3c{position:absolute;inset:0}
 #g3c canvas{width:100%;height:100%;display:block}
 .g3.rot{width:100vh;height:100vw;top:0;left:100vw;transform-origin:top left;transform:rotate(90deg)}
+.g3mic{position:absolute;top:12px;left:66px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
+.g3mic.on{background:var(--red)}
 .g3msg{position:absolute;top:12px;left:12px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
 .g3in{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;gap:8px;padding:10px 12px;background:#0b0d12f2}
 .g3in input{flex:1;height:44px;border-radius:22px;border:0;padding:0 16px;font-size:16px;background:#ffffff1f;color:#fff;outline:0}
@@ -271,6 +273,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   </div>
   <div class="g3hint" id="g3h"></div>
   <button class="g3msg" id="g3msgb" aria-label="message">💬</button>
+  <button class="g3mic" id="g3mic" aria-label="microphone">🔇</button>
   <div class="g3in" id="g3in" hidden>
     <input id="g3inp" maxlength="500">
     <button id="g3send" aria-label="send">➤</button>
@@ -331,6 +334,8 @@ Object.assign(TX.fa,{tvOpenRes:'نتایج کامل گوگل برای'});
 Object.assign(TX.en,{tvOpenRes:'Full Google results for'});
 Object.assign(TX.fa,{tvHintCtrl:'تو کنترل تلویزیونی؛ لینک یوتیوب رو بذار تا برای همه پخش بشه.',tvHintView:'کنترل با یکی دیگه‌ست؛ ویدیو رو همون‌جا که اون گذاشته می‌بینی.',tvEmpty:'لینک یوتیوب رو توی کادر بالا بذار تا پخش بشه',tvBadLink:'فقط لینک یوتیوب قبوله.'});
 Object.assign(TX.en,{tvHintCtrl:'You control the TV; paste a YouTube link to play it for everyone.',tvHintView:'Someone else controls the TV; you are watching their video.',tvEmpty:'Paste a YouTube link above to play it',tvBadLink:'Only YouTube links are accepted.'});
+Object.assign(TX.fa,{micDenied:'دسترسی میکروفن داده نشد.'});
+Object.assign(TX.en,{micDenied:'Microphone access was not granted.'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1561,6 +1566,7 @@ async function sendG3(){
   addMsg(r,data);
 }
 $('g3msgb').onclick=()=>{$('g3in').hidden?openG3Input():closeG3Input()};
+$('g3mic').onclick=()=>{if(g3)g3.toggleMic()};
 $('g3send').onclick=sendG3;
 $('g3inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendG3()}});
 window.addEventListener('resize',applyOrientation);
@@ -1988,7 +1994,7 @@ function make3D(box,roomId){
   hero.position.set(3.5,0,3.5);
 
   // ---- state and networking: one shared channel per group, so each group has its own room
-  const st={keys:{},stick:{x:0,y:0},running:false,raf:0,last:0,yaw:0,hero,ready:false,ch:null,lastSent:0,lx:NaN,lz:NaN,lyaw:NaN,remote:{},nearTV:false,joined:Date.now()};
+  const st={keys:{},stick:{x:0,y:0},running:false,raf:0,last:0,yaw:0,hero,ready:false,ch:null,lastSent:0,lx:NaN,lz:NaN,lyaw:NaN,remote:{},nearTV:false,joined:Date.now(),peers:{},mic:false,localStream:null};
   const dist=5.6,height=2.4;
   function resize(){
     const w=box.clientWidth||1,h=box.clientHeight||1;
@@ -2000,6 +2006,7 @@ function make3D(box,roomId){
     st.ch.on('presence',{event:'sync'},()=>{
       const pres=st.ch.presenceState();
       tvOnPresence(pres);
+      rtcOnPresence(pres);
       Object.keys(pres).forEach(k=>{
         if(k===me.id||st.remote[k])return;
         const meta=(pres[k]&&pres[k][0])||{};
@@ -2023,6 +2030,7 @@ function make3D(box,roomId){
       if(!payload||payload.uid!==tvCtrl)return;
       tvPlay(String(payload.q||'').slice(0,300));
     });
+    st.ch.on('broadcast',{event:'rtc'},({payload})=>{onRtcSignal(payload).catch(()=>{})});
     st.ch.subscribe(async s=>{
       if(s==='SUBSCRIBED'){
         st.ready=true;
@@ -2031,11 +2039,111 @@ function make3D(box,roomId){
     });
   }
   function netStop(){
+    closeAllPeers();stopMic();
     st.ready=false;
     if(st.ch){db.removeChannel(st.ch);st.ch=null}
     Object.values(st.remote).forEach(r=>scene.remove(r));
     st.remote={};
   }
+  // ---- voice: a direct audio link to every other member in this room (mic on/off with one button)
+  function updMicBtn(){
+    const b=$('g3mic');if(!b)return;
+    const on=!!(g3&&g3.mic);
+    b.textContent=on?'🎤':'🔇';
+    b.classList.toggle('on',on);
+  }
+  function closePeer(uid){
+    const p=st.peers[uid];if(!p)return;
+    try{p.pc.close()}catch(e){}
+    p.audio.remove();
+    delete st.peers[uid];
+  }
+  function closeAllPeers(){Object.keys(st.peers).forEach(closePeer)}
+  function makePeer(uid){
+    if(st.peers[uid])return st.peers[uid];
+    const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    const tr=pc.addTransceiver('audio',{direction:'sendrecv'});
+    const audio=document.createElement('audio');
+    audio.autoplay=true;audio.playsInline=true;
+    document.body.append(audio);
+    const peer={pc,sender:tr.sender,audio,queue:[]};
+    pc.ontrack=e=>{
+      audio.srcObject=e.streams[0]||new MediaStream([e.track]);
+      audio.play().catch(()=>{});
+    };
+    pc.onicecandidate=e=>{
+      if(e.candidate&&st.ch)st.ch.send({type:'broadcast',event:'rtc',payload:{to:uid,from:me.id,t:'ice',d:e.candidate}});
+    };
+    if(st.mic&&st.localStream)tr.sender.replaceTrack(st.localStream.getAudioTracks()[0]).catch(()=>{});
+    st.peers[uid]=peer;
+    return peer;
+  }
+  async function flushIce(p){
+    for(const c of p.queue){try{await p.pc.addIceCandidate(c)}catch(e){}}
+    p.queue=[];
+  }
+  async function sendOffer(uid){
+    const p=makePeer(uid);
+    const offer=await p.pc.createOffer();
+    await p.pc.setLocalDescription(offer);
+    st.ch.send({type:'broadcast',event:'rtc',payload:{to:uid,from:me.id,t:'offer',d:p.pc.localDescription}});
+  }
+  function rtcOnPresence(pres){
+    if(!st.ready||!st.ch)return;
+    // the member with the smaller id makes the call, so nobody sends two offers
+    Object.keys(pres).forEach(uid=>{
+      if(uid===me.id)return;
+      if(me.id<uid&&!st.peers[uid])sendOffer(uid).catch(()=>{});
+    });
+    Object.keys(st.peers).forEach(uid=>{if(!pres[uid])closePeer(uid)});
+  }
+  async function onRtcSignal(payload){
+    if(!payload||payload.to!==me.id)return;
+    const from=payload.from;
+    if(payload.t==='offer'){
+      const p=makePeer(from);
+      await p.pc.setRemoteDescription(payload.d);
+      await flushIce(p);
+      const ans=await p.pc.createAnswer();
+      await p.pc.setLocalDescription(ans);
+      st.ch.send({type:'broadcast',event:'rtc',payload:{to:from,from:me.id,t:'answer',d:p.pc.localDescription}});
+    }else{
+      const p=st.peers[from];
+      if(!p)return;
+      if(payload.t==='answer'){
+        await p.pc.setRemoteDescription(payload.d);
+        await flushIce(p);
+      }else if(payload.t==='ice'){
+        if(p.pc.remoteDescription){try{await p.pc.addIceCandidate(payload.d)}catch(e){}}
+        else p.queue.push(payload.d);
+      }
+    }
+  }
+  function stopMic(){
+    st.mic=false;
+    if(st.localStream){st.localStream.getTracks().forEach(x=>x.stop());st.localStream=null}
+    Object.values(st.peers).forEach(p=>{p.sender.replaceTrack(null).catch(()=>{})});
+    updMicBtn();
+  }
+  st.toggleMic=async()=>{
+    if(st.micBusy)return;
+    st.micBusy=true;
+    try{
+      if(!st.mic){
+        try{
+          st.localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+        }catch(e){
+          alert(t('micDenied'));return;
+        }
+        st.mic=true;
+        const track=st.localStream.getAudioTracks()[0];
+        Object.values(st.peers).forEach(p=>{p.sender.replaceTrack(track).catch(()=>{})});
+      }else stopMic();
+    }finally{
+      st.micBusy=false;
+      updMicBtn();
+    }
+  };
   const clamp1=v=>Math.max(-1,Math.min(1,v));
   function frame(now){
     const dt=Math.min(0.05,(now-st.last)/1000);st.last=now;
