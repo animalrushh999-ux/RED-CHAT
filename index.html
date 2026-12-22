@@ -139,6 +139,10 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .rc-bar{display:flex;gap:6px;padding:8px}
 .rc-bar input{flex:1;height:38px;border-radius:19px;border:1px solid #ddd;padding:0 12px;font-size:15px;outline:0}
 .rc-bar button{width:42px;height:38px;border-radius:19px;background:var(--red);color:#fff;font-size:16px}
+.g3spk{position:absolute;top:12px;left:174px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
+.spkp{inset:auto;left:12px;top:70px;width:min(380px,90%);height:auto;padding:12px;gap:8px;max-height:75%}
+.spkscr{min-height:70px;height:70px;flex:none}
+#spkAudio{width:100%;display:block}
 .g3msg{position:absolute;top:12px;left:12px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
 .g3in{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;gap:8px;padding:10px 12px;background:#0b0d12f2}
 .g3in input{flex:1;height:44px;border-radius:22px;border:0;padding:0 16px;font-size:16px;background:#ffffff1f;color:#fff;outline:0}
@@ -296,10 +300,18 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
     <button class="tvp-up" id="tvDelBtn" hidden></button>
     <div class="tvp-screen"><video id="tvLocal" playsinline hidden></video><iframe id="tvVideo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe><div class="tvp-empty" id="tvEmpty"></div></div>
   </div>
+  <div class="tvp hide spkp" id="spk">
+    <div class="tvp-top"><span id="spkLabel"></span><button class="ib" id="spkClose" aria-label="close">✕</button></div>
+    <label class="tvp-up" id="spkUpLbl" hidden><span id="spkUpTxt">🎵 آپلود آهنگ</span><input type="file" id="spkFileIn" accept="audio/*" hidden></label>
+    <button class="tvp-up" id="spkDelBtn" hidden>🗑</button>
+    <div class="tvp-screen spkscr"><div class="tvp-empty" id="spkEmpty"></div></div>
+    <audio id="spkAudio" controls></audio>
+  </div>
   <div class="g3hint" id="g3h"></div>
   <button class="g3msg" id="g3msgb" aria-label="message">💬</button>
   <button class="g3mic micb" aria-label="microphone">🔇</button>
   <button class="g3rc rcb" aria-label="room chat">🗨</button>
+  <button class="g3spk" id="g3spk" aria-label="speaker">🔊</button>
   <div class="rc" id="rc" hidden>
     <div class="rc-top"><span>🗨 چت همین اتاق</span><button class="ib rcb" aria-label="close">✕</button></div>
     <div class="rc-list" id="rcList"></div>
@@ -371,8 +383,8 @@ Object.assign(TX.fa,{uploadFile:'📁 آپلود فیلم',uploading:'در حا�
 Object.assign(TX.en,{uploadFile:'📁 Upload video',uploading:'Uploading…',vidBig:'The file must be under 50 MB.'});
 Object.assign(TX.fa,{jumpBtn:'پرش',sitFar:'برای نشستن باید نزدیک مبل باشی.'});
 Object.assign(TX.en,{jumpBtn:'Jump',sitFar:'Move closer to the sofa to sit.'});
-Object.assign(TX.fa,{tv3dGroup:'حالت ۳ بعدی این گروه',tv3dGlobal:'حالت ۳ بعدی (همه‌ی گروه‌ها)',tv3dOff:'حالت ۳ بعدی برای این گروه خاموشه.',delVid:'🗑 حذف فیلم',delVidConf:'این فیلم از تلویزیون و دیتابیس حذف بشه؟'});
-Object.assign(TX.en,{tv3dGroup:'3D mode for this group',tv3dGlobal:'3D mode (all groups)',tv3dOff:'3D mode is turned off for this group.',delVid:'🗑 Delete video',delVidConf:'Delete this video from the TV and storage?'});
+Object.assign(TX.fa,{spkCtrl:'کنترل اسپیکر',spkEmpty:'آهنگی آپلود نشده',spkUp:'🎵 آپلود آهنگ',giveTv:'کنترل تلویزیون رو بده به این نفر',giveSpk:'کنترل اسپیکر رو بده به این نفر',sitFull:'همه‌ی جاهای مبل پره.',tv3dGroup:'حالت ۳ بعدی این گروه',tv3dGlobal:'حالت ۳ بعدی (همه‌ی گروه‌ها)',tv3dOff:'حالت ۳ بعدی برای این گروه خاموشه.',delVid:'🗑 حذف فیلم',delVidConf:'این فیلم از تلویزیون و دیتابیس حذف بشه؟'});
+Object.assign(TX.en,{spkCtrl:'Speaker control',spkEmpty:'No music uploaded',spkUp:'🎵 Upload music',giveTv:'Give TV control to this person',giveSpk:'Give speaker control to this person',sitFull:'All seats are taken.',tv3dGroup:'3D mode for this group',tv3dGlobal:'3D mode (all groups)',tv3dOff:'3D mode is turned off for this group.',delVid:'🗑 Delete video',delVidConf:'Delete this video from the TV and storage?'});
 Object.assign(TX.fa,{delMe:'حذف برای خودم',delAll:'حذف برای همه',groupSet:'تنظیمات گروه',gDesc:'توضیحات گروه',gPhoto:'🖼 عکس گروه',gSave:'ذخیره',gLock:'بستن ارسال پیام',gMembersAdd:'اعضا بتونن عضو اضافه کنن',lockedBar:'ارسال پیام در این گروه بسته‌ست.',noPerm:'دسترسی نداری.'});
 Object.assign(TX.en,{delMe:'Delete for me',delAll:'Delete for everyone',groupSet:'Group settings',gDesc:'Group description',gPhoto:'🖼 Group photo',gSave:'Save',gLock:'Lock messages',gMembersAdd:'Members can add people',lockedBar:'Messages are locked in this group.',noPerm:'You do not have permission.'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
@@ -1668,6 +1680,7 @@ async function open3D(){
   if(GOOGLE_CSE_ID&&!window.__cseLoaded){window.__cseLoaded=true;const sc=document.createElement('script');sc.async=true;sc.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(GOOGLE_CSE_ID);document.head.append(sc)}
   if(g3)g3.dispose();
   g3Room=cur;tvQ='';tvCtrl=null;tvOpen=false;$('tvp').classList.add('hide');
+  spkCtrl=null;spkFile=null;spkOpen=false;myOv={tv:null,spk:null};$('spk').classList.add('hide');$('spkAudio').removeAttribute('src');
   rcLog.length=0;rcRender();$('rc').hidden=true;
   g3=make3D($('g3c'),cur.id);
   g3.start();
@@ -1680,6 +1693,7 @@ async function open3D(){
 }
 function close3D(){
   closeG3Input();
+  $('spkAudio').pause();$('spkAudio').removeAttribute('src');
   $('g3').hidden=true;
   $('g3').classList.remove('rot');
   if(g3){g3.dispose();g3=null}
@@ -1739,11 +1753,12 @@ joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
 joy.addEventListener('pointerup',e=>{if(e.pointerId===joyId)joyEnd()});
 joy.addEventListener('pointercancel',joyEnd);
 
+let downX=0,downY=0;
 const lookArea=$('g3c');
 let lookId=null,lx=0,ly=0;
 lookArea.addEventListener('pointerdown',e=>{
   if(lookId!==null||!g3)return;
-  lookId=e.pointerId;lx=e.clientX;ly=e.clientY;
+  lookId=e.pointerId;lx=e.clientX;ly=e.clientY;downX=e.clientX;downY=e.clientY;
   lookArea.setPointerCapture(e.pointerId);
 });
 lookArea.addEventListener('pointermove',e=>{
@@ -1752,7 +1767,7 @@ lookArea.addEventListener('pointermove',e=>{
   if(isRot()){const t=dx;dx=dy;dy=-t}
   g3.look(dx);
 });
-const lookEnd=e=>{if(e.pointerId===lookId)lookId=null};
+const lookEnd=e=>{if(e.pointerId===lookId){lookId=null;if(g3&&e.type==='pointerup'&&Math.hypot(e.clientX-downX,e.clientY-downY)<6)g3.pick(e.offsetX,e.offsetY,e.clientX,e.clientY)}};
 lookArea.addEventListener('pointerup',lookEnd);
 lookArea.addEventListener('pointercancel',lookEnd);
 $('g3b').onclick=open3D;
@@ -1794,6 +1809,27 @@ document.addEventListener('click',e=>{
   if(mb&&g3)g3.toggleMic();
 });
 let g3Room=null,tvCtrl=null,tvCtrlName='',tvQ='',tvFile=null,tvOpen=false,tvPres={};
+let spkCtrl=null,spkCtrlName='',spkFile=null,spkOpen=false,spkPres={};
+let myOv={tv:null,spk:null};
+// the same rule for both: a holder who handed over control, else owner > admin > whoever joined first
+function electFor(pres,ovKey){
+  const room=g3Room;
+  const rank=uid=>(room&&uid===room.gOwner)?0:(room&&room.gAdmins&&room.gAdmins.has(uid))?1:2;
+  const keys=Object.keys(pres);
+  const giver=keys.find(k=>pres[k]&&pres[k][0]&&pres[k][0][ovKey]&&pres[pres[k][0][ovKey]]);
+  if(giver){
+    const to=pres[giver][0][ovKey];
+    const m=(pres[to]&&pres[to][0])||{};
+    const g=pres[giver][0]||{};
+    return {uid:to,name:String(m.name||'…'),joined:0,rank:0,q:g.q||'',f:g.f||'',sf:g.sf||''};
+  }
+  const list=keys.map(uid=>{
+    const m=(pres[uid]&&pres[uid][0])||{};
+    return {uid,name:String(m.name||'…'),joined:Number(m.joined)||0,rank:rank(uid),q:m.q||'',f:m.f||'',sf:m.sf||''};
+  });
+  list.sort((a,b)=>a.rank-b.rank||a.joined-b.joined||(a.uid<b.uid?-1:1));
+  return list[0]||null;
+}
 const TV_MAX_BYTES=50*1024*1024;
 async function tvPlayFile(path){
   tvFile=path||null;
@@ -1845,16 +1881,7 @@ function ytId(u){
   const m=String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
   return m?m[1]:null;
 }
-function tvElect(pres){
-  const room=g3Room;
-  const rank=uid=>(room&&uid===room.gOwner)?0:(room&&room.gAdmins&&room.gAdmins.has(uid))?1:2;
-  const list=Object.keys(pres).map(uid=>{
-    const m=(pres[uid]&&pres[uid][0])||{};
-    return {uid,name:String(m.name||'…'),joined:Number(m.joined)||0,rank:rank(uid),q:m.q||'',f:m.f||''};
-  });
-  list.sort((a,b)=>a.rank-b.rank||a.joined-b.joined||(a.uid<b.uid?-1:1));
-  return list[0]||null;
-}
+function tvElect(pres){return electFor(pres,'ovt')}
 function tvUpdateUI(){
   const isC=tvCtrl===me.id;
   $('tvForm').hidden=!isC;
@@ -1889,6 +1916,64 @@ function tvOnPresence(pres){
 $('g3sit').onclick=()=>{if(g3)g3.toggleSit()};
 document.querySelectorAll('.g3emo').forEach(b=>{b.onclick=()=>{if(g3)g3.emote(b.dataset.emo)}});
 $('g3jump').onclick=()=>{if(g3)g3.jump()};
+function spkUpdateUI(){
+  const isC=spkCtrl===me.id;
+  $('spkLabel').textContent=t('spkCtrl')+': '+(spkCtrlName||'…')+(isC?' ('+t('you')+')':'');
+  $('spkUpLbl').hidden=!isC;
+  $('spkDelBtn').hidden=!(isC&&spkFile&&spkFile.startsWith(me.id+'/'));
+  $('spkAudio').controls=isC;
+  $('spkAudio').style.pointerEvents=isC?'auto':'none';
+  $('spkEmpty').textContent=spkFile?'':t('spkEmpty');
+  $('spkEmpty').hidden=!!spkFile;
+}
+function spkPlay(path){
+  spkFile=path||null;
+  const a=$('spkAudio');
+  if(!path){a.pause();a.removeAttribute('src');spkUpdateUI();return}
+  db.storage.from('tv-videos').createSignedUrl(path,6*3600).then(({data,error})=>{
+    if(error||!data||spkFile!==path)return;
+    a.src=data.signedUrl;spkUpdateUI();
+  });
+}
+function applySpkSync(p){
+  const a=$('spkAudio');
+  if(!a.src||!p||a.readyState<2)return;
+  const target=p.playing?p.time+0.3:p.time;
+  if(Math.abs(a.currentTime-target)>1.5)a.currentTime=target;
+  if(p.playing&&a.paused)a.play().catch(()=>{});
+  if(!p.playing&&!a.paused)a.pause();
+}
+function spkOnPresence(pres){
+  spkPres=pres||{};
+  const c=electFor(spkPres,'ovs');
+  spkCtrl=c?c.uid:null;spkCtrlName=c?c.name:'';
+  if(c&&c.sf&&c.sf!==spkFile&&c.uid!==me.id)spkPlay(c.sf);
+  spkUpdateUI();
+}
+['play','pause','seeked'].forEach(ev=>$('spkAudio').addEventListener(ev,()=>{if(spkCtrl===me.id&&g3)g3.sendSpkSync()}));
+$('spkFileIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];
+  e.target.value='';
+  if(!f||spkCtrl!==me.id)return;
+  if(f.size>TV_MAX_BYTES){alert(t('vidBig'));return}
+  const ext=((f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'')).slice(0,5)||'mp3';
+  const path=`${me.id}/music/${Date.now()}.${ext}`;
+  $('spkUpTxt').textContent=t('uploading');
+  const {error}=await db.storage.from('tv-videos').upload(path,f,{contentType:f.type||'audio/mpeg',upsert:false});
+  $('spkUpTxt').textContent=t('spkUp');
+  if(error)return alert(t('fail')+error.message);
+  spkPlay(path);
+  if(g3)g3.shareSpk(path);
+});
+$('spkDelBtn').onclick=async()=>{
+  if(!spkFile||!confirm(t('delVidConf')))return;
+  const {error}=await db.storage.from('tv-videos').remove([spkFile]);
+  if(error)return alert(t('fail')+error.message);
+  spkPlay(null);
+  if(g3)g3.shareSpk('');
+};
+$('g3spk').onclick=()=>{spkOpen=!spkOpen;$('spk').classList.toggle('hide',!spkOpen);spkUpdateUI()};
+$('spkClose').onclick=()=>{spkOpen=false;$('spk').classList.add('hide')};
 $('g3tv').onclick=()=>{
   tvOpen=true;
   $('tvp').classList.remove('hide');
@@ -2023,6 +2108,11 @@ function make3D(box,roomId){
   ceilLight.position.set(0,H-0.7,0);ceilLight.castShadow=true;ceilLight.shadow.mapSize.set(512,512);
   scene.add(ceilLight);
 
+  // speaker in the corner
+  add(rbox(0.8,1.5,0.7,0.12,std({color:0x2b2e36,roughness:0.5})),null,7,0.75,-6.9);
+  const spkCone=new T.Mesh(new T.SphereGeometry(0.28,24,24),std({color:0x444a55,roughness:0.4}));
+  spkCone.position.set(7,1.1,-6.5);spkCone.castShadow=true;scene.add(spkCone);
+  obstacles.push({x:7,z:-6.9,r:0.7});
   // rug
   const rug=new T.Mesh(new T.CylinderGeometry(2.6,2.6,0.03,64),std({map:rugTex,roughness:1}));
   rug.position.set(0,0.015,-2.2);rug.receiveShadow=true;scene.add(rug);
@@ -2038,6 +2128,19 @@ function make3D(box,roomId){
   add(rbox(1.62,0.22,0.95,0.12,sofaMat),sofaMat,0.88,0.72,0.12,sofaC);
   obstacles.push({x:-3.2,z:-6.6,r:2.0});
 
+  function makeSofa(px,pz){
+    const sg=new T.Group();sg.position.set(px,0,pz);scene.add(sg);
+    const sofaMat=std({color:0x7b8fa6,roughness:0.85});
+    add(rbox(3.6,0.55,1.25,0.22,sofaMat),sofaMat,0,0.4,0,sg);
+    add(rbox(3.6,0.95,0.35,0.2,sofaMat),sofaMat,0,1.0,-0.45,sg);
+    add(rbox(0.36,0.75,1.25,0.18,sofaMat),sofaMat,-1.82,0.75,0,sg);
+    add(rbox(0.36,0.75,1.25,0.18,sofaMat),sofaMat,1.82,0.75,0,sg);
+    [-1.2,0,1.2].forEach(dx=>add(rbox(1.14,0.22,0.95,0.12,sofaMat),sofaMat,dx,0.72,0.12,sg));
+    obstacles.push({x:px,z:pz,r:2.0});
+  }
+  makeSofa(3.2,-6.6);
+  const SEATS=[];
+  [-3.2,3.2].forEach(sx=>[-1.2,0,1.2].forEach(dx=>SEATS.push({x:sx+dx,z:-6.45})));
   // coffee table on the rug
   const woodDark=std({color:0x6e4b2e,roughness:0.5});
   add(new T.CylinderGeometry(0.95,0.95,0.12,40),woodDark,0,0.62,-2.2);
@@ -2082,9 +2185,9 @@ function make3D(box,roomId){
 
   // TV on a free-standing stand in the middle of the room, facing the sofa
   const tvStandMat=std({color:0x2a2a2e,roughness:0.5});
-  add(rbox(3.2,0.45,0.75,0.08,tvStandMat),null,-3.2,0.25,1.5);
-  add(new T.CylinderGeometry(0.08,0.08,0.7,16),tvStandMat,-3.2,0.8,1.5);
-  add(rbox(2.84,1.66,0.12,0.06,std({color:0x111114,roughness:0.4})),null,-3.2,1.9,1.3);
+  add(rbox(4.2,0.45,0.75,0.08,tvStandMat),null,0,0.25,1.5);
+  add(new T.CylinderGeometry(0.08,0.08,0.7,16),tvStandMat,0,0.8,1.5);
+  add(rbox(4.44,2.6,0.12,0.06,std({color:0x111114,roughness:0.4})),null,0,2.1,1.3);
   const tvC=document.createElement('canvas');tvC.width=1024;tvC.height=576;
   const tvx=tvC.getContext('2d');
   if(tvx){
@@ -2116,9 +2219,9 @@ function make3D(box,roomId){
   }
   const tvTex=new T.CanvasTexture(tvC);
   if(T.sRGBEncoding)tvTex.encoding=T.sRGBEncoding;
-  const tvScreen=new T.Mesh(new T.PlaneGeometry(2.6,1.4625),new T.MeshBasicMaterial({map:tvTex,toneMapped:false}));
-  tvScreen.position.set(-3.2,1.9,1.22);tvScreen.rotation.y=Math.PI;scene.add(tvScreen);
-  obstacles.push({x:-3.2,z:1.5,r:1.6});
+  const tvScreen=new T.Mesh(new T.PlaneGeometry(4.2,2.3625),new T.MeshBasicMaterial({map:tvTex,toneMapped:false}));
+  tvScreen.position.set(0,2.1,1.22);tvScreen.rotation.y=Math.PI;scene.add(tvScreen);
+  obstacles.push({x:0,z:1.5,r:2.0});
 
   // ---- characters: the same body is used for you and for the other members in this room
   function makeBubble(text){
@@ -2263,11 +2366,13 @@ function make3D(box,roomId){
     st.ch.on('presence',{event:'sync'},()=>{
       const pres=st.ch.presenceState();
       tvOnPresence(pres);
+      spkOnPresence(pres);
       rtcOnPresence(pres);
       Object.keys(pres).forEach(k=>{
         if(k===me.id||st.remote[k])return;
         const meta=(pres[k]&&pres[k][0])||{};
         const av=makeAvatar(colorOf(k),String(meta.name||'…'));
+        av.userData.uid=k;
         av.position.set(Number(meta.x)||0,0,Number(meta.z)||0);
         st.remote[k]=av;
         st.forcePos=true;
@@ -2300,6 +2405,14 @@ function make3D(box,roomId){
     st.ch.on('broadcast',{event:'emote'},({payload})=>{
       const r=st.remote[payload&&payload.uid];
       if(r&&['wave','dance'].includes(payload.name))r.emote={name:payload.name,t:0};
+    });
+    st.ch.on('broadcast',{event:'sfile'},({payload})=>{
+      if(!payload||payload.uid!==spkCtrl)return;
+      spkPlay(String(payload.path||''));
+    });
+    st.ch.on('broadcast',{event:'ssync'},({payload})=>{
+      if(!payload||payload.uid!==spkCtrl||payload.uid===me.id)return;
+      applySpkSync(payload);
     });
     st.ch.on('broadcast',{event:'vsync'},({payload})=>{
       if(!payload||payload.uid!==tvCtrl||payload.uid===me.id)return;
@@ -2507,6 +2620,9 @@ function make3D(box,roomId){
     const m={name:String(prof.display_name||prof.username||'me'),x:hero.position.x,z:hero.position.z,joined:st.joined};
     if(tvCtrl===me.id&&tvQ)m.q=tvQ;
     if(tvCtrl===me.id&&tvFile)m.f=tvFile;
+    if(spkCtrl===me.id&&spkFile)m.sf=spkFile;
+    if(myOv.tv)m.ovt=myOv.tv;
+    if(myOv.spk)m.ovs=myOv.spk;
     return st.ch.track(m);
   };
   st.sendRoomChat=text=>{
@@ -2515,19 +2631,21 @@ function make3D(box,roomId){
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'rc',payload:m});
   };
   st.toggleSit=()=>{
-    const SX=-3.2,SZ=-6.45;
     if(hero.sitting){
       hero.sitting=false;
-      hero.position.x=SX;hero.position.z=-4.2;
+      hero.position.z=-4.2;
       hero.rotation.y=Math.PI;
     }else{
-      if(Math.hypot(hero.position.x-SX,hero.position.z-SZ)>2.8){alert(t('sitFar'));return}
+      const free=SEATS.filter(s=>!Object.values(st.remote).some(r=>r.sitting&&Math.hypot(r.tx-s.x,r.tz-s.z)<0.6));
+      let best=null,bd=1e9;
+      free.forEach(s=>{const d=Math.hypot(hero.position.x-s.x,hero.position.z-s.z);if(d<bd){bd=d;best=s}});
+      if(!best){alert(t('sitFull'));return}
+      if(bd>2.8){alert(t('sitFar'));return}
       hero.sitting=true;
-      hero.position.x=SX;hero.position.z=SZ;
+      hero.position.x=best.x;hero.position.z=best.z;
       hero.rotation.y=0;
     }
-    st.forcePos=true;
-    st.trackMe();
+    st.forcePos=true;st.trackMe();
   };
   st.jump=()=>{
     if(hero.sitting||hero.jumping||(hero.sitT||0)>0.01)return;
@@ -2538,6 +2656,35 @@ function make3D(box,roomId){
     if(!['wave','dance'].includes(name))return;
     hero.emote={name,t:0};
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'emote',payload:{uid:me.id,name}});
+  };
+  st.sendSpkSync=()=>{
+    if(!st.ready||!st.ch)return;
+    const a=$('spkAudio');
+    st.ch.send({type:'broadcast',event:'ssync',payload:{uid:me.id,time:a.currentTime,playing:!a.paused,ts:Date.now()}});
+  };
+  st.shareSpk=path=>{
+    if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'sfile',payload:{uid:me.id,path}});
+    st.trackMe();
+  };
+  st.giveCtrl=(kind,to)=>{
+    myOv[kind]=to;
+    st.trackMe();
+  };
+  st.pick=(ox,oy,cx,cy)=>{
+    const w=box.clientWidth||1,h=box.clientHeight||1;
+    const rc=new T.Raycaster();
+    rc.setFromCamera(new T.Vector2(ox/w*2-1,-(oy/h)*2+1),cam);
+    const hits=rc.intersectObjects(Object.values(st.remote),true);
+    if(!hits.length)return false;
+    let o=hits[0].object;
+    while(o&&!(o.userData&&o.userData.uid))o=o.parent;
+    if(!o)return false;
+    const uid=o.userData.uid;
+    const items=[];
+    if(tvCtrl===me.id)items.push([t('giveTv'),()=>st.giveCtrl('tv',uid)]);
+    if(spkCtrl===me.id)items.push([t('giveSpk'),()=>st.giveCtrl('spk',uid)]);
+    if(items.length)setTimeout(()=>popMenu(cx,cy,items),0);
+    return true;
   };
   st.shareFile=path=>{
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'vfile',payload:{uid:me.id,path}});
@@ -2558,7 +2705,7 @@ function make3D(box,roomId){
     resize();
     addEventListener('keydown',onKey);addEventListener('keyup',onKey);
     st.last=performance.now();st.raf=requestAnimationFrame(frame);
-    st.hb=setInterval(()=>{if(tvCtrl===me.id&&tvFile)st.sendSync()},3000);
+    st.hb=setInterval(()=>{if(tvCtrl===me.id&&tvFile)st.sendSync();if(spkCtrl===me.id&&spkFile)st.sendSpkSync()},3000);
     netStart();
   };
   st.stop=()=>{
