@@ -125,6 +125,20 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .g3.rot{width:100vh;height:100vw;top:0;left:100vw;transform-origin:top left;transform:rotate(90deg)}
 .g3mic{position:absolute;top:12px;left:66px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
 .g3mic.on{background:var(--red)}
+.g3rc{position:absolute;top:12px;left:120px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
+.micb.on{background:var(--red)!important;color:#fff}
+.tvp-acts{display:flex;gap:6px;align-items:center}
+.rc{position:absolute;right:12px;bottom:12px;width:min(340px,46%);height:55%;z-index:7;background:#ffffff;border-radius:14px;box-shadow:0 8px 24px #0006;display:flex;flex-direction:column;overflow:hidden;direction:rtl;color:#222}
+.rc[hidden]{display:none}
+.rc-top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-weight:700;border-bottom:1px solid #eee}
+.rc-top .ib{color:#333}
+.rc-list{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.rc-m{background:#f1f3f4;border-radius:12px;padding:6px 10px;max-width:85%;align-self:flex-start;font-size:14px;word-break:break-word}
+.rc-m.me{background:var(--out);align-self:flex-end}
+.rc-m b{display:block;font-size:12px;color:var(--red)}
+.rc-bar{display:flex;gap:6px;padding:8px}
+.rc-bar input{flex:1;height:38px;border-radius:19px;border:1px solid #ddd;padding:0 12px;font-size:15px;outline:0}
+.rc-bar button{width:42px;height:38px;border-radius:19px;background:var(--red);color:#fff;font-size:16px}
 .g3msg{position:absolute;top:12px;left:12px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
 .g3in{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;gap:8px;padding:10px 12px;background:#0b0d12f2}
 .g3in input{flex:1;height:44px;border-radius:22px;border:0;padding:0 16px;font-size:16px;background:#ffffff1f;color:#fff;outline:0}
@@ -267,7 +281,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   <div class="g3joy" id="g3joy"><div class="g3knob" id="g3knob"></div></div>
   <button class="g3tv" id="g3tv" hidden></button>
   <div class="tvp hide" id="tvp">
-    <div class="tvp-top"><span id="tvLabel"></span><button class="ib" id="tvClose" aria-label="close">✕</button></div>
+    <div class="tvp-top"><span id="tvLabel"></span><span class="tvp-acts"><button class="ib micb" aria-label="microphone">🔇</button><button class="ib rcb" aria-label="chat">🗨</button><button class="ib" id="tvClose" aria-label="close">✕</button></span></div>
     <form class="tvp-bar" id="tvForm" hidden><input id="tvQ" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."><button type="submit" aria-label="play">▶</button></form>
     <div class="tvp-hint" id="tvHint"></div>
     <label class="tvp-up" id="tvUpLbl" hidden><span id="tvUpTxt">📁 آپلود فیلم</span><input type="file" id="tvFileIn" accept="video/*" hidden></label>
@@ -275,7 +289,13 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   </div>
   <div class="g3hint" id="g3h"></div>
   <button class="g3msg" id="g3msgb" aria-label="message">💬</button>
-  <button class="g3mic" id="g3mic" aria-label="microphone">🔇</button>
+  <button class="g3mic micb" aria-label="microphone">🔇</button>
+  <button class="g3rc rcb" aria-label="room chat">🗨</button>
+  <div class="rc" id="rc" hidden>
+    <div class="rc-top"><span>🗨 چت همین اتاق</span><button class="ib rcb" aria-label="close">✕</button></div>
+    <div class="rc-list" id="rcList"></div>
+    <form class="rc-bar" id="rcForm"><input id="rcInp" maxlength="300" autocomplete="off" placeholder="پیام…"><button type="submit" aria-label="send">➤</button></form>
+  </div>
   <div class="g3in" id="g3in" hidden>
     <input id="g3inp" maxlength="500">
     <button id="g3send" aria-label="send">➤</button>
@@ -340,6 +360,8 @@ Object.assign(TX.fa,{micDenied:'دسترسی میکروفن داده نشد.'});
 Object.assign(TX.en,{micDenied:'Microphone access was not granted.'});
 Object.assign(TX.fa,{uploadFile:'📁 آپلود فیلم',uploading:'در حال آپلود…',vidBig:'حجم فایل باید کمتر از ۵۰ مگابایت باشه.'});
 Object.assign(TX.en,{uploadFile:'📁 Upload video',uploading:'Uploading…',vidBig:'The file must be under 50 MB.'});
+Object.assign(TX.fa,{});
+Object.assign(TX.en,{});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1530,6 +1552,7 @@ async function open3D(){
   if(GOOGLE_CSE_ID&&!window.__cseLoaded){window.__cseLoaded=true;const sc=document.createElement('script');sc.async=true;sc.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(GOOGLE_CSE_ID);document.head.append(sc)}
   if(g3)g3.dispose();
   g3Room=cur;tvQ='';tvCtrl=null;tvOpen=false;$('tvp').classList.add('hide');
+  rcLog.length=0;rcRender();$('rc').hidden=true;
   g3=make3D($('g3c'),cur.id);
   g3.start();
   applyOrientation();
@@ -1570,7 +1593,6 @@ async function sendG3(){
   addMsg(r,data);
 }
 $('g3msgb').onclick=()=>{$('g3in').hidden?openG3Input():closeG3Input()};
-$('g3mic').onclick=()=>{if(g3)g3.toggleMic()};
 $('g3send').onclick=sendG3;
 $('g3inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendG3()}});
 window.addEventListener('resize',applyOrientation);
@@ -1623,6 +1645,38 @@ function roundRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 // ---- TV: the controller pastes a YouTube link and everyone in the room watches the same video
+const rcLog=[];
+function rcRender(){
+  const box=$('rcList');box.innerHTML='';
+  rcLog.forEach(m=>{
+    const d=el('div','rc-m'+(m.uid===me.id?' me':''));
+    d.append(el('b',null,m.uid===me.id?t('you'):m.name),el('span',null,m.text));
+    box.append(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+function rcAdd(m){
+  rcLog.push(m);
+  if(rcLog.length>200)rcLog.shift();
+  rcRender();
+}
+$('rcForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('rcInp').value.trim();
+  if(!v||!g3)return;
+  $('rcInp').value='';
+  g3.sendRoomChat(v);
+});
+document.addEventListener('click',e=>{
+  const rb=e.target.closest&&e.target.closest('.rcb');
+  if(rb){
+    $('rc').hidden=!$('rc').hidden;
+    if(!$('rc').hidden)$('rcInp').focus();
+    return;
+  }
+  const mb=e.target.closest&&e.target.closest('.micb');
+  if(mb&&g3)g3.toggleMic();
+});
 let g3Room=null,tvCtrl=null,tvCtrlName='',tvQ='',tvFile=null,tvOpen=false,tvPres={};
 const TV_MAX_BYTES=50*1024*1024;
 async function tvPlayFile(path){
@@ -2066,6 +2120,10 @@ function make3D(box,roomId){
       if(!payload||payload.uid!==tvCtrl)return;
       tvPlayFile(String(payload.path||''));
     });
+    st.ch.on('broadcast',{event:'rc'},({payload})=>{
+      if(!payload||payload.uid===me.id)return;
+      rcAdd({uid:String(payload.uid),name:String(payload.name||'…').slice(0,30),text:String(payload.text||'').slice(0,300),ts:payload.ts});
+    });
     st.ch.on('broadcast',{event:'vsync'},({payload})=>{
       if(!payload||payload.uid!==tvCtrl||payload.uid===me.id)return;
       applyVideoSync(payload);
@@ -2086,10 +2144,11 @@ function make3D(box,roomId){
   }
   // ---- voice: a direct audio link to every other member in this room (mic on/off with one button)
   function updMicBtn(){
-    const b=$('g3mic');if(!b)return;
-    const on=!!(g3&&g3.mic);
-    b.textContent=on?'🎤':'🔇';
-    b.classList.toggle('on',on);
+    const on=!!(g3&&g3.mic),busy=!!(g3&&g3.micBusy);
+    document.querySelectorAll('.micb').forEach(b=>{
+      b.textContent=busy?'⏳':on?'🎤':'🔇';
+      b.classList.toggle('on',on&&!busy);
+    });
   }
   function closePeer(uid){
     const p=st.peers[uid];if(!p)return;
@@ -2167,6 +2226,7 @@ function make3D(box,roomId){
   st.toggleMic=async()=>{
     if(st.micBusy)return;
     st.micBusy=true;
+    updMicBtn();
     try{
       if(!st.mic){
         try{
@@ -2261,6 +2321,11 @@ function make3D(box,roomId){
     if(tvCtrl===me.id&&tvQ)m.q=tvQ;
     if(tvCtrl===me.id&&tvFile)m.f=tvFile;
     return st.ch.track(m);
+  };
+  st.sendRoomChat=text=>{
+    const m={uid:me.id,name:String(prof.display_name||prof.username||'me').slice(0,30),text:String(text).slice(0,300),ts:Date.now()};
+    rcAdd(m);
+    if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'rc',payload:m});
   };
   st.shareFile=path=>{
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'vfile',payload:{uid:me.id,path}});
