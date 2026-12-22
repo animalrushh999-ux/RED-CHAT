@@ -162,6 +162,9 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 #tvLocal{width:100%;height:100%;min-height:240px;background:#000;display:block}
 .tvp-up{display:inline-block;align-self:flex-start;padding:8px 14px;border-radius:12px;background:#f1f3f4;color:#222;cursor:pointer}
 .tvp-open{display:inline-block;align-self:flex-start;padding:10px 16px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
+.g3jump{position:absolute;left:172px;bottom:52px;z-index:3;width:64px;height:64px;border-radius:50%;background:#ffffff33;color:#fff;font-size:15px;font-weight:700;border:2px solid #ffffff55;touch-action:none}
+.g3emo{position:absolute;bottom:150px;right:22px;z-index:3;width:50px;height:50px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:22px;box-shadow:0 2px 8px #0006}
+.g3emo.b{right:86px}
 .g3sit{position:absolute;right:22px;bottom:86px;z-index:3;width:50px;height:50px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:22px;box-shadow:0 2px 8px #0006}
 .g3tv{position:absolute;right:22px;bottom:22px;z-index:3;padding:12px 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 14px #0006}
 .g3,#g3c{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -282,11 +285,15 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   <div class="g3joy" id="g3joy"><div class="g3knob" id="g3knob"></div></div>
   <button class="g3tv" id="g3tv" hidden></button>
   <button class="g3sit" id="g3sit" aria-label="sit">🪑</button>
+  <button class="g3emo" data-emo="wave" aria-label="wave">👋</button>
+  <button class="g3emo b" data-emo="dance" aria-label="dance">💃</button>
+  <button class="g3jump" id="g3jump" aria-label="jump">پرش</button>
   <div class="tvp hide" id="tvp">
     <div class="tvp-top"><span id="tvLabel"></span><span class="tvp-acts"><button class="ib micb" aria-label="microphone">🔇</button><button class="ib rcb" aria-label="chat">🗨</button><button class="ib" id="tvClose" aria-label="close">✕</button></span></div>
     <form class="tvp-bar" id="tvForm" hidden><input id="tvQ" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."><button type="submit" aria-label="play">▶</button></form>
     <div class="tvp-hint" id="tvHint"></div>
     <label class="tvp-up" id="tvUpLbl" hidden><span id="tvUpTxt">📁 آپلود فیلم</span><input type="file" id="tvFileIn" accept="video/*" hidden></label>
+    <button class="tvp-up" id="tvDelBtn" hidden></button>
     <div class="tvp-screen"><video id="tvLocal" playsinline hidden></video><iframe id="tvVideo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe><div class="tvp-empty" id="tvEmpty"></div></div>
   </div>
   <div class="g3hint" id="g3h"></div>
@@ -362,8 +369,10 @@ Object.assign(TX.fa,{micDenied:'دسترسی میکروفن داده نشد.'});
 Object.assign(TX.en,{micDenied:'Microphone access was not granted.'});
 Object.assign(TX.fa,{uploadFile:'📁 آپلود فیلم',uploading:'در حال آپلود…',vidBig:'حجم فایل باید کمتر از ۵۰ مگابایت باشه.'});
 Object.assign(TX.en,{uploadFile:'📁 Upload video',uploading:'Uploading…',vidBig:'The file must be under 50 MB.'});
-Object.assign(TX.fa,{sitFar:'برای نشستن باید نزدیک مبل باشی.'});
-Object.assign(TX.en,{sitFar:'Move closer to the sofa to sit.'});
+Object.assign(TX.fa,{jumpBtn:'پرش',sitFar:'برای نشستن باید نزدیک مبل باشی.'});
+Object.assign(TX.en,{jumpBtn:'Jump',sitFar:'Move closer to the sofa to sit.'});
+Object.assign(TX.fa,{tv3dGroup:'حالت ۳ بعدی این گروه',tv3dGlobal:'حالت ۳ بعدی (همه‌ی گروه‌ها)',tv3dOff:'حالت ۳ بعدی برای این گروه خاموشه.',delVid:'🗑 حذف فیلم',delVidConf:'این فیلم از تلویزیون و دیتابیس حذف بشه؟'});
+Object.assign(TX.en,{tv3dGroup:'3D mode for this group',tv3dGlobal:'3D mode (all groups)',tv3dOff:'3D mode is turned off for this group.',delVid:'🗑 Delete video',delVidConf:'Delete this video from the TV and storage?'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -661,7 +670,7 @@ async function openByCode(code){
 /* ---------- نمایش پیام‌ها ---------- */
 function renderHead(){
   const r=cur;if(!r)return;
-  $('g3b').hidden=r.kind!=='group';
+  $('g3b').hidden=r.kind!=='group'||!threeD||r.tv3d===false;
   paintAv($('hav'),r.person,r.id,r.title);
   $('hn').textContent=r.title;
   let s='';
@@ -987,6 +996,19 @@ function openInfo(){
       await getProfiles(ids);
       if(cur!==r||$('info').hidden)return;
       mc.innerHTML='';
+      {
+        const on=r.tv3d!==false;
+        const sw=el('button','tg');
+        sw.setAttribute('role','switch');sw.setAttribute('aria-checked',String(on));
+        sw.innerHTML=`<span><b style="font-weight:500">${esc(t('tv3dGroup'))}</b><small class="mu">${esc(on?t('on'):t('off'))}</small></span><span class="sw2"></span>`;
+        sw.disabled=r.gOwner!==me.id;
+        sw.onclick=async()=>{
+          const {error}=await db.rpc('group_set_3d',{cid:r.id,enabled:!on});
+          if(error)return alert(t('fail')+error.message);
+          await loadGroupRoles(r);renderHead();openInfo();
+        };
+        mc.append(sw);
+      }
       const amOwner=r.gOwner===me.id;
       ids.forEach(id=>{
         const p=profCache.get(id)||{id};
@@ -1030,10 +1052,11 @@ $('hinfo').onclick=()=>{if(cur)openInfo()};
 // ---- group roles: owner (creator) and admins chosen by the owner, both only inside their own group
 async function loadGroupRoles(r){
   const [{data:c},{data:a}]=await Promise.all([
-    db.from('conversations').select('created_by').eq('id',r.id).maybeSingle(),
+    db.from('conversations').select('created_by,tv3d_enabled').eq('id',r.id).maybeSingle(),
     db.from('group_admins').select('user_id').eq('conversation_id',r.id)
   ]);
   r.gOwner=c?c.created_by:null;
+  r.tv3d=c?c.tv3d_enabled!==false:true;
   r.gAdmins=new Set((a||[]).map(x=>x.user_id));
   if(g3Room&&g3Room.id===r.id&&g3&&g3.running)tvOnPresence(tvPres);
   return r;
@@ -1286,9 +1309,11 @@ async function loadAccess(){
   chOn=false;
   const {data:cs}=await db.from('app_settings').select('value').eq('key','channels_enabled').maybeSingle();
   chOn=cs?.value===true;
+  const {data:d3}=await db.from('app_settings').select('value').eq('key','3d_enabled').maybeSingle();
+  threeD=d3?.value!==false;
   applyChannelUI();
 }
-let chOn=false;
+let chOn=false,threeD=true;
 function applyChannelUI(){
   $('tabChan').hidden=!chOn;
   $('mChan').hidden=!chOn;
@@ -1384,6 +1409,18 @@ function admAnnounce(b){
     };
     c2.append(sw);
     b.append(c2);
+    const c3=stackCard();
+    c3.append(el('b',null,t('tv3dGlobal')+': '+(threeD?t('on'):t('off'))));
+    const sw3=el('button','chip',t('chSwitch'));
+    sw3.onclick=async()=>{
+      const {error}=await db.rpc('admin_set_3d_global',{enabled:!threeD});
+      if(error)return alert(t('fail')+error.message);
+      await loadAccess();
+      if(cur)renderHead();
+      openAdmin('announce');
+    };
+    c3.append(sw3);
+    b.append(c3);
   }
 }
 async function admStats(b){
@@ -1547,6 +1584,7 @@ function applyOrientation(){
 }
 async function open3D(){
   if(!cur||cur.kind!=='group')return;
+  if(!threeD||cur.tv3d===false)return alert(t('tv3dOff'));
   try{await loadThree()}catch(e){return alert(t('fail')+'3D')}
   $('g3').hidden=false;
   $('g3t').textContent=cur.title+' · 3D';
@@ -1706,6 +1744,13 @@ function sendVideoSync(){
   g3.sendSync();
 }
 ['play','pause','seeked'].forEach(ev=>$('tvLocal').addEventListener(ev,sendVideoSync));
+$('tvDelBtn').onclick=async()=>{
+  if(!tvFile||!confirm(t('delVidConf')))return;
+  const {error}=await db.storage.from('tv-videos').remove([tvFile]);
+  if(error)return alert(t('fail')+error.message);
+  tvPlayFile(null);
+  if(g3)g3.shareFile('');
+};
 $('tvFileIn').addEventListener('change',async e=>{
   const f=e.target.files[0];
   e.target.value='';
@@ -1742,6 +1787,8 @@ function tvUpdateUI(){
   $('tvEmpty').textContent=(tvQ||tvFile)?'':t('tvEmpty');
   $('tvEmpty').hidden=!!(tvQ||tvFile);
   $('tvUpLbl').hidden=!isC;
+  $('tvDelBtn').hidden=!(isC&&tvFile&&tvFile.startsWith(me.id+'/'));
+  $('tvDelBtn').textContent=t('delVid');
   $('tvUpTxt').textContent=t('uploadFile');
   $('tvLocal').controls=isC;
   $('tvLocal').style.pointerEvents=isC?'auto':'none';
@@ -1764,6 +1811,8 @@ function tvOnPresence(pres){
   else tvUpdateUI();
 }
 $('g3sit').onclick=()=>{if(g3)g3.toggleSit()};
+document.querySelectorAll('.g3emo').forEach(b=>{b.onclick=()=>{if(g3)g3.emote(b.dataset.emo)}});
+$('g3jump').onclick=()=>{if(g3)g3.jump()};
 $('g3tv').onclick=()=>{
   tvOpen=true;
   $('tvp').classList.remove('hide');
@@ -2072,7 +2121,7 @@ function make3D(box,roomId){
       const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(tagC),transparent:true,toneMapped:false,fog:false}));
       tag.scale.set(2.2,0.55,1);tag.position.y=2.7;g.add(tag);
     }
-    g.legL=legL;g.legR=legR;g.armL=armL;g.armR=armR;g.walk=0;g.bubble=null;g.bt=0;g.sitting=false;
+    g.legL=legL;g.legR=legR;g.armL=armL;g.armR=armR;g.walk=0;g.bubble=null;g.bt=0;g.sitting=false;g.sitT=0;g.emote=null;g.sitT=0;g.jumping=false;g.vy=0;
     const sc=document.createElement('canvas');sc.width=sc.height=128;
     const sx2=sc.getContext('2d');
     if(sx2){
@@ -2092,17 +2141,35 @@ function make3D(box,roomId){
     };
     return g;
   }
+  // sitting is smooth: sitT goes from 0 (standing) to 1 (seated)
+  function stepSit(av,dt){
+    const target=av.sitting?1:0;
+    const cur=av.sitT||0;
+    const d=target-cur;
+    av.sitT=cur+Math.sign(d)*Math.min(Math.abs(d),dt*2.5);
+    av.position.y=0.2*av.sitT;
+  }
   function animate(av,dt,moving){
-    if(av.blob)av.blob.visible=!av.sitting;
-    if(av.sitting){
-      av.legL.rotation.x=-Math.PI/2;av.legR.rotation.x=-Math.PI/2;
-      av.armL.rotation.x=0.15;av.armR.rotation.x=0.15;
-      return;
-    }
+    const k=av.sitT=(av.sitT||0)+((av.sitting?1:0)-(av.sitT||0))*Math.min(1,dt*6);
+    if(av.blob)av.blob.visible=k<0.3;
     av.walk=moving?av.walk+dt*9:av.walk*0.9;
     const sw=moving?Math.sin(av.walk)*0.55:0;
-    av.legL.rotation.x=sw;av.legR.rotation.x=-sw;
-    av.armL.rotation.x=-sw*0.7;av.armR.rotation.x=sw*0.7;
+    av.legL.rotation.x=sw*(1-k)-Math.PI/2*k;
+    av.legR.rotation.x=-sw*(1-k)-Math.PI/2*k;
+    av.armL.rotation.x=-sw*0.7*(1-k)+0.15*k;
+    av.armR.rotation.x=sw*0.7*(1-k)+0.15*k;
+    av.armL.rotation.z=0;av.armR.rotation.z=0;
+    av.rotation.z=0;
+    if(av.emote){
+      const e=av.emote;e.t+=dt;
+      if(e.t>3){av.emote=null}
+      else if(e.name==='wave'){av.armR.rotation.x=-2.5+Math.sin(e.t*9)*0.35;av.armR.rotation.z=-0.2}
+      else if(e.name==='dance'){
+        av.armL.rotation.x=-2.3+Math.sin(e.t*10)*0.5;
+        av.armR.rotation.x=-2.3-Math.sin(e.t*10)*0.5;
+        av.rotation.z=Math.sin(e.t*10)*0.04;
+      }
+    }
   }
   const hero=makeAvatar(cfg.accent,String(prof.display_name||prof.username||'me'));
   hero.position.set(3.5,0,3.5);
@@ -2153,6 +2220,10 @@ function make3D(box,roomId){
     st.ch.on('broadcast',{event:'rc'},({payload})=>{
       if(!payload||payload.uid===me.id)return;
       rcAdd({uid:String(payload.uid),name:String(payload.name||'…').slice(0,30),text:String(payload.text||'').slice(0,300),ts:payload.ts});
+    });
+    st.ch.on('broadcast',{event:'emote'},({payload})=>{
+      const r=st.remote[payload&&payload.uid];
+      if(r&&['wave','dance'].includes(payload.name))r.emote={name:payload.name,t:0};
     });
     st.ch.on('broadcast',{event:'vsync'},({payload})=>{
       if(!payload||payload.uid!==tvCtrl||payload.uid===me.id)return;
@@ -2298,14 +2369,20 @@ function make3D(box,roomId){
       const diff=Math.atan2(Math.sin(target-hero.rotation.y),Math.cos(target-hero.rotation.y));
       hero.rotation.y+=diff*Math.min(1,dt*10);
     }
+    if(hero.jumping){
+      hero.vy-=16*dt;
+      hero.position.y+=hero.vy*dt;
+      if(hero.position.y<=0){hero.position.y=0;hero.vy=0;hero.jumping=false}
+    }else stepSit(hero,dt);
+    hero.position.y+=((hero.sitting?0.2:0)-hero.position.y)*Math.min(1,dt*6);
     animate(hero,dt,moving);
     // tell the others where you are (about 10 times a second, only when something changed)
     if(st.ready&&st.ch&&now-st.lastSent>100){
       const x=hero.position.x,z=hero.position.z,yaw=hero.rotation.y;
-      const moved=isNaN(st.lx)||Math.abs(x-st.lx)+Math.abs(z-st.lz)+Math.abs(yaw-st.lyaw)>0.01;
+      const moved=isNaN(st.lx)||Math.abs(x-st.lx)+Math.abs(z-st.lz)+Math.abs(yaw-st.lyaw)>0.01||Math.abs(hero.position.y-(st.ly||0))>0.01;
       if(moved||st.forcePos||now-st.lastSent>1000){
         st.ch.send({type:'broadcast',event:'pos',payload:{uid:me.id,x,z,yaw,y:hero.position.y,sit:!!hero.sitting}});
-        st.lx=x;st.lz=z;st.lyaw=yaw;st.lastSent=now;
+        st.lx=x;st.lz=z;st.lyaw=yaw;st.ly=hero.position.y;st.lastSent=now;
         if(st.forcePos){st.forcePos=false;st.trackMe()}
       }
     }
@@ -2315,7 +2392,8 @@ function make3D(box,roomId){
       const dx=r.tx-r.position.x,dz=r.tz-r.position.z;
       const k=Math.min(1,dt*8);
       r.position.x+=dx*k;r.position.z+=dz*k;
-      r.position.y+=((r.ty||0)-r.position.y)*k;
+      if(r.sitting||(r.sitT||0)>0.001)stepSit(r,dt);
+      else r.position.y+=((r.ty||0)-r.position.y)*k;
       const mv=Math.hypot(dx,dz)>0.05;
       if(mv){
         const tg=Math.atan2(dx,dz);
@@ -2341,6 +2419,7 @@ function make3D(box,roomId){
     if(keyMap[k])e.preventDefault();
     if(['w','a','s','d','q','e'].includes(name))st.keys[name]=e.type==='keydown';
     if(name==='z'&&e.type==='keydown'&&!e.repeat)st.toggleSit();
+    if(e.key===' '&&e.type==='keydown'&&!e.repeat){e.preventDefault();st.jump()}
   };
   st.say=text=>{
     hero.say(text);
@@ -2363,16 +2442,26 @@ function make3D(box,roomId){
     const SX=-3.2,SZ=-6.45;
     if(hero.sitting){
       hero.sitting=false;
-      hero.position.set(SX,0,-4.2);
+      hero.position.x=SX;hero.position.z=-4.2;
       hero.rotation.y=Math.PI;
     }else{
       if(Math.hypot(hero.position.x-SX,hero.position.z-SZ)>2.8){alert(t('sitFar'));return}
       hero.sitting=true;
-      hero.position.set(SX,0.2,SZ);
+      hero.position.x=SX;hero.position.z=SZ;
       hero.rotation.y=0;
     }
     st.forcePos=true;
     st.trackMe();
+  };
+  st.jump=()=>{
+    if(hero.sitting||hero.jumping||(hero.sitT||0)>0.01)return;
+    hero.jumping=true;hero.vy=6;
+    st.forcePos=true;
+  };
+  st.emote=name=>{
+    if(!['wave','dance'].includes(name))return;
+    hero.emote={name,t:0};
+    if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'emote',payload:{uid:me.id,name}});
   };
   st.shareFile=path=>{
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'vfile',payload:{uid:me.id,path}});
