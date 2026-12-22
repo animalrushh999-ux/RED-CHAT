@@ -272,7 +272,6 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
     <div class="tvp-hint" id="tvHint"></div>
     <label class="tvp-up" id="tvUpLbl" hidden><span id="tvUpTxt"></span><input type="file" id="tvFileIn" accept="video/*" hidden></label>
     <div class="tvp-screen"><video id="tvLocal" playsinline hidden></video><iframe id="tvVideo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe><div class="tvp-empty" id="tvEmpty"></div></div>
-    <div class="tvp-sites" id="tvSites"></div>
   </div>
   <div class="g3hint" id="g3h"></div>
   <button class="g3msg" id="g3msgb" aria-label="message">💬</button>
@@ -1720,27 +1719,7 @@ $('tvForm').addEventListener('submit',e=>{
   if(g3)g3.shareQuery(v);
   $('tvQ').value='';
 });
-// سایت‌های آماده: هر خط یه سایته به شکل «اسم | آدرس». خط‌هایی که با # شروع بشن نادیده گرفته میشن.
-// برای اضافه کردن سایت، فقط یه خط جدید بنویس؛ نیازی به کاما یا آکولاد نیست.
-const TV_SITES_LIST=`
-YouTube | https://www.youtube.com
-Aparat | https://www.aparat.com
-Vimeo | https://vimeo.com
-Archive.org | https://archive.org
-Tubi | https://tubitv.com
-Pluto TV | https://pluto.tv
-Plex | https://watch.plex.tv
-ویکی‌پدیا فارسی | https://fa.wikipedia.org
-`;
-const TV_SITES=TV_SITES_LIST.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>{
-  const [n,u]=l.includes('|')?l.split('|').map(x=>x.trim()):[l.replace(/^https?:\/\//,'').split('/')[0],l];
-  return {n,u};
-}).filter(x=>/^https?:\/\//.test(x.u));
-TV_SITES.forEach(x=>{
-  const a=document.createElement('a');
-  a.className='tvp-site';a.href=x.u;a.target='_blank';a.rel='noopener';a.textContent=x.n;
-  $('tvSites').append(a);
-});
+
 function make3D(box,roomId){
   const T=window.THREE;
   const scene=new T.Scene();
@@ -2230,7 +2209,7 @@ function make3D(box,roomId){
     // tell the others where you are (about 10 times a second, only when something changed)
     if(st.ready&&st.ch&&now-st.lastSent>100){
       const x=hero.position.x,z=hero.position.z,yaw=hero.rotation.y;
-      if(Math.abs(x-st.lx)+Math.abs(z-st.lz)+Math.abs(yaw-st.lyaw)>0.01){
+      if(isNaN(st.lx)||Math.abs(x-st.lx)+Math.abs(z-st.lz)+Math.abs(yaw-st.lyaw)>0.01){
         st.ch.send({type:'broadcast',event:'pos',payload:{uid:me.id,x,z,yaw}});
         st.lx=x;st.lz=z;st.lyaw=yaw;st.lastSent=now;
       }
