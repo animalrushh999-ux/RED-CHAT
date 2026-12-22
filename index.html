@@ -62,7 +62,7 @@ main{flex:1;display:flex;flex-direction:column;background:var(--chatbg,var(--cha
 .dd{position:absolute;inset-inline-end:16px;bottom:84px;background:var(--side);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;padding:6px;z-index:6;min-width:200px}
 .dd button,.cmn button{display:block;width:100%;text-align:start;padding:9px 12px;border-radius:6px}
 .dd button:hover,.cmn button:hover{background:var(--hover)}
-.cmn{position:fixed;z-index:60;background:var(--side);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;padding:6px;min-width:190px}
+.cmn{position:fixed;z-index:90;background:var(--side);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;padding:6px;min-width:190px}
 .hd{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--side);border-bottom:1px solid var(--line)}
 .hdi{flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:start;border-radius:10px;padding:4px}
 .hdi:hover{background:var(--hover)}
@@ -2365,9 +2365,6 @@ function make3D(box,roomId){
     st.ch=db.channel('g3:'+roomId,{config:{presence:{key:me.id},broadcast:{self:false}}});
     st.ch.on('presence',{event:'sync'},()=>{
       const pres=st.ch.presenceState();
-      tvOnPresence(pres);
-      spkOnPresence(pres);
-      rtcOnPresence(pres);
       Object.keys(pres).forEach(k=>{
         if(k===me.id||st.remote[k])return;
         const meta=(pres[k]&&pres[k][0])||{};
@@ -2380,6 +2377,9 @@ function make3D(box,roomId){
       Object.keys(st.remote).forEach(k=>{
         if(!pres[k]){scene.remove(st.remote[k]);delete st.remote[k]}
       });
+      try{tvOnPresence(pres)}catch(e){console.error('tv presence',e)}
+      try{spkOnPresence(pres)}catch(e){console.error('speaker presence',e)}
+      try{rtcOnPresence(pres)}catch(e){console.error('voice presence',e)}
     });
     st.ch.on('broadcast',{event:'pos'},({payload})=>{
       const r=st.remote[payload&&payload.uid];
@@ -2422,6 +2422,18 @@ function make3D(box,roomId){
       if(s==='SUBSCRIBED'){
         st.ready=true;
         await st.trackMe();
+        return;
+      }
+      if((s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED')&&st.running&&!st.reconnecting){
+        st.ready=false;
+        st.reconnecting=true;
+        setTimeout(()=>{
+          st.reconnecting=false;
+          if(!st.running)return;
+          if(st.ch)db.removeChannel(st.ch);
+          st.ch=null;
+          netStart();
+        },2000);
       }
     });
   }
@@ -2615,6 +2627,7 @@ function make3D(box,roomId){
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'say',payload:{uid:me.id,text}});
   };
   st.resize=resize;
+  st.cam=cam;
   st.trackMe=()=>{
     if(!st.ch||!st.ready)return;
     const m={name:String(prof.display_name||prof.username||'me'),x:hero.position.x,z:hero.position.z,joined:st.joined};
@@ -2671,18 +2684,24 @@ function make3D(box,roomId){
     st.trackMe();
   };
   st.pick=(ox,oy,cx,cy)=>{
+    // find the other character whose head is closest to the tap (projected to the screen)
     const w=box.clientWidth||1,h=box.clientHeight||1;
-    const rc=new T.Raycaster();
-    rc.setFromCamera(new T.Vector2(ox/w*2-1,-(oy/h)*2+1),cam);
-    const hits=rc.intersectObjects(Object.values(st.remote),true);
-    if(!hits.length)return false;
-    let o=hits[0].object;
-    while(o&&!(o.userData&&o.userData.uid))o=o.parent;
-    if(!o)return false;
-    const uid=o.userData.uid;
+    cam.updateMatrixWorld();
+    let best=null,bd=1e9;
+    Object.keys(st.remote).forEach(uid=>{
+      const a=st.remote[uid];
+      const v=a.position.clone();
+      v.y+=1.2;
+      v.project(cam);
+      if(v.z>1)return;
+      const sx=(v.x+1)/2*w,sy=(1-v.y)/2*h;
+      const d=Math.hypot(sx-ox,sy-oy);
+      if(d<bd){bd=d;best=uid}
+    });
+    if(best===null||bd>90)return false;
     const items=[];
-    if(tvCtrl===me.id)items.push([t('giveTv'),()=>st.giveCtrl('tv',uid)]);
-    if(spkCtrl===me.id)items.push([t('giveSpk'),()=>st.giveCtrl('spk',uid)]);
+    if(tvCtrl===me.id)items.push([t('giveTv'),()=>st.giveCtrl('tv',best)]);
+    if(spkCtrl===me.id)items.push([t('giveSpk'),()=>st.giveCtrl('spk',best)]);
     if(items.length)setTimeout(()=>popMenu(cx,cy,items),0);
     return true;
   };
@@ -2705,11 +2724,12 @@ function make3D(box,roomId){
     resize();
     addEventListener('keydown',onKey);addEventListener('keyup',onKey);
     st.last=performance.now();st.raf=requestAnimationFrame(frame);
+    st.tk=setInterval(()=>st.trackMe(),5000);
     st.hb=setInterval(()=>{if(tvCtrl===me.id&&tvFile)st.sendSync();if(spkCtrl===me.id&&spkFile)st.sendSpkSync()},3000);
     netStart();
   };
   st.stop=()=>{
-    st.running=false;cancelAnimationFrame(st.raf);clearInterval(st.hb);st.keys={};st.stick={x:0,y:0};
+    st.running=false;cancelAnimationFrame(st.raf);clearInterval(st.hb);clearInterval(st.tk);st.keys={};st.stick={x:0,y:0};
     removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);
     netStop();
   };
