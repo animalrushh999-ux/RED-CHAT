@@ -182,6 +182,15 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .gm-rps button{width:70px;height:70px;border-radius:50%;background:var(--hover);font-size:28px}
 .gm-st{min-height:1.5em;margin:6px 0;font-weight:700}
 .gm-score{font-size:13px;color:var(--mu)}
+#gm .gm-card{width:min(560px,96%)}
+.gm-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0}
+.gm-tile{position:relative;aspect-ratio:1/1.12;border-radius:14px;border:2px solid #ffffff66;color:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;padding:6px;font-weight:700;overflow:hidden;box-shadow:0 3px 8px #0003}
+.gm-tile .ic{font-size:clamp(22px,5vw,34px);text-align:center;margin-top:10px;text-shadow:0 2px 4px #0005}
+.gm-tile .nm{background:#0008;border-radius:8px;padding:3px 2px;font-size:clamp(9px,2.3vw,12px);text-align:center;line-height:1.3}
+.gm-tile:disabled{filter:grayscale(.85);opacity:.6;cursor:not-allowed}
+.gm-tile .soon{position:absolute;top:5px;left:5px;background:#fff;color:#333;border-radius:8px;font-size:9px;padding:1px 5px}
+.gm-tile:not(:disabled):hover{transform:translateY(-2px);transition:transform .15s}
+@media (max-width:480px){.gm-tiles{grid-template-columns:repeat(3,1fr)}}
 .fwd{position:fixed;inset:0;z-index:95;background:#0008;display:grid;place-items:center;padding:12px}
 .fwd[hidden]{display:none}
 .fwd-card{background:var(--side);color:var(--tx);border-radius:16px;padding:14px;width:min(380px,96%);max-height:80%;overflow:auto}
@@ -405,12 +414,13 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   <button class="g3game" id="g3game" hidden>🎮 مینی گیم</button>
   <div class="gm" id="gm" hidden>
     <div class="gm-card">
-      <div class="gm-top"><b>🎮 مینی گیم</b><button class="ib" id="gmX" aria-label="close">✕</button></div>
-      <div class="gm-sec"><b>🎲 بازی گروهی با بقیه‌ی اتاق</b><div class="gt-menu"><button class="chip" id="openChess">♟ شطرنج (دو نفره)</button><button class="chip" id="openSnake">🐍 مار پله (۲ تا ۴ نفره)</button></div></div>
-      <div class="gm-sec"><b>❌ ⭕ دوز</b><div class="gm-grid" id="gmGrid"></div><div class="gm-st" id="gmTtt"></div><button class="chip" id="gmTttR">دوباره</button></div>
-      <div class="gm-sec"><b>✊ ✋ ✌ سنگ کاغذ قیچی</b><div class="gm-rps"><button data-r="rock">✊</button><button data-r="paper">✋</button><button data-r="scissors">✌</button></div><div class="gm-st" id="gmRps"></div></div>
-      <div class="gm-sec"><b>🧠 حافظه</b><div class="gm-mem" id="gmMem"></div><div class="gm-st" id="gmMemSt"></div><button class="chip" id="gmMemR">دوباره</button></div>
-      <div class="gm-sec"><b>🔴 چهار خط</b><div class="gm-c4" id="gmC4"></div><div class="gm-st" id="gmC4St"></div><button class="chip" id="gmC4R">دوباره</button></div>
+      <div class="gm-top"><button class="chip" id="gmBack" hidden>→ همه‌ی بازی‌ها</button><b>🎮 مینی گیم</b><button class="ib" id="gmX" aria-label="close">✕</button></div>
+      <div class="gm-tiles" id="gmTiles"></div>
+      <div class="gm-sec" data-g="grp" hidden><b>🎲 بازی گروهی با بقیه‌ی اتاق</b><div class="gt-menu"><button class="chip" id="openChess">♟ شطرنج (دو نفره)</button><button class="chip" id="openSnake">🐍 مار پله (۲ تا ۴ نفره)</button></div></div>
+      <div class="gm-sec" data-g="ttt" hidden><b>❌ ⭕ دوز</b><div class="gm-grid" id="gmGrid"></div><div class="gm-st" id="gmTtt"></div><button class="chip" id="gmTttR">دوباره</button></div>
+      <div class="gm-sec" data-g="rps" hidden><b>✊ ✋ ✌ سنگ کاغذ قیچی</b><div class="gm-rps"><button data-r="rock">✊</button><button data-r="paper">✋</button><button data-r="scissors">✌</button></div><div class="gm-st" id="gmRps"></div></div>
+      <div class="gm-sec" data-g="mem" hidden><b>🧠 حافظه</b><div class="gm-mem" id="gmMem"></div><div class="gm-st" id="gmMemSt"></div><button class="chip" id="gmMemR">دوباره</button></div>
+      <div class="gm-sec" data-g="c4" hidden><b>🔴 چهار خط</b><div class="gm-c4" id="gmC4"></div><div class="gm-st" id="gmC4St"></div><button class="chip" id="gmC4R">دوباره</button></div>
       <div class="gm-score" id="gmScore"></div>
     </div>
   </div>
@@ -548,7 +558,46 @@ function gmRps(choice){
   $('gmRps').textContent=msg;
   gmDraw(null);
 }
-$('g3game').onclick=()=>{$('gm').hidden=false;gmTttReset();gmMemReset();gmC4Reset()};
+$('g3game').onclick=()=>{$('gm').hidden=false;gmShow(null)};
+const GM_TILES=[
+  {n:'پاسور',i:'🃏',g:'linear-gradient(135deg,#8b1a1a,#d6213a)'},
+  {n:'مار پله',i:'🐍',g:'linear-gradient(135deg,#2e9e6b,#8bc34a)',play:()=>gtOpen('snake')},
+  {n:'تخته نرد',i:'🎲',g:'linear-gradient(135deg,#7a4a1d,#c08a4a)'},
+  {n:'شطرنج',i:'♟',g:'linear-gradient(135deg,#3b3f45,#8a939c)',play:()=>gtOpen('chess')},
+  {n:'منچ',i:'🎯',g:'linear-gradient(135deg,#2a7f3e,#e7b92a)'},
+  {n:'دوز',i:'❌',g:'linear-gradient(135deg,#1b3a7a,#2c64c8)',play:()=>gmShow('ttt')},
+  {n:'دامه',i:'⚫',g:'linear-gradient(135deg,#5a3a24,#9b6b3f)'},
+  {n:'چهار خط',i:'🔴',g:'linear-gradient(135deg,#1d4aa6,#e84a2a)',play:()=>gmShow('c4')},
+  {n:'ماشین اسلات',i:'🎰',g:'linear-gradient(135deg,#7a1313,#c9a227)'},
+  {n:'حباب‌بازی',i:'🫧',g:'linear-gradient(135deg,#6a2ea8,#2c8fd6)'},
+  {n:'حافظه',i:'🧠',g:'linear-gradient(135deg,#1c7ed6,#74c0fc)',play:()=>gmShow('mem')},
+  {n:'سنگ کاغذ قیچی',i:'✊',g:'linear-gradient(135deg,#8a4b1f,#c97d3c)',play:()=>gmShow('rps')},
+  {n:'مسابقه سرعت',i:'🏎️',g:'linear-gradient(135deg,#a51b1b,#3b82f6)'},
+  {n:'پازل',i:'🧩',g:'linear-gradient(135deg,#e84393,#7048e8)'},
+  {n:'آزمون اطلاعات عمومی',i:'❓',g:'linear-gradient(135deg,#4c2a85,#9b5de5)'}
+];
+function gmShow(key){
+  $('gmTiles').hidden=!!key;
+  $('gmBack').hidden=!key;
+  $('gmScore').hidden=!key;
+  document.querySelectorAll('#gm [data-g]').forEach(x=>{x.hidden=x.dataset.g!==key});
+  if(key==='ttt')gmTttReset();
+  if(key==='mem')gmMemReset();
+  if(key==='c4')gmC4Reset();
+  if(!key){
+    const box=$('gmTiles');box.innerHTML='';
+    GM_TILES.forEach(g=>{
+      const b=el('button','gm-tile');
+      b.style.background=g.g;
+      b.disabled=!g.play;
+      if(!g.play)b.append(el('span','soon','به‌زودی'));
+      b.append(el('span','ic',g.i),el('span','nm',g.n));
+      if(g.play)b.onclick=()=>{g.play()};
+      box.append(b);
+    });
+  }
+}
+$('gmBack').onclick=()=>gmShow(null);
 // memory: 8 pairs
 let gmMem=[],gmPick2=[],gmMatched=0,gmMoves=0,gmLock=false;
 function gmMemReset(){
