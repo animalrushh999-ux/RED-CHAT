@@ -1,4 +1,4 @@
-پ<!doctype html>
+<!doctype html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
@@ -850,7 +850,10 @@ function gsessSend(){
 function gsessRecv(x){
   if(!x||typeof x.v!=='number')return;
   if(x.v>gsess.v){
-    gsess={game:x.game,v:x.v,seats:x.seats||[null,null,null,null],names:x.names||['','','',''],st:x.st,started:!!x.started,recvAt:Date.now()};
+    const base=x.seats||[null,null,null,null];
+    const seats=[0,1,2,3].map(i=>gsess.seats[i]===me.id?me.id:(base[i]||gsess.seats[i]||null));
+    const names=[0,1,2,3].map(i=>seats[i]===gsess.seats[i]?(gsess.names[i]||''):((x.names&&x.names[i])||''));
+    gsess={game:x.game,v:x.v,seats,names,st:x.st,started:!!x.started,recvAt:Date.now()};
     gtSel=-1;gtPromo=null;
   }else if(x.v===gsess.v&&x.seats){
     // two people changed the seats at the same moment: keep both, then share the merged result
@@ -1109,12 +1112,25 @@ function hkRender(st,mine,board,cap,mv,clk,status){
 
 function gtJoinAuto(){
   if(mySeat()>=0)return;
-  for(let i=0;i<seatCount();i++)if(!gsess.seats[i]){gsess.seats[i]=me.id;gsess.names[i]=myName();gsessSend();return}
+  for(let i=0;i<seatCount();i++)if(!gsess.seats[i]){
+    gsess.seats[i]=me.id;gsess.names[i]=myName();
+    if(g3&&g3.gameSeat)g3.gameSeat({seat:i,uid:me.id,name:myName()});
+    gsessSend();return;
+  }
+}
+function gseatRecv(p){
+  if(!p||typeof p.seat!=='number')return;
+  if(p.uid){
+    if(!gsess.seats[p.seat]){gsess.seats[p.seat]=p.uid;gsess.names[p.seat]=String(p.name||'');gtRender()}
+  }else if(gsess.seats[p.seat]===p.from){
+    gsess.seats[p.seat]=null;gsess.names[p.seat]='';gtRender();
+  }
 }
 function gtLeave(){
   const i=mySeat();
   if(i<0)return;
   gsess.seats[i]=null;gsess.names[i]='';
+  if(g3&&g3.gameSeat)g3.gameSeat({seat:i,uid:null,from:me.id});
   gsessSend();
 }
 function gtStart(){
@@ -3805,6 +3821,7 @@ function make3D(box,roomId){
     });
     st.ch.on('broadcast',{event:'game'},({payload})=>{gsessRecv(payload)});
     st.ch.on('broadcast',{event:'gwant'},()=>{if(gsess.game&&gsess.v>0)gsessBroadcast()});
+    st.ch.on('broadcast',{event:'gseat'},({payload})=>gseatRecv(payload));
     st.ch.on('broadcast',{event:'sfile'},({payload})=>{
       if(!payload||payload.uid!==spkCtrl)return;
       spkPlay(String(payload.path||''));
@@ -4076,6 +4093,7 @@ function make3D(box,roomId){
     hero.emote={name,t:0};
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'emote',payload:{uid:me.id,name}});
   };
+  st.gameSeat=p=>{if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'gseat',payload:p})};
   st.gameWant=()=>{if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'gwant',payload:{uid:me.id}})};
   st.gameSend=sess=>{
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'game',payload:sess});
