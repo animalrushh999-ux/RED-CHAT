@@ -181,6 +181,11 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .gm-rps button{width:70px;height:70px;border-radius:50%;background:var(--hover);font-size:28px}
 .gm-st{min-height:1.5em;margin:6px 0;font-weight:700}
 .gm-score{font-size:13px;color:var(--mu)}
+.gm-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:260px;margin:8px auto}
+.gm-mem button{height:56px;border-radius:10px;background:var(--hover);color:var(--tx);font-size:24px}
+.gm-mem button:disabled{opacity:.6}
+.gm-c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:300px;margin:8px auto}
+.gm-c4 button{aspect-ratio:1;border-radius:50%;background:#dfe3e8;border:0}
 .g3sit{position:absolute;right:22px;bottom:86px;z-index:3;width:50px;height:50px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:22px;box-shadow:0 2px 8px #0006}
 .g3tv{position:absolute;right:22px;bottom:22px;z-index:3;padding:12px 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 14px #0006}
 .g3,#g3c{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -325,6 +330,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
       <div class="gm-top"><b>🎮 مینی گیم</b><button class="ib" id="gmX" aria-label="close">✕</button></div>
       <div class="gm-sec"><b>❌ ⭕ دوز</b><div class="gm-grid" id="gmGrid"></div><div class="gm-st" id="gmTtt"></div><button class="chip" id="gmTttR">دوباره</button></div>
       <div class="gm-sec"><b>✊ ✋ ✌ سنگ کاغذ قیچی</b><div class="gm-rps"><button data-r="rock">✊</button><button data-r="paper">✋</button><button data-r="scissors">✌</button></div><div class="gm-st" id="gmRps"></div></div>
+      <div class="gm-sec"><b>🧠 حافظه</b><div class="gm-mem" id="gmMem"></div><div class="gm-st" id="gmMemSt"></div><button class="chip" id="gmMemR">دوباره</button></div>
+      <div class="gm-sec"><b>🔴 چهار خط</b><div class="gm-c4" id="gmC4"></div><div class="gm-st" id="gmC4St"></div><button class="chip" id="gmC4R">دوباره</button></div>
       <div class="gm-score" id="gmScore"></div>
     </div>
   </div>
@@ -453,7 +460,88 @@ function gmRps(choice){
   $('gmRps').textContent=msg;
   gmDraw(null);
 }
-$('g3game').onclick=()=>{$('gm').hidden=false;gmTttReset()};
+$('g3game').onclick=()=>{$('gm').hidden=false;gmTttReset();gmMemReset();gmC4Reset()};
+// memory: 8 pairs
+let gmMem=[],gmPick2=[],gmMatched=0,gmMoves=0,gmLock=false;
+function gmMemReset(){
+  const syms=['🍎','🍌','🍇','🍓','🥝','🍒','🍑','🍉'];
+  gmMem=[...syms,...syms].map(v=>({v,up:false,done:false})).sort(()=>Math.random()-0.5);
+  gmPick2=[];gmMatched=0;gmMoves=0;gmLock=false;
+  $('gmMemSt').textContent='جفت‌ها رو پیدا کن';
+  gmMemDraw();
+}
+function gmMemDraw(){
+  const box=$('gmMem');box.innerHTML='';
+  gmMem.forEach((c,i)=>{
+    const b=el('button',null,(c.up||c.done)?c.v:'?');
+    b.disabled=c.done;
+    b.onclick=()=>gmMemFlip(i);
+    box.append(b);
+  });
+}
+function gmMemFlip(i){
+  if(gmLock||gmMem[i].up||gmMem[i].done)return;
+  gmMem[i].up=true;gmPick2.push(i);gmMemDraw();
+  if(gmPick2.length<2)return;
+  gmMoves++;
+  const [a,b]=gmPick2;
+  if(gmMem[a].v===gmMem[b].v){
+    gmMem[a].done=gmMem[b].done=true;gmMatched++;gmPick2=[];
+    $('gmMemSt').textContent=gmMatched===8?'همه‌ی جفت‌ها! '+gmMoves+' حرکت':'جفت پیدا شد';
+    gmMemDraw();
+  }else{
+    gmLock=true;
+    $('gmMemSt').textContent='حرکت‌ها: '+gmMoves;
+    setTimeout(()=>{gmMem[a].up=gmMem[b].up=false;gmPick2=[];gmLock=false;gmMemDraw()},700);
+  }
+}
+$('gmMemR').onclick=gmMemReset;
+// connect four vs the computer
+let gmC4B=[],gmC4Over=false;
+function gmC4Reset(){
+  gmC4B=Array.from({length:6},()=>Array(7).fill(''));
+  gmC4Over=false;
+  $('gmC4St').textContent='نوبت توئه (قرمز)';
+  gmC4Draw();
+}
+function gmC4Drop(b,c,p){for(let r=5;r>=0;r--){if(!b[r][c]){b[r][c]=p;return r}}return -1}
+function gmC4Win(b,p){
+  const dirs=[[0,1],[1,0],[1,1],[1,-1]];
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const [dr,dc] of dirs){
+    let ok=true;
+    for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=6||cc<0||cc>=7||b[rr][cc]!==p){ok=false;break}}
+    if(ok)return true;
+  }
+  return false;
+}
+function gmC4Draw(){
+  const box=$('gmC4');box.innerHTML='';
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++){
+    const v=gmC4B[r][c];
+    const b=el('button',null,'');
+    if(v==='R')b.style.background='#d6213a';
+    if(v==='Y')b.style.background='#f1c40f';
+    b.onclick=()=>gmC4Click(c);
+    box.append(b);
+  }
+}
+function gmC4Cpu(free){
+  for(const c of free){const b=gmC4B.map(r=>[...r]);gmC4Drop(b,c,'Y');if(gmC4Win(b,'Y'))return c}
+  for(const c of free){const b=gmC4B.map(r=>[...r]);gmC4Drop(b,c,'R');if(gmC4Win(b,'R'))return c}
+  return free[Math.floor(Math.random()*free.length)];
+}
+function gmC4Click(c){
+  if(gmC4Over||gmC4B[0][c])return;
+  gmC4Drop(gmC4B,c,'R');
+  if(gmC4Win(gmC4B,'R')){gmC4Over=true;$('gmC4St').textContent='بردی! 🎉';gmC4Draw();return}
+  const free=[...Array(7).keys()].filter(k=>!gmC4B[0][k]);
+  if(!free.length){gmC4Over=true;$('gmC4St').textContent='مساوی شد';gmC4Draw();return}
+  gmC4Drop(gmC4B,gmC4Cpu(free),'Y');
+  if(gmC4Win(gmC4B,'Y')){gmC4Over=true;$('gmC4St').textContent='باختی 😅'}
+  else $('gmC4St').textContent='نوبت توئه (قرمز)';
+  gmC4Draw();
+}
+$('gmC4R').onclick=gmC4Reset;
 $('gmX').onclick=()=>{$('gm').hidden=true};
 $('gmTttR').onclick=gmTttReset;
 document.querySelectorAll('.gm-rps button').forEach(b=>{b.onclick=()=>gmRps(b.dataset.r)});
@@ -2088,7 +2176,7 @@ function make3D(box,roomId){
   if(T.ACESFilmicToneMapping){ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.05}
   box.append(ren.domElement);
 
-  const R=8,H=4.6,LIM=R-0.9;
+  const R=11,H=4.6,LIM=R-0.9;
   const obstacles=[];
   const free=(x,z)=>{
     if(Math.abs(x)>LIM||Math.abs(z)>LIM)return false;
@@ -2193,21 +2281,21 @@ function make3D(box,roomId){
 
   // speaker in the corner
   const spkMat=std({color:0x2b2e36,roughness:0.5});
-  add(rbox(0.9,1.8,0.8,0.14,spkMat),null,7,0.9,-6.9);
+  add(rbox(0.9,1.8,0.8,0.14,spkMat),null,10,0.9,-9.5);
   [0.35,-0.35].forEach(dy=>{
     const d=new T.Mesh(new T.CylinderGeometry(0.3,0.3,0.05,32),std({color:0x14161a,roughness:0.6}));
-    d.rotation.x=Math.PI/2;d.position.set(7,0.9+dy,-6.9+0.42);d.castShadow=true;scene.add(d);
+    d.rotation.x=Math.PI/2;d.position.set(10,0.9+dy,-9.5+0.42);d.castShadow=true;scene.add(d);
   });
   const tw=new T.Mesh(new T.CylinderGeometry(0.1,0.1,0.06,24),std({color:0xc9a227,roughness:0.3}));
-  tw.rotation.x=Math.PI/2;tw.position.set(7,0.9,-6.9+0.42);scene.add(tw);
-  add(rbox(1.1,0.12,1.1,0.05,std({color:0x111114,roughness:0.5})),null,7,0.06,-6.9);
-  obstacles.push({x:7,z:-6.9,r:0.8});
+  tw.rotation.x=Math.PI/2;tw.position.set(10,0.9,-9.5+0.42);scene.add(tw);
+  add(rbox(1.1,0.12,1.1,0.05,std({color:0x111114,roughness:0.5})),null,10,0.06,-9.5);
+  obstacles.push({x:10,z:-9.5,r:0.8});
   // rug
   const rug=new T.Mesh(new T.CylinderGeometry(2.6,2.6,0.03,64),std({map:rugTex,roughness:1}));
   rug.position.set(0,0.015,-2.2);rug.receiveShadow=true;scene.add(rug);
 
   // sofa against the north wall
-  const sofaC=new T.Group();sofaC.position.set(-3.2,0,-6.6);scene.add(sofaC);
+  const sofaC=new T.Group();sofaC.position.set(-3.2,0,-9.6);scene.add(sofaC);
   const sofaMat=std({color:0x7b8fa6,roughness:0.85});
   add(rbox(3.6,0.55,1.25,0.22,sofaMat),sofaMat,0,0.4,0,sofaC);
   add(rbox(3.6,0.95,0.35,0.2,sofaMat),sofaMat,0,1.0,-0.45,sofaC);
@@ -2215,7 +2303,7 @@ function make3D(box,roomId){
   add(rbox(0.36,0.75,1.25,0.18,sofaMat),sofaMat,1.82,0.75,0,sofaC);
   add(rbox(1.62,0.22,0.95,0.12,sofaMat),sofaMat,-0.88,0.72,0.12,sofaC);
   add(rbox(1.62,0.22,0.95,0.12,sofaMat),sofaMat,0.88,0.72,0.12,sofaC);
-  obstacles.push({x:-3.2,z:-6.6,r:2.0});
+  obstacles.push({x:-3.2,z:-9.6,r:2.0});
 
   function makeSofa(px,pz){
     const sg=new T.Group();sg.position.set(px,0,pz);scene.add(sg);
@@ -2227,9 +2315,9 @@ function make3D(box,roomId){
     [-1.2,0,1.2].forEach(dx=>add(rbox(1.14,0.22,0.95,0.12,sofaMat),sofaMat,dx,0.72,0.12,sg));
     obstacles.push({x:px,z:pz,r:2.0});
   }
-  makeSofa(3.2,-6.6);
+  makeSofa(3.2,-9.6);
   const SEATS=[];
-  [-3.2,3.2].forEach(sx=>[-1.2,0,1.2].forEach(dx=>SEATS.push({x:sx+dx,z:-6.45})));
+  [-3.2,3.2].forEach(sx=>[-1.2,0,1.2].forEach(dx=>SEATS.push({x:sx+dx,z:-9.45})));
   // coffee table on the rug
   const woodDark=std({color:0x6e4b2e,roughness:0.5});
   add(rbox(1.9,0.12,1.9,0.05,woodDark),null,0,0.62,-2.2);
@@ -2251,13 +2339,13 @@ function make3D(box,roomId){
   obstacles.push({x:-R+0.35,z:1.8,r:1.5});
 
   // plant in the corner
-  add(new T.CylinderGeometry(0.42,0.32,0.8,24),std({color:0xc26b4a,roughness:0.8}),6.3,0.4,6.3);
+  add(new T.CylinderGeometry(0.42,0.32,0.8,24),std({color:0xc26b4a,roughness:0.8}),9.3,0.4,9.3);
   const leafMat=std({color:0x3d8f4c,roughness:0.8});
   for(let i=0;i<9;i++){
     const a=i*0.7,rr=0.35+(i%3)*0.12;
-    add(new T.SphereGeometry(0.36,16,16),leafMat,6.3+Math.cos(a)*rr,1.4+(i%4)*0.22,6.3+Math.sin(a)*rr);
+    add(new T.SphereGeometry(0.36,16,16),leafMat,9.3+Math.cos(a)*rr,1.4+(i%4)*0.22,9.3+Math.sin(a)*rr);
   }
-  obstacles.push({x:6.3,z:6.3,r:0.5});
+  obstacles.push({x:9.3,z:9.3,r:0.5});
 
   // painting on the north wall
   add(rbox(2.4,1.6,0.08,0.04,std({color:0x5c4330,roughness:0.6})),null,1.0,2.4,-R+0.06);
@@ -2736,7 +2824,7 @@ function make3D(box,roomId){
   st.toggleSit=()=>{
     if(hero.sitting){
       hero.sitting=false;
-      hero.position.z=-4.2;
+      hero.position.z=-7.2;
       hero.rotation.y=Math.PI;
     }else{
       const free=SEATS.filter(s=>!Object.values(st.remote).some(r=>r.sitting&&Math.hypot(r.tx-s.x,r.tz-s.z)<0.6));
