@@ -197,6 +197,31 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .fwd-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .fwd-i{padding:12px;border-radius:12px;background:var(--hover);color:var(--tx);text-align:start;font-weight:700}
 .gt-menu{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gt-clk{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;direction:ltr}
+.gt-c{padding:4px 8px;border-radius:8px;background:var(--hover);color:var(--tx);direction:rtl}
+.gt-c.act{outline:2px solid var(--red)}
+.gt-cap{font-size:14px;margin:4px 0}
+.gt-moves{font-size:12px;color:var(--mu);direction:ltr;text-align:left;max-height:90px;overflow:auto;padding:4px;line-height:1.7}
+.gt-board .lm{background:#f6e27a!important}
+.sn-board{position:relative;width:min(380px,94%);aspect-ratio:1;margin:8px auto;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:#eef1f4}
+.sn-grid{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);width:100%;height:100%}
+.sn-cell{position:relative;background:#eef1f4}
+.sn-cell.alt{background:#d9e1e8}
+.sn-num{position:absolute;top:1px;left:3px;font-size:clamp(7px,1.8vw,10px);color:#555}
+.sn-layer,.sn-tokens{position:absolute;inset:0;pointer-events:none}
+.sn-svg{width:100%;height:100%}
+.sn-tok{position:absolute;width:12%;height:12%;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 3px #0006;transition:left .4s,top .4s}
+.gt-board.hk{display:block;padding:6px;background:#2f6b4a;border-radius:12px;color:#fff}
+.hk-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;min-height:150px;align-items:center}
+.hk-slot{text-align:center;min-height:70px}
+.hk-name{font-size:12px;opacity:.9;margin-bottom:4px}
+.hk-center{text-align:center;font-size:12px;opacity:.8}
+.hk-card{display:inline-block;min-width:44px;padding:6px 8px;border-radius:8px;background:#fff;color:#111;font-weight:700;border:0;margin:2px;font-size:15px}
+.hk-card.red{color:#d6213a}
+.hk-card:disabled{opacity:.45}
+.hk-card.ok:not(:disabled){box-shadow:0 0 0 2px #ffd54f}
+.hk-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:8px}
+.gt-board .ck{background:#ff6b6b!important}
 .gt-card{width:min(470px,96%)}
 .gt-seats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
 .gt-seats span{min-width:92px;padding:6px 8px;border-radius:12px;background:var(--hover);color:var(--tx);font-size:13px}
@@ -291,6 +316,22 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 </style>
 </head>
 <body>
+<div class="fwd" id="hkRules" hidden><div class="fwd-card" style="direction:rtl;text-align:right">
+  <div class="gm-top"><b>🂡 قوانین پاسور (حکم)</b><button class="ib" id="hkRulesX" aria-label="close">✕</button></div>
+  <div style="white-space:pre-line;line-height:1.9;font-size:14px;margin:10px 0">۴ نفره، دو تیم دو نفره روبه‌روی هم.
+۵۲ کارت؛ هر نفر ۱۳ کارت می‌گیره (اول ۵ تا، بعد ۸ تا).
+حاکم (کسی که دست رو شروع می‌کنه) بعد از ۵ کارت اول یه خال رو به‌عنوان «حکم» انتخاب می‌کنه.
+ترتیب کارت‌ها: A بالاترین، بعد K و Q و J، بعد ۱۰ تا ۲.
+۱۳ دست بازی میشه؛ توی هر دست هر نفر یه کارت می‌ذاره.
+اگه کارت اول دست رو داری، باید همون خال رو بذاری؛ اگه نداری، هر کارتی.
+برنده‌ی دست: اگه کارت حکم بذاری، بالاترین حکم برنده‌ست؛ وگرنه بالاترین کارت خال اولیه.
+برنده‌ی هر دست، دست بعدی رو شروع می‌کنه.
+امتیاز: اگه تیم حاکم ۷ دست یا بیشتر ببره، به‌ازای هر دست بالای ۶، یه امتیاز. اگه نبره، تیم مقابل ۲ امتیاز می‌گیره.
+اگه تیم حاکم برده، حاکم همون می‌مونه؛ وگرنه حاکم میره به نفر بعدی.
+اولین تیم به ۷ امتیاز برسه برنده‌ست.
+جاهای خالی با بات پر میشن و خودشون بازی می‌کنن.</div>
+  <div class="gt-btns"><button class="chip" id="hkSkip">⏭ بلدم، رد کن</button><button class="chip" id="hkGo">متوجه شدم، شروع</button></div>
+</div></div>
 <div class="fwd" id="fwd" hidden><div class="fwd-card"><div class="gm-top"><b id="fwdT"></b><button class="ib" id="fwdX" aria-label="close">✕</button></div><div class="fwd-list" id="fwdList"></div></div></div>
 
 
@@ -431,7 +472,10 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
       <div class="gm-top"><b id="gtTitle"></b><button class="ib" id="gtX" aria-label="close">✕</button></div>
       <div class="gt-seats" id="gtSeats"></div>
       <div class="gt-btns" id="gtBtns"></div>
+      <div class="gt-clk" id="gtClk"></div>
       <div class="gt-board" id="gtBoard"></div>
+      <div class="gt-cap" id="gtCap"></div>
+      <div class="gt-moves" id="gtMoves"></div>
       <div class="gm-st" id="gtSt"></div>
     </div>
   </div>
@@ -562,7 +606,7 @@ function gmRps(choice){
 }
 $('g3game').onclick=()=>{$('gm').hidden=false;gmShow(null)};
 const GM_TILES=[
-  {n:'پاسور',i:'🃏',g:'linear-gradient(135deg,#8b1a1a,#d6213a)'},
+  {n:'پاسور',i:'🃏',g:'linear-gradient(135deg,#8b1a1a,#d6213a)',play:()=>gtOpen('hokm')},
   {n:'مار پله',i:'🐍',g:'linear-gradient(135deg,#2e9e6b,#8bc34a)',play:()=>gtOpen('snake')},
   {n:'تخته نرد',i:'🎲',g:'linear-gradient(135deg,#7a4a1d,#c08a4a)'},
   {n:'شطرنج',i:'♟',g:'linear-gradient(135deg,#3b3f45,#8a939c)',play:()=>gtOpen('chess')},
@@ -685,20 +729,30 @@ $('gmX').onclick=()=>{$('gm').hidden=true};
 $('gmTttR').onclick=gmTttReset;
 document.querySelectorAll('.gm-rps button').forEach(b=>{b.onclick=()=>gmRps(b.dataset.r)});
 // ---------- shared game session (both games share the 3D room) ----------
-let gsess={game:null,v:0,seats:[null,null,null,null],names:['','','',''],st:null,started:false};
-let gtSel=-1;
+let gsess={game:null,v:0,seats:[null,null,null,null],names:['','','',''],st:null,started:false,recvAt:0};
+let gtSel=-1,gtPromo=null;
 const SN_SNAKES={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78};
 const SN_LADDERS={1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
 const SN_COL=['🔴','🔵','🟢','🟡'];
 function myName(){return String(prof.display_name||prof.username||'me').slice(0,20)}
+function gsessBroadcast(){if(g3&&g3.gameSend)g3.gameSend(gsess)}
 function gsessSend(){
   gsess.v++;
-  if(g3&&g3.gameSend)g3.gameSend(gsess);
+  gsess.recvAt=Date.now();
+  gsessBroadcast();
   gtRender();
 }
 function gsessRecv(x){
-  if(!x||typeof x.v!=='number'||x.v<=gsess.v)return;
-  gsess=x;gtSel=-1;
+  if(!x||typeof x.v!=='number')return;
+  if(x.v>gsess.v){
+    gsess={game:x.game,v:x.v,seats:x.seats||[null,null,null,null],names:x.names||['','','',''],st:x.st,started:!!x.started,recvAt:Date.now()};
+    gtSel=-1;gtPromo=null;
+  }else if(x.v===gsess.v&&x.seats){
+    // two people changed the seats at the same moment: keep both, then share the merged result
+    let changed=false;
+    x.seats.forEach((u,i)=>{if(u&&!gsess.seats[i]){gsess.seats[i]=u;gsess.names[i]=(x.names&&x.names[i])||'';changed=true}});
+    if(changed){gsessSend();return}
+  }
   gtRender();
 }
 function gameOnPresence(pres){
@@ -716,12 +770,185 @@ function gtOpen(game){
     gsessSend();
   }
   $('gt').hidden=false;
+  if(g3&&g3.gameWant)g3.gameWant();
+  let seenHokm=false;try{seenHokm=!!localStorage.getItem('rc_hokm_seen')}catch(e){}
+  if(game==='hokm'&&!seenHokm)hkRulesShow();
   gtRender();
 }
-function gtJoin(i){
-  if(gsess.seats[i]||mySeat()>=0)return;
-  gsess.seats[i]=me.id;gsess.names[i]=myName();
-  gsessSend();
+// ---------- Hokm (پاسور): four players in two teams, with bots for empty seats ----------
+const HK_SUITS=['S','H','D','C'];
+const HK_SYM={S:'♠',H:'♥',D:'♦',C:'♣'};
+const HK_RED={H:1,D:1};
+let hkLast=0,hkDoneSeenAt=0;
+function hkDeck(){
+  const d=[];
+  HK_SUITS.forEach(s=>{for(let r=2;r<=14;r++)d.push({s,r})});
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  return d;
+}
+function hkRankName(r){return {14:'A',13:'K',12:'Q',11:'J'}[r]||String(r)}
+function hkCardTxt(c){return hkRankName(c.r)+HK_SYM[c.s]}
+function hkNew(hakem){
+  const d=hkDeck(),hands=[[],[],[],[]];
+  for(let k=0;k<5;k++)for(let s=0;s<4;s++)hands[s].push(d.pop());
+  return {hands,deck:d,trump:null,hakem,phase:'choose',turn:hakem,table:[],lead:null,tricks:[0,0],scores:[0,0],lastTrick:null,over:null,dealNo:1,nextHakem:hakem};
+}
+function hkChoose(st,suit){
+  const hands=st.hands.map(h=>[...h]),deck=[...st.deck];
+  for(let k=0;k<8;k++)for(let s=0;s<4;s++)hands[s].push(deck.pop());
+  return {...st,hands,deck:[],trump:suit,phase:'play',turn:st.hakem,table:[],lead:null};
+}
+function hkStrength(c,trump,lead){return c.s===trump?2:c.s===lead?1:0}
+function hkWinner(table,trump){
+  const lead=table[0].card.s;
+  let best=table[0];
+  for(const e of table.slice(1)){
+    const sb=hkStrength(best.card,trump,lead),se=hkStrength(e.card,trump,lead);
+    if(se>sb||(se===sb&&se>0&&e.card.r>best.card.r))best=e;
+  }
+  return best.seat;
+}
+function hkLegal(st,seat){
+  const h=st.hands[seat];
+  if(!st.table.length)return h;
+  const follow=h.filter(c=>c.s===st.lead);
+  return follow.length?follow:h;
+}
+function hkPlay(st,seat,card){
+  const hands=st.hands.map(h=>[...h]);
+  hands[seat]=hands[seat].filter(c=>!(c.s===card.s&&c.r===card.r));
+  const table=[...st.table,{seat,card}];
+  const lead=table.length===1?card.s:st.lead;
+  if(table.length<4)return {...st,hands,table,lead,turn:(seat+1)%4};
+  const w=hkWinner(table,st.trump);
+  const tricks=[...st.tricks];tricks[w%2]++;
+  let nst={...st,hands,table:[],lead:null,tricks,turn:w,lastTrick:{cards:table,winner:w}};
+  if(hands.every(h=>h.length===0))nst=hkEndDeal(nst);
+  return nst;
+}
+function hkEndDeal(st){
+  const ht=st.hakem%2,scores=[...st.scores];
+  const won=st.tricks[ht]>=7;
+  if(won)scores[ht]+=st.tricks[ht]-6;
+  else scores[1-ht]+=2;
+  const res={...st,scores,phase:'done',nextHakem:won?st.hakem:(st.hakem+1)%4};
+  if(scores[0]>=7||scores[1]>=7)res.over='team:'+(scores[0]>=7?0:1);
+  return res;
+}
+function hkNewDeal(st){
+  hkDoneSeenAt=0;
+  const fresh=hkNew(st.nextHakem);
+  return {...fresh,scores:st.scores,dealNo:st.dealNo+1};
+}
+function hkBotChoose(st){
+  const sums={S:0,H:0,D:0,C:0};
+  st.hands[st.hakem].forEach(c=>{sums[c.s]+=c.r+(c.r>=11?2:0)});
+  return Object.entries(sums).sort((a,b)=>b[1]-a[1])[0][0];
+}
+function hkBotPlay(st,seat){
+  const legal=hkLegal(st,seat),trump=st.trump;
+  const low=arr=>arr.reduce((a,b)=>b.r<a.r?b:a);
+  if(!st.table.length){
+    const nt=legal.filter(c=>c.s!==trump);
+    const pool=nt.length?nt:legal;
+    return pool.reduce((a,b)=>b.r>a.r?b:a);
+  }
+  const win=hkWinner(st.table,trump);
+  const cur=st.table.find(e=>e.seat===win).card;
+  if(win%2===seat%2)return low(legal);
+  const sw=hkStrength(cur,trump,st.lead);
+  const beats=legal.filter(c=>{const sc=hkStrength(c,trump,st.lead);return sc>sw||(sc===sw&&sc>0&&c.r>cur.r)});
+  return beats.length?low(beats):low(legal);
+}
+function hkHumanSeats(){return gsess.seats.map((u,i)=>u?i:-1).filter(i=>i>=0)}
+function hkTick(){
+  const st=gsess.st;
+  if(!st||st.over||!gsess.started)return;
+  const humans=hkHumanSeats();
+  if(!humans.length||mySeat()!==Math.min(...humans))return;   // one client drives the bots
+  if(st.phase==='done'){
+    if(!hkDoneSeenAt)hkDoneSeenAt=Date.now();
+    if(Date.now()-hkDoneSeenAt>3000){hkDoneSeenAt=0;gsess.st=hkNewDeal(st);gsessSend()}
+    return;
+  }
+  if(Date.now()-hkLast<900)return;
+  if(st.phase==='choose'&&!gsess.seats[st.hakem]){
+    hkLast=Date.now();gsess.st=hkChoose(st,hkBotChoose(st));gsessSend();return;
+  }
+  if(st.phase==='play'&&!gsess.seats[st.turn]){
+    hkLast=Date.now();gsess.st=hkPlay(st,st.turn,hkBotPlay(st,st.turn));gsessSend();
+  }
+}
+function hkPickSuit(s){
+  const st=gsess.st;
+  if(!st||st.phase!=='choose'||st.hakem!==mySeat())return;
+  gsess.st=hkChoose(st,s);gsessSend();
+}
+function hkPlayCard(card){
+  const st=gsess.st,i=mySeat();
+  if(!st||st.phase!=='play'||st.turn!==i)return;
+  if(!hkLegal(st,i).some(c=>c.s===card.s&&c.r===card.r))return;
+  gsess.st=hkPlay(st,i,card);gsessSend();
+}
+function hkNextDeal(){
+  const st=gsess.st;
+  if(!st||st.phase!=='done'||st.over)return;
+  gsess.st=hkNewDeal(st);gsessSend();
+}
+function hkRulesShow(){$('hkRules').hidden=false}
+function hkRulesClose(){$('hkRules').hidden=true;try{localStorage.setItem('rc_hokm_seen','1')}catch(e){}}
+function hkRender(st,mine,board,cap,mv,clk,status){
+  board.className='gt-board hk';board.style.display='block';board.innerHTML='';
+  const name=s=>(gsess.seats[s]?(gsess.names[s]||'…'):'🤖 بات')+(s===mine?' (تو)':'');
+  clk.textContent='تیم ۱ ('+name(0)+' و '+name(2)+'): '+st.scores[0]+'   ·   تیم ۲ ('+name(1)+' و '+name(3)+'): '+st.scores[1];
+  cap.textContent='حکم: '+(st.trump?HK_SYM[st.trump]:'—')+'   ·   حاکم: '+name(st.hakem)+'   ·   دست '+st.dealNo+'   ·   دست‌های بُرد: '+st.tricks[0]+' / '+st.tricks[1];
+  mv.textContent=st.lastTrick?'آخرین دست: '+st.lastTrick.cards.map(e=>name(e.seat)+' '+hkCardTxt(e.card)).join(' · ')+'  →  برنده: '+name(st.lastTrick.winner):'';
+  const rel=seat=>mine<0?seat:(seat-mine+4)%4;
+  const slot=pos=>{
+    const d=el('div','hk-slot');
+    const seat=pos===null?null:[...Array(4).keys()].find(s=>rel(s)===pos);
+    if(seat===undefined||seat===null)return d;
+    d.append(el('div','hk-name',name(seat)));
+    const e=st.table.find(x=>x.seat===seat);
+    if(e)d.append(el('div',HK_RED[e.card.s]?'hk-card red':'hk-card',hkCardTxt(e.card)));
+    return d;
+  };
+  const grid=el('div','hk-grid');
+  grid.append(el('div'),slot(2),el('div'),slot(1),el('div','hk-center',st.table.length?'':(st.phase==='play'?'روی میز':'')),slot(3));
+  board.append(grid);
+  if(mine>=0){
+    const legal=st.phase==='play'&&st.turn===mine?hkLegal(st,mine):[];
+    const hand=el('div','hk-hand');
+    const order={S:0,H:1,D:2,C:3};
+    [...st.hands[mine]].sort((a,b)=>order[a.s]-order[b.s]||b.r-a.r).forEach(c=>{
+      const ok=legal.some(x=>x.s===c.s&&x.r===c.r);
+      const b=el('button',(HK_RED[c.s]?'hk-card red':'hk-card')+(ok?' ok':''),hkCardTxt(c));
+      b.disabled=!ok;
+      b.onclick=()=>hkPlayCard(c);
+      hand.append(b);
+    });
+    board.append(hand);
+  }
+  const btns=$('gtBtns');
+  if(st.phase==='choose'&&st.hakem===mine&&mine>=0){
+    ['S','H','D','C'].forEach(s=>{const b=el('button','chip sm',HK_SYM[s]+' حکم');b.onclick=()=>hkPickSuit(s);btns.append(b)});
+  }
+  if(st.phase==='done'&&!st.over&&mine>=0){const b=el('button','chip sm','▶ دست بعدی');b.onclick=hkNextDeal;btns.append(b)}
+  const rb=el('button','chip sm','📖 قوانین');rb.onclick=hkRulesShow;btns.append(rb);
+  if(st.over){
+    const w=Number(String(st.over).split(':')[1]);
+    status.textContent='بازی تموم شد! برنده: '+(w===0?'تیم ۱':'تیم ۲')+' 🏆';
+  }else if(st.phase==='choose'){
+    status.textContent='حاکم '+name(st.hakem)+' باید حکم رو انتخاب کنه.';
+  }else if(st.phase==='done'){
+    status.textContent='دست تموم شد. چند ثانیه‌ی دیگه دست بعدی شروع میشه (یا خودت بزن).';
+  }else{
+    status.textContent='نوبت: '+name(st.turn)+(st.table.length?' · '+st.table.length+' کارت روی میز':'');
+  }
+}
+function gtJoinAuto(){
+  if(mySeat()>=0)return;
+  for(let i=0;i<seatCount();i++)if(!gsess.seats[i]){gsess.seats[i]=me.id;gsess.names[i]=myName();gsessSend();return}
 }
 function gtLeave(){
   const i=mySeat();
@@ -730,27 +957,41 @@ function gtLeave(){
   gsessSend();
 }
 function gtStart(){
-  const n=gsess.seats.filter(Boolean).length;
+  const seated=gsess.seats.slice(0,seatCount()).filter(Boolean).length;
   if(gsess.game==='chess'){
     if(!(gsess.seats[0]&&gsess.seats[1]))return;
+    // colours are drawn automatically
+    if(Math.random()<0.5){
+      [gsess.seats[0],gsess.seats[1]]=[gsess.seats[1],gsess.seats[0]];
+      [gsess.names[0],gsess.names[1]]=[gsess.names[1],gsess.names[0]];
+    }
     gsess.st=chNew();
+  }else if(gsess.game==='hokm'){
+    if(mySeat()<0&&!seated)return;
+    gsess.st=hkNew(Math.floor(Math.random()*4));
   }else{
-    if(n<2)return;
-    const first=gsess.seats.findIndex(Boolean);
-    gsess.st={pos:[0,0,0,0],turn:first,last:0,over:null};
+    if(seated<2)return;
+    const players=gsess.seats.map((u,i)=>u?i:-1).filter(i=>i>=0);
+    gsess.st={pos:[0,0,0,0],turn:players[0],last:0,over:null,players};
   }
-  gsess.started=true;gtSel=-1;
+  gsess.started=true;gtSel=-1;gtPromo=null;
   gsessSend();
 }
-// chess
+// ---------- chess engine ----------
+function chKey(st){
+  return st.b.map(x=>x||'.').join('')+st.turn+(st.cast.wK?1:0)+(st.cast.wQ?1:0)+(st.cast.bK?1:0)+(st.cast.bQ?1:0)+st.ep;
+}
 function chNew(){
   const b=Array(64).fill(null);
   const back=['R','N','B','Q','K','B','N','R'];
   for(let c=0;c<8;c++){b[c]='b'+back[c];b[8+c]='bP';b[48+c]='wP';b[56+c]='w'+back[c]}
-  return {b,turn:'w',cast:{wK:true,wQ:true,bK:true,bQ:true},ep:-1,over:null};
+  const st={b,turn:'w',cast:{wK:true,wQ:true,bK:true,bQ:true},ep:-1,over:null,last:null,half:0,moves:[],draw:null,clk:{w:600000,b:600000},hist:[]};
+  st.hist=[chKey(st)];
+  return st;
 }
 const CH_GLYPH={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
 function chIn(r,c){return r>=0&&r<8&&c>=0&&c<8}
+function sq2s(sq){return String.fromCharCode(97+(sq&7))+String(8-(sq>>3))}
 function chAttacked(b,sq,by){
   const r=sq>>3,c=sq&7;
   const pr=by==='w'?r+1:r-1;
@@ -771,6 +1012,7 @@ function chAttacked(b,sq,by){
   for(const [dr,dc] of [[1,1],[1,-1],[-1,1],[-1,-1]])if(ray(dr,dc,'BQ'))return true;
   return false;
 }
+function chKing(b,color){for(let i=0;i<64;i++)if(b[i]===color+'K')return i;return -1}
 function chMoves(st,color){
   const b=st.b,out=[];
   for(let sq=0;sq<64;sq++){
@@ -813,8 +1055,10 @@ function chMoves(st,color){
   }
   return out;
 }
-function chApply(st,m){
+// applies a move to the board only (used for legality checks)
+function chApplyRaw(st,m){
   const b=st.b.slice(),p=b[m.from],color=p[0],enemy=color==='w'?'b':'w';
+  const cap=!!b[m.to]||!!m.ep;
   const cast={...st.cast};
   let ep=-1;
   b[m.to]=p;b[m.from]=null;
@@ -824,156 +1068,318 @@ function chApply(st,m){
     if(m.castle==='K'){b[row*8+5]=b[row*8+7];b[row*8+7]=null}
     else{b[row*8+3]=b[row*8];b[row*8]=null}
   }
-  if(m.promo)b[m.to]=color+'Q';
+  if(m.promo)b[m.to]=color+(typeof m.promo==='string'?m.promo:'Q');
   if(m.dbl)ep=(m.from+m.to)>>1;
   if(p[1]==='K'){cast[color+'K']=false;cast[color+'Q']=false}
   if(m.from===56||m.to===56)cast.wQ=false;
   if(m.from===63||m.to===63)cast.wK=false;
   if(m.from===0||m.to===0)cast.bQ=false;
   if(m.from===7||m.to===7)cast.bK=false;
-  return {b,turn:enemy,cast,ep,over:null};
+  return {b,turn:enemy,cast,ep,over:null,last:[m.from,m.to],half:(p[1]==='P'||cap)?0:st.half+1,draw:null,hist:st.hist,moves:st.moves,clk:st.clk};
 }
-function chKing(b,color){for(let i=0;i<64;i++)if(b[i]===color+'K')return i;return -1}
 function chLegal(st){
   const color=st.turn,enemy=color==='w'?'b':'w';
   return chMoves(st,color).filter(m=>{
-    const nb=chApply(st,m);
+    const nb=chApplyRaw(st,m);
     return !chAttacked(nb.b,chKing(nb.b,color),enemy);
   });
 }
-function chStatus(st){
+function chInCheck(st){return chAttacked(st.b,chKing(st.b,st.turn),st.turn==='w'?'b':'w')}
+function chInsufficient(b){
+  const pcs=b.filter(p=>p&&p[1]!=='K');
+  if(!pcs.length)return true;
+  return pcs.length===1&&(pcs[0][1]==='N'||pcs[0][1]==='B');
+}
+function chSan(st,m,check,mate){
+  const p=st.b[m.from],ty=p[1];
+  let s='';
+  if(m.castle){s=m.castle==='K'?'O-O':'O-O-O'}
+  else{
+    const cap=!!st.b[m.to]||!!m.ep;
+    if(ty!=='P'){
+      s+=ty;
+      const others=chMoves(st,p[0]).filter(x=>x.to===m.to&&x.from!==m.from&&st.b[x.from]===p);
+      if(others.length){
+        const sameFile=others.some(x=>(x.from&7)===(m.from&7));
+        const sameRank=others.some(x=>(x.from>>3)===(m.from>>3));
+        if(!sameFile)s+=String.fromCharCode(97+(m.from&7));
+        else if(!sameRank)s+=String(8-(m.from>>3));
+        else s+=sq2s(m.from);
+      }
+    }else if(cap)s+=String.fromCharCode(97+(m.from&7));
+    if(cap)s+='x';
+    s+=sq2s(m.to);
+    if(m.promo)s+='='+(typeof m.promo==='string'?m.promo:'Q');
+  }
+  return s+(mate?'#':check?'+':'');
+}
+function chApply(st,m){
+  const nb=chApplyRaw(st,m);
+  const check=chAttacked(nb.b,chKing(nb.b,nb.turn),st.turn);
+  const mate=check&&chLegal(nb).length===0;
+  nb.moves=[...st.moves,chSan(st,m,check,mate)];
+  nb.hist=[...st.hist,chKey(nb)];
+  return nb;
+}
+// 'mate:w' | 'draw:<reason>' | null
+function chOverOf(st){
   const moves=chLegal(st),k=chKing(st.b,st.turn),enemy=st.turn==='w'?'b':'w';
-  const check=chAttacked(st.b,k,enemy);
-  if(!moves.length)return check?{over:'mate',winner:enemy}:{over:'draw'};
-  return {over:null,check};
+  if(!moves.length)return chAttacked(st.b,k,enemy)?'mate:'+enemy:'draw:stalemate';
+  if(st.half>=100)return 'draw:50';
+  const key=chKey(st);
+  if(st.hist.filter(x=>x===key).length>=3)return 'draw:rep';
+  if(chInsufficient(st.b))return 'draw:material';
+  return null;
+}
+function chPlay(m){
+  const st=gsess.st;
+  const spent=Date.now()-(gsess.recvAt||Date.now());
+  const base={...st,clk:{...st.clk,[st.turn]:st.clk[st.turn]-spent}};
+  const ns=chApply(base,m);
+  ns.over=chOverOf(ns);
+  gsess.st=ns;gtSel=-1;gtPromo=null;
+  gsessSend();
 }
 function chClick(sq){
   const st=gsess.st;if(!st||st.over)return;
   const i=mySeat();if(i<0)return;
   const myColor=i===0?'w':'b';
   if(st.turn!==myColor)return;
-  const hit=chLegal(st).find(m=>m.from===gtSel&&m.to===sq);
-  if(gtSel>=0&&hit){
-    const ns=chApply(st,hit);
-    const stt=chStatus(ns);
-    ns.over=stt.over==='mate'?'mate:'+stt.winner:stt.over==='draw'?'draw':null;
-    gsess.st=ns;gtSel=-1;
-    gsessSend();
-    return;
+  const cands=chLegal(st).filter(m=>m.from===gtSel&&m.to===sq);
+  if(gtSel>=0&&cands.length){
+    if(cands[0].promo){gtPromo={from:gtSel,to:sq};gtRender();return}
+    chPlay(cands[0]);return;
   }
   const pc=st.b[sq];
   gtSel=(pc&&pc[0]===myColor)?sq:-1;
   gtRender();
 }
-// snakes and ladders
+function gtResign(){
+  const st=gsess.st,my=mySeat()===0?'w':'b';
+  gsess.st={...st,over:'resign:'+(my==='w'?'b':'w')};
+  gsessSend();
+}
+function gtOffer(){
+  const st=gsess.st,my=mySeat()===0?'w':'b';
+  gsess.st={...st,draw:my};
+  gsessSend();
+}
+function gtAcceptDraw(){
+  gsess.st={...gsess.st,over:'draw:agree'};
+  gsessSend();
+}
+// clocks: the side to move counts down; the active player's own app declares a timeout
+function chClocks(st,mine){
+  const fmt=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+  const rem=c=>st.clk[c]-(st.turn===c&&!st.over?(Date.now()-gsess.recvAt):0);
+  const myC=mine===0?'w':'b',oppC=myC==='w'?'b':'w';
+  const oppIdx=mine===0?1:0;
+  const a=$('gtC0'),b=$('gtC1');
+  if(!a||!b)return;
+  a.textContent=(gsess.names[oppIdx]||'…')+'  '+fmt(rem(oppC));
+  b.textContent=(gsess.names[mine]||'…')+'  '+fmt(rem(myC));
+  a.classList.toggle('act',st.turn===oppC&&!st.over);
+  b.classList.toggle('act',st.turn===myC&&!st.over);
+}
+function chRender(st,mine,board,cap,mv,clk,status){
+  const flip=mine===1;
+  board.className='gt-board ch';
+  const legal=gtSel>=0?chLegal(st):[];
+  const kingSq=chInCheck(st)?chKing(st.b,st.turn):-1;
+  const lm=st.last||[];
+  for(let d=0;d<64;d++){
+    const sq=flip?63-d:d,r=sq>>3,c=sq&7;
+    const b=el('button');
+    b.className=(r+c)%2?'dk':'lt';
+    const p=st.b[sq];
+    if(p){b.textContent=CH_GLYPH[p[1]];b.classList.add(p[0]==='w'?'wp':'bp')}
+    if(lm.includes(sq))b.classList.add('lm');
+    if(sq===kingSq)b.classList.add('ck');
+    if(sq===gtSel)b.classList.add('sel');
+    if(legal.some(m=>m.to===sq))b.classList.add('tg');
+    b.onclick=()=>chClick(sq);
+    board.append(b);
+  }
+  clk.innerHTML='';
+  clk.append(el('span','gt-c',''),el('span','gt-c',''));
+  clk.firstChild.id='gtC0';clk.lastChild.id='gtC1';
+  chClocks(st,mine);
+  const init={P:8,N:2,B:2,R:2,Q:1};
+  const count=col=>{const c={P:0,N:0,B:0,R:0,Q:0};st.b.forEach(p=>{if(p&&p[0]===col&&c[p[1]]!==undefined)c[p[1]]++});return c};
+  const wc=count('w'),bc=count('b');
+  const captured=by=>{
+    const other=by==='w'?bc:wc;let s='';
+    Object.keys(init).forEach(ty=>{for(let k=0;k<init[ty]-other[ty];k++)s+=CH_GLYPH[ty]});
+    return s;
+  };
+  cap.textContent='گرفته‌شده توسط سفید: '+captured('w')+'   ·   توسط سیاه: '+captured('b');
+  const list=st.moves||[];
+  let txt='';
+  for(let i=0;i<list.length;i+=2)txt+=(i/2+1)+'. '+list[i]+(list[i+1]?' '+list[i+1]:'')+'   ';
+  mv.textContent=txt||'هنوز حرکتی انجام نشده.';
+  if(st.over){
+    const [kind,w]=String(st.over).split(':');
+    const wn=w==='w'?'سفید':'سیاه';
+    if(kind==='mate')status.textContent='کیش‌مات! برنده: '+wn;
+    else if(kind==='resign')status.textContent='تسلیم شد. برنده: '+wn;
+    else if(kind==='time')status.textContent='وقت تموم شد. برنده: '+wn;
+    else status.textContent='مساوی: '+({stalemate:'پات',50:'قانون ۵۰ حرکت',rep:'تکرار سه‌باره',material:'مهره‌ی ناکافی',agree:'توافق دو طرف'}[w]||'');
+  }else{
+    let t2='نوبت: '+(st.turn==='w'?'سفید':'سیاه');
+    if(chInCheck(st))t2+=' · کیش!';
+    if(st.draw)t2+=' · پیشنهاد مساوی داده شده';
+    status.textContent=t2;
+  }
+}
+// ---------- snakes and ladders ----------
+function snPos(n){
+  const idx=n-1,row=Math.floor(idx/10),c=idx%10,col=row%2===0?c:9-c;
+  return {x:(col+0.5)*10,y:(9-row+0.5)*10};
+}
+function snRenderBoard(st,board){
+  board.className='sn-board';board.style.display='block';board.innerHTML='';
+  const grid=el('div','sn-grid');
+  for(let row=9;row>=0;row--){
+    for(let k=0;k<10;k++){
+      const n=row%2===0?row*10+1+k:row*10+10-k;
+      const cell=el('div','sn-cell'+((row+k)%2?' alt':''),'');
+      cell.append(el('span','sn-num',String(n)));
+      grid.append(cell);
+    }
+  }
+  board.append(grid);
+  let svg='';
+  Object.entries(SN_LADDERS).forEach(([a,b])=>{
+    const p=snPos(+a),q=snPos(+b),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
+    const nx=-dy/len*1.6,ny=dx/len*1.6;
+    svg+=`<line x1="${p.x+nx}" y1="${p.y+ny}" x2="${q.x+nx}" y2="${q.y+ny}" stroke="#2c6fd6" stroke-width="0.9"/>`;
+    svg+=`<line x1="${p.x-nx}" y1="${p.y-ny}" x2="${q.x-nx}" y2="${q.y-ny}" stroke="#2c6fd6" stroke-width="0.9"/>`;
+    for(let k=1;k<7;k++){const t=k/7,rx=p.x+dx*t,ry=p.y+dy*t;svg+=`<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#2c6fd6" stroke-width="0.6"/>`}
+  });
+  Object.entries(SN_SNAKES).forEach(([a,b])=>{
+    const p=snPos(+a),q=snPos(+b),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
+    const nx=-dy/len,ny=dx/len;
+    const c1={x:p.x+dx*0.33+nx*7,y:p.y+dy*0.33+ny*7},c2={x:p.x+dx*0.66-nx*7,y:p.y+dy*0.66-ny*7};
+    svg+=`<path d="M${p.x} ${p.y} C ${c1.x} ${c1.y} ${c2.x} ${c2.y} ${q.x} ${q.y}" fill="none" stroke="#3a7d32" stroke-width="2.6" stroke-linecap="round"/>`;
+    svg+=`<circle cx="${p.x}" cy="${p.y}" r="1.5" fill="#c0392b"/>`;
+  });
+  const layer=el('div','sn-layer');
+  layer.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="sn-svg">${svg}</svg>`;
+  board.append(layer);
+  const tokens=el('div','sn-tokens');
+  const COLS=['#e74c3c','#3498db','#2ecc71','#f1c40f'];
+  st.pos.forEach((n,seat)=>{
+    if(!n||!(st.players||[0,1,2,3]).includes(seat))return;
+    const q=snPos(n);
+    const tk=el('div','sn-tok');
+    const off=(seat%2?1.6:-1.6),off2=(seat>1?1.6:-1.6);
+    tk.style.left=(q.x+off)+'%';tk.style.top=(q.y+off2)+'%';
+    tk.style.background=COLS[seat];
+    tk.title=gsess.names[seat]||('بازیکن '+(seat+1));
+    tokens.append(tk);
+  });
+  board.append(tokens);
+}
 function snStep(pos,roll){
-  let np=pos+roll;
+  const np=pos+roll;
   if(np>100)return pos;
   if(SN_SNAKES[np]!==undefined)return SN_SNAKES[np];
   if(SN_LADDERS[np]!==undefined)return SN_LADDERS[np];
   return np;
 }
-function nextSeat(from){
-  for(let i=1;i<=4;i++){const j=(from+i)%4;if(gsess.seats[j])return j}
-  return from;
+function nextSeat(from,players){
+  const list=players&&players.length?players:[0,1,2,3];
+  const k=list.indexOf(from);
+  return list[(k+1)%list.length];
 }
-function snRoll(){
-  const st=gsess.st,i=mySeat();
+function snApply(i){
+  const st=gsess.st;
   if(!st||st.over||st.turn!==i)return;
   const roll=1+Math.floor(Math.random()*6);
   st.pos[i]=snStep(st.pos[i],roll);
   st.last=roll;
   if(st.pos[i]===100)st.over='win:'+i;
-  else st.turn=nextSeat(i);
+  else st.turn=nextSeat(i,st.players);
   gsessSend();
 }
-// the table: draws the seats, the board and the buttons from the shared state
+function snRoll(){
+  const i=mySeat();
+  if(i<0)return;
+  snApply(i);
+}
+// an empty seat is played by a bot; one connected client drives it
+let snLast=0;
+function snTick(){
+  const st=gsess.st;
+  if(!st||st.over||!gsess.started)return;
+  const humans=hkHumanSeats();
+  if(!humans.length||mySeat()!==Math.min(...humans))return;
+  if(gsess.seats[st.turn])return;
+  if(Date.now()-snLast<900)return;
+  snLast=Date.now();
+  snApply(st.turn);
+}
+// ---------- the table ----------
 function gtRender(){
   if(!$('gt')||$('gt').hidden)return;
-  const game=gsess.game;
-  $('gtTitle').textContent=game==='chess'?'♟ شطرنج':game==='snake'?'🐍 مار پله':'🎲 بازی گروهی';
+  const game=gsess.game,mine=mySeat(),st=gsess.st;
+  $('gtTitle').textContent=game==='chess'?'♟ شطرنج':game==='snake'?'🐍 مار پله':game==='hokm'?'🂡 پاسور (حکم)':'🎲 بازی گروهی';
   const seatsBox=$('gtSeats');seatsBox.innerHTML='';
-  const labels=game==='chess'?['⚪ سفید','⚫ سیاه']:SN_COL.map((c,i)=>c+' بازیکن '+(i+1));
   for(let i=0;i<seatCount();i++){
     const u=gsess.seats[i];
-    const sp=el('span',u===me.id?'me':'',u?(gsess.names[i]||'…'):labels[i]+' · خالی');
-    if(u===me.id)sp.classList.add('me');
+    const label=game==='chess'&&gsess.started?(i===0?'⚪ سفید':'⚫ سیاه'):game==='chess'?'نفر '+(i+1):SN_COL[i]+' بازیکن '+(i+1);
+    const sp=el('span',u===me.id?'me':'',label+': '+(u?(gsess.names[i]||'…'):'— خالی'));
     seatsBox.append(sp);
   }
   const btns=$('gtBtns');btns.innerHTML='';
-  const mine=mySeat();
-  const seatBtn=(i)=>{
-    const b=el('button','chip sm',labels[i]+' · بشین');
-    b.onclick=()=>gtJoin(i);
-    return b;
-  };
-  if(mine<0&&game){
-    for(let i=0;i<seatCount();i++)if(!gsess.seats[i])btns.append(seatBtn(i));
-  }else if(mine>=0){
-    const lv=el('button','chip sm','بلند شو');
-    lv.onclick=gtLeave;
-    btns.append(lv);
+  const add=(txt,fn)=>{const b=el('button','chip sm',txt);b.onclick=fn;btns.append(b);return b};
+  if(game&&mine<0&&gsess.seats.slice(0,seatCount()).some(x=>!x))add('🎮 بشین',gtJoinAuto);
+  if(game&&mine>=0&&!gsess.started)add('بلند شو',gtLeave);
+  const seated=gsess.seats.slice(0,seatCount()).filter(Boolean).length;
+  if(game&&!gsess.started&&mine>=0&&(game==='chess'?seated===2:game==='hokm'?seated>=1:seated>=2))add('▶ شروع بازی',gtStart);
+  if(game==='snake'&&gsess.started&&st&&!st.over&&st.turn===mine&&mine>=0)add('🎲 تاس بنداز',snRoll);
+  if(game==='chess'&&gsess.started&&st&&!st.over&&mine>=0){
+    add('🏳 تسلیم',gtResign);
+    if(st.draw&&st.draw!==(mine===0?'w':'b'))add('🤝 قبول مساوی',gtAcceptDraw);
+    else if(!st.draw)add('🤝 پیشنهاد مساوی',gtOffer);
   }
-  const st=gsess.st;
-  const canStart=game&&!gsess.started&&(game==='chess'?(gsess.seats[0]&&gsess.seats[1]):gsess.seats.filter(Boolean).length>=2);
-  if(canStart&&mine>=0){const b=el('button','chip sm','شروع بازی');b.onclick=gtStart;btns.append(b)}
-  if(game==='snake'&&st&&!st.over&&st.turn===mine&&mine>=0){const b=el('button','chip sm','🎲 تاس بنداز');b.onclick=snRoll;btns.append(b)}
-  if(gsess.started&&mine>=0){const b=el('button','chip sm','شروع دوباره');b.onclick=gtStart;btns.append(b)}
-  const board=$('gtBoard');board.innerHTML='';
-  const status=$('gtSt');
-  if(!game){status.textContent='یه بازی رو انتخاب کن.';return}
+  if(gsess.started&&mine>=0&&st&&st.over)add('↻ شروع دوباره',gtStart);
+  if(game==='chess'&&gtPromo&&st&&mine>=0){
+    ['Q','R','B','N'].forEach(ty=>add(CH_GLYPH[ty],()=>{
+      const m=chLegal(gsess.st).find(x=>x.from===gtPromo.from&&x.to===gtPromo.to&&x.promo);
+      if(m)chPlay({...m,promo:ty});
+    }));
+  }
+  const board=$('gtBoard'),cap=$('gtCap'),mv=$('gtMoves'),clk=$('gtClk'),status=$('gtSt');
+  board.innerHTML='';cap.textContent='';mv.textContent='';clk.innerHTML='';
+  if(!game){board.style.display='none';status.textContent='یه بازی رو انتخاب کن.';return}
   if(!gsess.started||!st){
-    board.className='gt-board';board.style.display='none';
-    status.textContent=game==='chess'?'برای شطرنج دو نفر لازمه: یکی سفید، یکی سیاه.':'حداقل دو نفر لازمه. بشین و بازی رو شروع کن.';
+    board.style.display='none';
+    status.textContent=game==='chess'?'دو نفر لازمه. روی «بشین» بزن؛ رنگ‌ها موقع شروع به‌صورت خودکار و تصادفی انتخاب میشن.':'حداقل دو نفر لازمه. بشین و بازی رو شروع کن.';
     return;
   }
   board.style.display='grid';
-  if(game==='chess'){
-    board.className='gt-board ch';
-    const legal=gtSel>=0?chLegal(st):[];
-    for(let sq=0;sq<64;sq++){
-      const r=sq>>3,c=sq&7;
-      const b=el('button');
-      b.className=(r+c)%2?'dk':'lt';
-      const p=st.b[sq];
-      if(p){b.textContent=CH_GLYPH[p[1]];b.classList.add(p[0]==='w'?'wp':'bp')}
-      if(sq===gtSel)b.classList.add('sel');
-      if(legal.some(m=>m.to===sq))b.classList.add('tg');
-      b.onclick=()=>chClick(sq);
-      board.append(b);
-    }
-    const chk=st.over?'':(chStatus(st).check?' · کیش!':'');
-    if(st.over&&st.over.startsWith('mate:')){
-      const w=st.over.slice(5);
-      status.textContent='کیش‌مات! برنده: '+(w==='w'?'سفید':'سیاه');
-    }else if(st.over==='draw')status.textContent='بازی مساوی شد.';
-    else status.textContent='نوبت: '+(st.turn==='w'?'سفید':'سیاه')+chk;
-  }else{
-    board.className='gt-board sn';
-    for(let row=9;row>=0;row--){
-      const start=row*10+1;
-      const nums=[];
-      for(let k=0;k<10;k++)nums.push(row%2===0?start+k:start+9-k);
-      nums.forEach((n,idx)=>{
-        const cell=el('button','sn-c'+((row+idx)%2?' alt':''));
-        cell.disabled=true;
-        const lab=el('span','sn-n',String(n));
-        cell.append(lab);
-        const here=[];
-        st.pos.forEach((pp,seat)=>{if(gsess.seats[seat]&&pp===n)here.push(SN_COL[seat])});
-        if(here.length)cell.append(el('span','sn-t',here.join('')));
-        board.append(cell);
-      });
-    }
-    if(st.over&&st.over.startsWith('win:')){
-      const w=Number(st.over.slice(4));
-      status.textContent='برنده: '+(gsess.names[w]||'…')+' 🏆';
-    }else{
-      const cur=st.turn;
-      status.textContent='نوبت: '+(gsess.names[cur]||'…')+(st.last?' · تاس: '+st.last:'');
-    }
-  }
+  if(game==='chess'){chRender(st,mine,board,cap,mv,clk,status);return}
+  if(game==='hokm'){hkRender(st,mine,board,cap,mv,clk,status);return}
+  snRenderBoard(st,board);
+  if(st.over&&String(st.over).startsWith('win:')){
+    const w=Number(String(st.over).slice(4));
+    status.textContent='برنده: '+(gsess.names[w]||'…')+' 🏆';
+  }else status.textContent='نوبت: '+(gsess.names[st.turn]||(gsess.seats[st.turn]?'…':'🤖 بات'))+(st.last?' · تاس: '+st.last:'');
 }
+// clocks tick on their own, without redrawing the board
+setInterval(()=>{
+  if(gsess.game==='hokm'&&gsess.started)hkTick();
+  if(gsess.game==='snake'&&gsess.started)snTick();
+  if(!$('gt')||$('gt').hidden||gsess.game!=='chess'||!gsess.started||!gsess.st)return;
+  const st=gsess.st,i=mySeat();
+  if(!st.over){
+    const my=i===0?'w':i===1?'b':null;
+    const rem=st.clk[st.turn]-(Date.now()-gsess.recvAt);
+    if(rem<=0&&my===st.turn){gsess.st={...st,over:'time:'+(st.turn==='w'?'b':'w')};gsessSend();return}
+  }
+  if(i>=0)chClocks(st,i);
+},500);
 $('openChess').onclick=()=>gtOpen('chess');
 $('openSnake').onclick=()=>gtOpen('snake');
 $('gtX').onclick=()=>{$('gt').hidden=true};
@@ -1050,6 +1456,8 @@ $('emoQ').addEventListener('input',emoRender);
 document.addEventListener('click',e=>{
   if(!$('emo').hidden&&!$('emo').contains(e.target)&&e.target!==$('emoBtn'))emoToggle(false);
 });
+Object.assign(TX.fa,{admId:'شناسه'});
+Object.assign(TX.en,{admId:'ID'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1650,6 +2058,9 @@ async function forwardTo(r){
   if(cur&&cur.id===r.id)addMsg(r,data);
 }
 $('fwdX').onclick=()=>{$('fwd').hidden=true;fwdMsg=null};
+$('hkRulesX').onclick=hkRulesClose;
+$('hkSkip').onclick=hkRulesClose;
+$('hkGo').onclick=hkRulesClose;
 function showMsgInfo(m){
   const p=profCache.get(m.sender_id);
   const who=p?dn(p):(m.sender_id===me.id?t('you'):'…');
@@ -2327,6 +2738,16 @@ function userCard(u){
   head.append(el('b',null,'@'+u.username),el('span','mu',ROLES[u.role]||u.role||''));
   if(u.restricted)head.append(el('span','danger',t('restricted')));
   card.append(head);
+  const idRow=el('div');idRow.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px';
+  const idTxt=el('code','mu',String(u.user_id||''));idTxt.dir='ltr';idTxt.style.cssText='font-size:12px;word-break:break-all';
+  const cp=el('button','chip',t('copy'));
+  cp.onclick=()=>{
+    navigator.clipboard?.writeText(String(u.user_id||''))
+      .then(()=>{cp.textContent='✓'})
+      .catch(()=>alert(String(u.user_id||'')));
+  };
+  idRow.append(el('span','mu',t('admId')+':'),idTxt,cp);
+  card.append(idRow);
   if(u.user_id===me.id||u.role==='owner'){card.append(el('span','mu',t('protected')));return card}
   const again=()=>loadUsers($('uq')?.value.trim()||'',$('ures'));
   const acts=el('div');acts.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';
@@ -3206,6 +3627,7 @@ function make3D(box,roomId){
       if(r&&['wave','dance'].includes(payload.name))r.emote={name:payload.name,t:0};
     });
     st.ch.on('broadcast',{event:'game'},({payload})=>{gsessRecv(payload)});
+    st.ch.on('broadcast',{event:'gwant'},()=>{if(gsess.game&&gsess.v>0)gsessBroadcast()});
     st.ch.on('broadcast',{event:'sfile'},({payload})=>{
       if(!payload||payload.uid!==spkCtrl)return;
       spkPlay(String(payload.path||''));
@@ -3477,6 +3899,7 @@ function make3D(box,roomId){
     hero.emote={name,t:0};
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'emote',payload:{uid:me.id,name}});
   };
+  st.gameWant=()=>{if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'gwant',payload:{uid:me.id}})};
   st.gameSend=sess=>{
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'game',payload:sess});
   };
