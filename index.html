@@ -123,6 +123,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 #g3c{position:absolute;inset:0}
 #g3c canvas{width:100%;height:100%;display:block}
 .g3.rot{width:100vh;height:100vw;top:0;left:100vw;transform-origin:top left;transform:rotate(90deg)}
+.g3.rot{width:100dvh;height:100dvw;left:100dvw}
 .g3mic{position:absolute;top:12px;left:66px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
 .g3mic.on{background:var(--red)}
 .g3rc{position:absolute;top:12px;left:120px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
@@ -181,6 +182,11 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .gm-rps button{width:70px;height:70px;border-radius:50%;background:var(--hover);font-size:28px}
 .gm-st{min-height:1.5em;margin:6px 0;font-weight:700}
 .gm-score{font-size:13px;color:var(--mu)}
+.fwd{position:fixed;inset:0;z-index:95;background:#0008;display:grid;place-items:center;padding:12px}
+.fwd[hidden]{display:none}
+.fwd-card{background:var(--side);color:var(--tx);border-radius:16px;padding:14px;width:min(380px,96%);max-height:80%;overflow:auto}
+.fwd-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.fwd-i{padding:12px;border-radius:12px;background:var(--hover);color:var(--tx);text-align:start;font-weight:700}
 .gt-menu{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .gt-card{width:min(470px,96%)}
 .gt-seats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
@@ -260,9 +266,23 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   .bubble{font-size:16px}
   .hdi{padding:6px}
 }
+@media (pointer:coarse){.g3joy{width:150px;height:150px;left:16px;bottom:16px}}
+.emo-btn{flex:none;color:var(--mu)}
+.emo-btn[aria-expanded=true]{color:var(--red)}
+.emo{position:fixed;left:8px;right:8px;bottom:70px;z-index:60;max-width:420px;margin:0 auto;background:var(--side);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px #0004;padding:8px;direction:ltr}
+.emo[hidden]{display:none}
+.emo-tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.emo-tabs button{flex:none;padding:6px 10px;border-radius:12px;font-size:18px}
+.emo-tabs button[aria-pressed=true]{background:var(--red);color:#fff}
+.emo-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:220px;overflow-y:auto}
+.emo-grid button{height:40px;font-size:24px;border-radius:10px}
+.emo-grid button:hover{background:var(--hover)}
+@media (pointer:coarse){.emo-grid{grid-template-columns:repeat(7,1fr)}.emo-grid button{height:46px;font-size:26px}}
 </style>
 </head>
 <body>
+<div class="fwd" id="fwd" hidden><div class="fwd-card"><div class="gm-top"><b id="fwdT"></b><button class="ib" id="fwdX" aria-label="close">✕</button></div><div class="fwd-list" id="fwdList"></div></div></div>
+
 
 <div id="auth" class="ov" hidden>
   <div class="card">
@@ -278,6 +298,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   </div>
 </div>
 
+<div id="mb" class="ann" hidden><span id="mbTxt"></span></div>
 <div id="ann" class="ann" hidden><span id="annTxt"></span><span><button class="ib" id="annDel" aria-label="delete" title="حذف برای همه" hidden>🗑</button><button class="ib" id="annX" aria-label="close">✕</button></span></div>
 <div id="app" hidden>
   <aside>
@@ -318,6 +339,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
         <button class="ib" id="rbx" aria-label="cancel">✕</button>
       </div>
       <div class="comp" id="comp">
+        <button class="ib emo-btn" id="emoBtn" aria-label="emoji" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>
         <textarea id="inp" rows="1" data-ph="typeMsg"></textarea>
         <button class="send" id="sb" aria-label="send">➤</button>
       </div>
@@ -327,6 +349,10 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 </div>
 
 <div id="shade" class="shade" hidden></div>
+<div id="emo" class="emo" hidden>
+  <div class="emo-tabs" id="emoTabs"></div>
+  <div class="emo-grid" id="emoGrid"></div>
+</div>
 <section id="info" class="drawer" hidden>
   <div class="dh"><button class="ib" id="ix" aria-label="close">✕</button><span id="it"></span></div>
   <div class="dbody" id="ibody"></div>
@@ -900,6 +926,55 @@ function gtRender(){
 $('openChess').onclick=()=>gtOpen('chess');
 $('openSnake').onclick=()=>gtOpen('snake');
 $('gtX').onclick=()=>{$('gt').hidden=true};
+Object.assign(TX.fa,{fwdBtn:'↪ ارسال به گفتگوی دیگه',infoBtn:'ℹ اطلاعات پیام',fwdTitle:'ارسال به…',infoTitle:'اطلاعات پیام'});
+Object.assign(TX.en,{fwdBtn:'↪ Forward',infoBtn:'ℹ Message info',fwdTitle:'Forward to…',infoTitle:'Message info'});
+Object.assign(TX.fa,{tab_groups:'گروه‌ها',tab_system:'تنظیمات برنامه',admNoGroups:'گروهی وجود نداره.',admOwner:'مالک',admMembers:'اعضا',admTv3d:'حالت ۳ بعدی',signupSw:'ثبت‌نام',closeSignup:'بستن ثبت‌نام',openSignup:'باز کردن ثبت‌نام',maintSw:'پیام تعمیر و نگهداری (برای همه نمایش داده میشه، خالی = خاموش)',maintPh:'مثلاً: امشب ساعت ۲ تا ۳ به‌روزرسانی داریم.',upMax:'حداکثر حجم فیلم و آهنگ (مگابایت، ۵ تا ۵۰۰)',upRange:'عدد باید بین ۵ و ۵۰۰ باشه.',signClosed:'ثبت‌نام موقتاً بسته‌ست.'});
+Object.assign(TX.en,{tab_groups:'Groups',tab_system:'App settings',admNoGroups:'No groups yet.',admOwner:'Owner',admMembers:'Members',admTv3d:'3D mode',signupSw:'Sign-ups',closeSignup:'Close sign-ups',openSignup:'Open sign-ups',maintSw:'Maintenance banner (shown to everyone; empty = off)',maintPh:'e.g. Updating tonight from 2 to 3 AM.',upMax:'Max film and music size (MB, 5 to 500)',upRange:'Enter a number between 5 and 500.',signClosed:'Sign-ups are closed for now.'});
+// ---------- emoji picker ----------
+const EMO_SETS={
+  'اخم‌ها':['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😚','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','😌','😔','😪','😴','😷','🤒','🤕','🤢','🤮','🥵','🥶','🥴','😵','🤯','🤠','🥳','😎','🤓','🧐','😕','😟','🙁','☹️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','😤','😡','😠','🤬','😈','👿','💀','💩','🤡','👻','👽','🤖'],
+  'دست و آدم':['👍','👎','👌','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👋','🤚','🖐️','✋','🖖','👏','🙌','🤝','🙏','✍️','💪','👀','👂','👃','🧠','👶','👦','👧','👨','👩','🧑','👴','👵','🙋','🤦','🤷','💃','🕺','🏃','🚶','🧘','🛀','🛌'],
+  'حیوانات':['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🦗','🕷️','🐢','🐍','🦎','🦖','🐙','🦑','🦀','🐠','🐟','🐬','🐳','🐋','🦈','🌸','🌹','🌻','🌲','🌵','🍀','🍁','🌙','⭐','☀️','🌈','⚡','❄️','🔥','💧'],
+  'غذا':['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🍒','🍑','🥭','🍍','🥝','🍅','🥑','🥦','🥕','🌽','🌶️','🥔','🍞','🥐','🥖','🧀','🥚','🍳','🥞','🥓','🍔','🍟','🍕','🌭','🥪','🌮','🌯','🍝','🍜','🍣','🍤','🍙','🍚','🍦','🍰','🎂','🍪','🍫','🍬','🍭','☕','🍵','🥤','🍺','🍷','🥂','🍾'],
+  'فعالیت':['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸','🥊','🎯','⛳','🎮','🎲','🧩','♟️','🎳','🎨','🎬','🎤','🎧','🎵','🎶','🎹','🎸','🥁','🎺','🏆','🥇','🥈','🥉','🎁','🎉','🎊','🎈','🎀','✨','🎃','🎄'],
+  'اشیا و نماد':['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💯','💢','💥','💫','💦','💨','🕳️','💬','💭','🗯️','💤','👑','💎','📱','💻','⌨️','🖥️','📷','🔋','💡','📚','✏️','📌','📎','🔑','🔒','🔓','🔔','🚀','✈️','🚗','🏠','⏰','⌛','✅','❌','⭕','❗','❓','⚠️','♻️','🔴','🟢','🔵','⚫','⚪','🏳️','🏁']
+};
+let emoCat=Object.keys(EMO_SETS)[0];
+function emoRender(){
+  const tabs=$('emoTabs');tabs.innerHTML='';
+  Object.keys(EMO_SETS).forEach(k=>{
+    const b=el('button',null,EMO_SETS[k][0]);
+    b.setAttribute('aria-pressed',String(k===emoCat));
+    b.onclick=()=>{emoCat=k;emoRender()};
+    tabs.append(b);
+  });
+  const grid=$('emoGrid');grid.innerHTML='';
+  EMO_SETS[emoCat].forEach(e=>{
+    const b=el('button',null,e);
+    b.setAttribute('aria-label',e);
+    b.onclick=()=>emoInsert(e);
+    grid.append(b);
+  });
+}
+function emoInsert(e){
+  const ta=$('inp');
+  const st=ta.selectionStart??ta.value.length,en=ta.selectionEnd??st;
+  ta.value=ta.value.slice(0,st)+e+ta.value.slice(en);
+  const p=st+e.length;
+  ta.setSelectionRange(p,p);
+  ta.focus();
+  ta.dispatchEvent(new Event('input'));
+}
+function emoToggle(force){
+  const open=typeof force==='boolean'?force:$('emo').hidden;
+  $('emo').hidden=!open;
+  $('emoBtn').setAttribute('aria-expanded',String(open));
+  if(open)emoRender();
+}
+$('emoBtn').onclick=e=>{e.stopPropagation();emoToggle()};
+document.addEventListener('click',e=>{
+  if(!$('emo').hidden&&!$('emo').contains(e.target)&&e.target!==$('emoBtn'))emoToggle(false);
+});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -977,6 +1052,7 @@ const scheduleRooms=()=>{clearTimeout(rt);rt=setTimeout(loadRooms,400)};
 function showAuth(){$('auth').hidden=false;$('app').hidden=true}
 async function doAuth(signup){
   $('authErr').textContent='';
+  if(signup&&!signupOpen){$('authErr').textContent=t('signClosed');return}
   const u=$('un').value.trim(),p=$('pw').value;
   if(!/^[a-zA-Z0-9_]{3,24}$/.test(u)){$('authErr').textContent=t('userBad');return}
   if(p.length<6){$('authErr').textContent=t('passReq');return}
@@ -1466,11 +1542,44 @@ function msgMenu(e,m){
   const items=[];
   if(!ch)items.push([t('reply'),()=>setReply(m)]);
   items.push([t('copy'),()=>navigator.clipboard?.writeText(m.content||'').catch(()=>{})]);
+  items.push([t('fwdBtn'),()=>openForward(m)]);
+  items.push([t('infoBtn'),()=>showMsgInfo(m)]);
   if(mine&&!ch)items.push([t('edit'),()=>startEdit(m)]);
   const canAll=mine||(ch&&cur.owner)||(cur.kind==='group'&&(hasAb('delete_group_msgs')||isGroupStaff(cur)));
   if(canAll)items.push([t('delAll'),()=>delMsg(m),'danger']);
   items.push([t('delMe'),()=>{hidMe.add(m.id);saveLS('rc_hid_',hidMe);renderMsgs()}]);
   setTimeout(()=>popMenu(x,y,items),0);
+}
+
+/* ---------- forward a message to another chat, and message info ---------- */
+let fwdMsg=null;
+function openForward(m){
+  fwdMsg=m;
+  $('fwdT').textContent=t('fwdTitle');
+  const box=$('fwdList');box.innerHTML='';
+  rooms.forEach(r=>{
+    if(r.kind==='channel'&&!r.owner)return;
+    if(r.kind==='group'&&r.locked&&!isGroupStaff(r))return;
+    const b=el('button','fwd-i',r.title||'…');
+    b.onclick=()=>forwardTo(r);
+    box.append(b);
+  });
+  $('fwd').hidden=false;
+}
+async function forwardTo(r){
+  if(!fwdMsg)return;
+  const content='↪ '+(fwdMsg.content||'');
+  const {data,error}=await db.from('messages').insert({conversation_id:r.id,sender_id:me.id,content}).select().single();
+  if(error)return alert(t('fail')+error.message);
+  $('fwd').hidden=true;fwdMsg=null;
+  if(cur&&cur.id===r.id)addMsg(r,data);
+}
+$('fwdX').onclick=()=>{$('fwd').hidden=true;fwdMsg=null};
+function showMsgInfo(m){
+  const p=profCache.get(m.sender_id);
+  const who=p?dn(p):(m.sender_id===me.id?t('you'):'…');
+  const when=m.created_at?new Date(m.created_at).toLocaleString(cfg.lang==='en'?'en-US':'fa-IR'):'';
+  alert(t('infoTitle')+'\n'+who+'\n'+when+(m.edited_at?'\n'+t('edited'):''));
 }
 
 /* ---------- جستجو داخل گفتگو ---------- */
@@ -1923,9 +2032,15 @@ async function loadAccess(){
   chOn=cs?.value===true;
   const {data:d3}=await db.from('app_settings').select('value').eq('key','3d_enabled').maybeSingle();
   threeD=d3?.value!==false;
+  const {data:sd}=await db.from('app_settings').select('key,value').in('key',['signup_open','maintenance_msg','tv_max_mb']);
+  const sv=Object.fromEntries((sd||[]).map(x=>[x.key,x.value]));
+  signupOpen=sv.signup_open!==false;
+  TV_MAX_BYTES=(Number(sv.tv_max_mb)>0?Number(sv.tv_max_mb):50)*1024*1024;
+  const mm=typeof sv.maintenance_msg==='string'?sv.maintenance_msg.trim():'';
+  $('mb').hidden=!mm;$('mbTxt').textContent=mm;
   applyChannelUI();
 }
-let chOn=false,threeD=true;
+let chOn=false,threeD=true,signupOpen=true;
 function applyChannelUI(){
   $('tabChan').hidden=!chOn;
   $('mChan').hidden=!chOn;
@@ -1974,7 +2089,7 @@ async function loadAnnouncement(){
 const errBox=msg=>el('div','err',msg);
 const stackCard=()=>{const c=el('div','adm');c.style.flexDirection='column';c.style.alignItems='stretch';return c};
 function admTabList(){
-  return [['stats',hasAb('stats')],['users',hasAb('users')||hasAb('accounts')],['reports',hasAb('reports')],['announce',hasAb('announce')],['roles',isOwner]]
+  return [['stats',hasAb('stats')],['users',hasAb('users')||hasAb('accounts')],['reports',hasAb('reports')],['announce',hasAb('announce')],['roles',isOwner],['groups',isOwner],['system',isOwner]]
     .filter(x=>x[1]).map(x=>x[0]);
 }
 async function openAdmin(tab){
@@ -1991,7 +2106,78 @@ async function openAdmin(tab){
     tb.append(b);
   });
   const body=$('admBody');body.innerHTML='';
-  ({stats:admStats,users:admUsers,reports:admReports,announce:admAnnounce,roles:admRoles})[active](body);
+  ({stats:admStats,users:admUsers,reports:admReports,announce:admAnnounce,roles:admRoles,groups:admGroups,system:admSystem})[active](body);
+}
+async function admGroups(b){
+  const {data,error}=await db.rpc('admin_list_groups');
+  if(error)return b.append(errBox(error.message));
+  if(!data||!data.length){b.append(el('div','fld mu',t('admNoGroups')));return}
+  data.forEach(g=>{
+    const c=stackCard();
+    c.append(el('b',null,g.name||'—'));
+    c.append(el('div','mu',t('admOwner')+': '+(g.owner_name||'?')+' · '+t('admMembers')+': '+g.members));
+    const act=el('div','row-chips');
+    const flip=(label,on,patch)=>{
+      const x=el('button','chip',label+': '+(on?t('on'):t('off')));
+      x.onclick=async()=>{
+        const {error}=await db.rpc('admin_group_set',patch);
+        if(error)return alert(t('fail')+error.message);
+        openAdmin('groups');
+      };
+      return x;
+    };
+    act.append(
+      flip(t('admTv3d'),g.tv3d,{cid:g.id,p_3d:!g.tv3d,p_locked:null}),
+      flip(t('gLock'),g.locked,{cid:g.id,p_3d:null,p_locked:!g.locked})
+    );
+    const del=el('button','chip',t('gDelete'));
+    del.onclick=async()=>{
+      if(!confirm(t('gDeleteConf')))return;
+      const {error}=await db.rpc('admin_group_delete',{cid:g.id});
+      if(error)return alert(t('fail')+error.message);
+      openAdmin('groups');
+    };
+    act.append(del);
+    c.append(act);
+    b.append(c);
+  });
+}
+async function admSystem(b){
+  const {data,error}=await db.from('app_settings').select('key,value').in('key',['signup_open','maintenance_msg','tv_max_mb']);
+  if(error)return b.append(errBox(error.message));
+  const sv=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
+  const save=async(k,v)=>{
+    const {error}=await db.rpc('admin_set_setting',{k,v});
+    if(error)return alert(t('fail')+error.message);
+    await loadAccess();
+    openAdmin('system');
+  };
+  const on1=sv.signup_open!==false;
+  const c1=stackCard();
+  c1.append(el('b',null,t('signupSw')+': '+(on1?t('on'):t('off'))));
+  const b1=el('button','chip',on1?t('closeSignup'):t('openSignup'));
+  b1.onclick=()=>save('signup_open',!on1);
+  c1.append(b1);
+  b.append(c1);
+  const c2=stackCard();
+  c2.append(el('b',null,t('maintSw')));
+  const ta=el('textarea','inp');ta.rows=2;ta.placeholder=t('maintPh');
+  ta.value=typeof sv.maintenance_msg==='string'?sv.maintenance_msg:'';
+  const bm=el('button','btn',t('gSave'));
+  bm.onclick=()=>save('maintenance_msg',ta.value.trim());
+  c2.append(ta,bm);
+  b.append(c2);
+  const c3=stackCard();
+  c3.append(el('b',null,t('upMax')));
+  const ni=el('input','inp');ni.type='number';ni.min=5;ni.max=500;ni.value=Number(sv.tv_max_mb)||50;
+  const bu=el('button','btn',t('gSave'));
+  bu.onclick=()=>{
+    const v=Math.round(Number(ni.value));
+    if(!(v>=5&&v<=500))return alert(t('upRange'));
+    save('tv_max_mb',v);
+  };
+  c3.append(ni,bu);
+  b.append(c3);
 }
 function admAnnounce(b){
   const card=stackCard();
@@ -2299,6 +2485,7 @@ const lookEnd=e=>{if(e.pointerId===lookId){lookId=null;if(g3&&e.type==='pointeru
 lookArea.addEventListener('pointerup',lookEnd);
 lookArea.addEventListener('pointercancel',lookEnd);
 $('g3b').onclick=open3D;
+window.visualViewport&&window.visualViewport.addEventListener('resize',()=>{if(g3)g3.resize()});
 $('g3x').onclick=close3D;
 function roundRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
@@ -2358,7 +2545,7 @@ function electFor(pres,ovKey){
   list.sort((a,b)=>a.rank-b.rank||a.joined-b.joined||(a.uid<b.uid?-1:1));
   return list[0]||null;
 }
-const TV_MAX_BYTES=50*1024*1024;
+let TV_MAX_BYTES=50*1024*1024;
 async function tvPlayFile(path){
   tvFile=path||null;
   const v=$('tvLocal');
@@ -2526,8 +2713,10 @@ function make3D(box,roomId){
   scene.fog=new T.Fog(bg,24,48);
   const cam=new T.PerspectiveCamera(50,1,0.1,100);
   const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2.5));
-  ren.shadowMap.enabled=true;
+  const isTouchDev=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+  let prNow=Math.min(window.devicePixelRatio||1,isTouchDev?1.25:2.5);
+  ren.setPixelRatio(prNow);
+  ren.shadowMap.enabled=!isTouchDev;
   ren.shadowMap.type=T.PCFSoftShadowMap;
   if(T.sRGBEncoding)ren.outputEncoding=T.sRGBEncoding;
   if(T.ACESFilmicToneMapping){ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.05}
@@ -3084,6 +3273,11 @@ function make3D(box,roomId){
   const clamp1=v=>Math.max(-1,Math.min(1,v));
   function frame(now){
     const dt=Math.min(0.05,(now-st.last)/1000);st.last=now;
+    st.dtAvg=(st.dtAvg||0.016)*0.95+dt*0.05;
+    // on a slow phone, draw fewer pixels so walking stays smooth
+    if(isTouchDev&&st.dtAvg>0.042&&now-(st.lastQ||0)>3000&&prNow>0.6){
+      prNow=Math.max(0.6,prNow-0.15);ren.setPixelRatio(prNow);resize();st.lastQ=now;
+    }
     const K=st.keys,J=st.stick;
     const fwd=clamp1((K.w?1:0)-(K.s?1:0)-J.y);
     const side=clamp1((K.d?1:0)-(K.a?1:0)+J.x);
@@ -3165,6 +3359,7 @@ function make3D(box,roomId){
   };
   st.resize=resize;
   st.cam=cam;
+  st.ren=ren;
   st.trackMe=()=>{
     if(!st.ch||!st.ready)return;
     const m={name:String(prof.display_name||prof.username||'me'),x:hero.position.x,z:hero.position.z,joined:st.joined};
