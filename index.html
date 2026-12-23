@@ -181,6 +181,27 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .gm-rps button{width:70px;height:70px;border-radius:50%;background:var(--hover);font-size:28px}
 .gm-st{min-height:1.5em;margin:6px 0;font-weight:700}
 .gm-score{font-size:13px;color:var(--mu)}
+.gt-menu{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gt-card{width:min(470px,96%)}
+.gt-seats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.gt-seats span{min-width:92px;padding:6px 8px;border-radius:12px;background:var(--hover);color:var(--tx);font-size:13px}
+.gt-seats span.me{outline:2px solid var(--red)}
+.gt-btns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.gt-board{display:grid;gap:0;margin:8px auto;width:min(380px,94%);border-radius:8px;overflow:hidden;border:2px solid var(--line)}
+.gt-board.ch{grid-template-columns:repeat(8,1fr)}
+.gt-board.sn{grid-template-columns:repeat(10,1fr)}
+.gt-board button{aspect-ratio:1;border:0;padding:0;position:relative;font-size:clamp(16px,4.2vw,28px);font-weight:700;color:#111}
+.gt-board .lt{background:#efe2c8}
+.gt-board .dk{background:#a8815f}
+.gt-board .sel{box-shadow:inset 0 0 0 3px #1c7ed6}
+.gt-board .tg{box-shadow:inset 0 0 0 4px #2e9e6b}
+.gt-board .wp{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+.gt-board .bp{color:#111}
+.gt-board .sn-c{background:#eef1f4;font-size:12px}
+.gt-board .sn-c.alt{background:#dbe3ea}
+.gt-board .sn-n{position:absolute;top:1px;left:3px;font-size:10px;color:#666;font-weight:400}
+.gt-board .sn-t{font-size:13px}
+.gm-sec button.sm{padding:6px 10px}
 .gm-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:260px;margin:8px auto}
 .gm-mem button{height:56px;border-radius:10px;background:var(--hover);color:var(--tx);font-size:24px}
 .gm-mem button:disabled{opacity:.6}
@@ -328,11 +349,21 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
   <div class="gm" id="gm" hidden>
     <div class="gm-card">
       <div class="gm-top"><b>🎮 مینی گیم</b><button class="ib" id="gmX" aria-label="close">✕</button></div>
+      <div class="gm-sec"><b>🎲 بازی گروهی با بقیه‌ی اتاق</b><div class="gt-menu"><button class="chip" id="openChess">♟ شطرنج (دو نفره)</button><button class="chip" id="openSnake">🐍 مار پله (۲ تا ۴ نفره)</button></div></div>
       <div class="gm-sec"><b>❌ ⭕ دوز</b><div class="gm-grid" id="gmGrid"></div><div class="gm-st" id="gmTtt"></div><button class="chip" id="gmTttR">دوباره</button></div>
       <div class="gm-sec"><b>✊ ✋ ✌ سنگ کاغذ قیچی</b><div class="gm-rps"><button data-r="rock">✊</button><button data-r="paper">✋</button><button data-r="scissors">✌</button></div><div class="gm-st" id="gmRps"></div></div>
       <div class="gm-sec"><b>🧠 حافظه</b><div class="gm-mem" id="gmMem"></div><div class="gm-st" id="gmMemSt"></div><button class="chip" id="gmMemR">دوباره</button></div>
       <div class="gm-sec"><b>🔴 چهار خط</b><div class="gm-c4" id="gmC4"></div><div class="gm-st" id="gmC4St"></div><button class="chip" id="gmC4R">دوباره</button></div>
       <div class="gm-score" id="gmScore"></div>
+    </div>
+  </div>
+  <div class="gm gt" id="gt" hidden>
+    <div class="gm-card gt-card">
+      <div class="gm-top"><b id="gtTitle"></b><button class="ib" id="gtX" aria-label="close">✕</button></div>
+      <div class="gt-seats" id="gtSeats"></div>
+      <div class="gt-btns" id="gtBtns"></div>
+      <div class="gt-board" id="gtBoard"></div>
+      <div class="gm-st" id="gtSt"></div>
     </div>
   </div>
   <div class="g3hint" id="g3h"></div>
@@ -545,6 +576,299 @@ $('gmC4R').onclick=gmC4Reset;
 $('gmX').onclick=()=>{$('gm').hidden=true};
 $('gmTttR').onclick=gmTttReset;
 document.querySelectorAll('.gm-rps button').forEach(b=>{b.onclick=()=>gmRps(b.dataset.r)});
+// ---------- shared game session (both games share the 3D room) ----------
+let gsess={game:null,v:0,seats:[null,null,null,null],names:['','','',''],st:null,started:false};
+let gtSel=-1;
+const SN_SNAKES={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78};
+const SN_LADDERS={1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
+const SN_COL=['🔴','🔵','🟢','🟡'];
+function myName(){return String(prof.display_name||prof.username||'me').slice(0,20)}
+function gsessSend(){
+  gsess.v++;
+  if(g3&&g3.gameSend)g3.gameSend(gsess);
+  gtRender();
+}
+function gsessRecv(x){
+  if(!x||typeof x.v!=='number'||x.v<=gsess.v)return;
+  gsess=x;gtSel=-1;
+  gtRender();
+}
+function gameOnPresence(pres){
+  let changed=false;
+  gsess.seats=gsess.seats.map(u=>{if(u&&!pres[u]){changed=true;return null}return u});
+  gsess.seats.forEach((u,i)=>{if(u&&pres[u])gsess.names[i]=String((pres[u][0]||{}).name||'…')});
+  if(changed)gtRender();
+}
+function mySeat(){return gsess.seats.indexOf(me.id)}
+function seatCount(){return gsess.game==='chess'?2:4}
+function gtOpen(game){
+  $('gm').hidden=true;
+  if(gsess.game!==game){
+    gsess.game=game;gsess.st=null;gsess.started=false;
+    gsessSend();
+  }
+  $('gt').hidden=false;
+  gtRender();
+}
+function gtJoin(i){
+  if(gsess.seats[i]||mySeat()>=0)return;
+  gsess.seats[i]=me.id;gsess.names[i]=myName();
+  gsessSend();
+}
+function gtLeave(){
+  const i=mySeat();
+  if(i<0)return;
+  gsess.seats[i]=null;gsess.names[i]='';
+  gsessSend();
+}
+function gtStart(){
+  const n=gsess.seats.filter(Boolean).length;
+  if(gsess.game==='chess'){
+    if(!(gsess.seats[0]&&gsess.seats[1]))return;
+    gsess.st=chNew();
+  }else{
+    if(n<2)return;
+    const first=gsess.seats.findIndex(Boolean);
+    gsess.st={pos:[0,0,0,0],turn:first,last:0,over:null};
+  }
+  gsess.started=true;gtSel=-1;
+  gsessSend();
+}
+// chess
+function chNew(){
+  const b=Array(64).fill(null);
+  const back=['R','N','B','Q','K','B','N','R'];
+  for(let c=0;c<8;c++){b[c]='b'+back[c];b[8+c]='bP';b[48+c]='wP';b[56+c]='w'+back[c]}
+  return {b,turn:'w',cast:{wK:true,wQ:true,bK:true,bQ:true},ep:-1,over:null};
+}
+const CH_GLYPH={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+function chIn(r,c){return r>=0&&r<8&&c>=0&&c<8}
+function chAttacked(b,sq,by){
+  const r=sq>>3,c=sq&7;
+  const pr=by==='w'?r+1:r-1;
+  for(const dc of [-1,1])if(chIn(pr,c+dc)&&b[pr*8+c+dc]===by+'P')return true;
+  for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
+    const rr=r+dr,cc=c+dc;if(chIn(rr,cc)&&b[rr*8+cc]===by+'N')return true;
+  }
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    if(!dr&&!dc)continue;
+    const rr=r+dr,cc=c+dc;if(chIn(rr,cc)&&b[rr*8+cc]===by+'K')return true;
+  }
+  const ray=(dr,dc,types)=>{
+    let rr=r+dr,cc=c+dc;
+    while(chIn(rr,cc)){const p=b[rr*8+cc];if(p)return p[0]===by&&types.includes(p[1]);rr+=dr;cc+=dc}
+    return false;
+  };
+  for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]])if(ray(dr,dc,'RQ'))return true;
+  for(const [dr,dc] of [[1,1],[1,-1],[-1,1],[-1,-1]])if(ray(dr,dc,'BQ'))return true;
+  return false;
+}
+function chMoves(st,color){
+  const b=st.b,out=[];
+  for(let sq=0;sq<64;sq++){
+    const p=b[sq];if(!p||p[0]!==color)continue;
+    const r=sq>>3,c=sq&7,ty=p[1];
+    const step=(rr,cc)=>{
+      if(!chIn(rr,cc))return false;
+      const to=rr*8+cc,q=b[to];
+      if(q&&q[0]===color)return false;
+      out.push({from:sq,to});
+      return !q;
+    };
+    if(ty==='P'){
+      const dir=color==='w'?-1:1,start=color==='w'?6:1,promoRow=color==='w'?0:7;
+      if(chIn(r+dir,c)&&!b[(r+dir)*8+c]){
+        out.push({from:sq,to:(r+dir)*8+c,promo:r+dir===promoRow});
+        if(r===start&&!b[(r+2*dir)*8+c])out.push({from:sq,to:(r+2*dir)*8+c,dbl:true});
+      }
+      for(const dc of [-1,1]){
+        const rr=r+dir,cc=c+dc;if(!chIn(rr,cc))continue;
+        const to=rr*8+cc,q=b[to];
+        if(q&&q[0]!==color)out.push({from:sq,to,promo:rr===promoRow});
+        else if(to===st.ep)out.push({from:sq,to,ep:true});
+      }
+    }else if(ty==='N'){
+      for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])step(r+dr,c+dc);
+    }else if(ty==='K'){
+      for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)step(r+dr,c+dc);
+      const row=color==='w'?7:0,enemy=color==='w'?'b':'w';
+      if(r===row&&c===4&&!chAttacked(b,sq,enemy)){
+        if(st.cast[color+'K']&&!b[row*8+5]&&!b[row*8+6]&&b[row*8+7]===color+'R'&&!chAttacked(b,row*8+5,enemy)&&!chAttacked(b,row*8+6,enemy))
+          out.push({from:sq,to:row*8+6,castle:'K'});
+        if(st.cast[color+'Q']&&!b[row*8+1]&&!b[row*8+2]&&!b[row*8+3]&&b[row*8]===color+'R'&&!chAttacked(b,row*8+3,enemy)&&!chAttacked(b,row*8+2,enemy))
+          out.push({from:sq,to:row*8+2,castle:'Q'});
+      }
+    }else{
+      const dirs=ty==='R'?[[1,0],[-1,0],[0,1],[0,-1]]:ty==='B'?[[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+      for(const [dr,dc] of dirs){let rr=r+dr,cc=c+dc;while(step(rr,cc)){rr+=dr;cc+=dc}}
+    }
+  }
+  return out;
+}
+function chApply(st,m){
+  const b=st.b.slice(),p=b[m.from],color=p[0],enemy=color==='w'?'b':'w';
+  const cast={...st.cast};
+  let ep=-1;
+  b[m.to]=p;b[m.from]=null;
+  if(m.ep)b[(m.from>>3)*8+(m.to&7)]=null;
+  if(m.castle){
+    const row=m.from>>3;
+    if(m.castle==='K'){b[row*8+5]=b[row*8+7];b[row*8+7]=null}
+    else{b[row*8+3]=b[row*8];b[row*8]=null}
+  }
+  if(m.promo)b[m.to]=color+'Q';
+  if(m.dbl)ep=(m.from+m.to)>>1;
+  if(p[1]==='K'){cast[color+'K']=false;cast[color+'Q']=false}
+  if(m.from===56||m.to===56)cast.wQ=false;
+  if(m.from===63||m.to===63)cast.wK=false;
+  if(m.from===0||m.to===0)cast.bQ=false;
+  if(m.from===7||m.to===7)cast.bK=false;
+  return {b,turn:enemy,cast,ep,over:null};
+}
+function chKing(b,color){for(let i=0;i<64;i++)if(b[i]===color+'K')return i;return -1}
+function chLegal(st){
+  const color=st.turn,enemy=color==='w'?'b':'w';
+  return chMoves(st,color).filter(m=>{
+    const nb=chApply(st,m);
+    return !chAttacked(nb.b,chKing(nb.b,color),enemy);
+  });
+}
+function chStatus(st){
+  const moves=chLegal(st),k=chKing(st.b,st.turn),enemy=st.turn==='w'?'b':'w';
+  const check=chAttacked(st.b,k,enemy);
+  if(!moves.length)return check?{over:'mate',winner:enemy}:{over:'draw'};
+  return {over:null,check};
+}
+function chClick(sq){
+  const st=gsess.st;if(!st||st.over)return;
+  const i=mySeat();if(i<0)return;
+  const myColor=i===0?'w':'b';
+  if(st.turn!==myColor)return;
+  const hit=chLegal(st).find(m=>m.from===gtSel&&m.to===sq);
+  if(gtSel>=0&&hit){
+    const ns=chApply(st,hit);
+    const stt=chStatus(ns);
+    ns.over=stt.over==='mate'?'mate:'+stt.winner:stt.over==='draw'?'draw':null;
+    gsess.st=ns;gtSel=-1;
+    gsessSend();
+    return;
+  }
+  const pc=st.b[sq];
+  gtSel=(pc&&pc[0]===myColor)?sq:-1;
+  gtRender();
+}
+// snakes and ladders
+function snStep(pos,roll){
+  let np=pos+roll;
+  if(np>100)return pos;
+  if(SN_SNAKES[np]!==undefined)return SN_SNAKES[np];
+  if(SN_LADDERS[np]!==undefined)return SN_LADDERS[np];
+  return np;
+}
+function nextSeat(from){
+  for(let i=1;i<=4;i++){const j=(from+i)%4;if(gsess.seats[j])return j}
+  return from;
+}
+function snRoll(){
+  const st=gsess.st,i=mySeat();
+  if(!st||st.over||st.turn!==i)return;
+  const roll=1+Math.floor(Math.random()*6);
+  st.pos[i]=snStep(st.pos[i],roll);
+  st.last=roll;
+  if(st.pos[i]===100)st.over='win:'+i;
+  else st.turn=nextSeat(i);
+  gsessSend();
+}
+// the table: draws the seats, the board and the buttons from the shared state
+function gtRender(){
+  if(!$('gt')||$('gt').hidden)return;
+  const game=gsess.game;
+  $('gtTitle').textContent=game==='chess'?'♟ شطرنج':game==='snake'?'🐍 مار پله':'🎲 بازی گروهی';
+  const seatsBox=$('gtSeats');seatsBox.innerHTML='';
+  const labels=game==='chess'?['⚪ سفید','⚫ سیاه']:SN_COL.map((c,i)=>c+' بازیکن '+(i+1));
+  for(let i=0;i<seatCount();i++){
+    const u=gsess.seats[i];
+    const sp=el('span',u===me.id?'me':'',u?(gsess.names[i]||'…'):labels[i]+' · خالی');
+    if(u===me.id)sp.classList.add('me');
+    seatsBox.append(sp);
+  }
+  const btns=$('gtBtns');btns.innerHTML='';
+  const mine=mySeat();
+  const seatBtn=(i)=>{
+    const b=el('button','chip sm',labels[i]+' · بشین');
+    b.onclick=()=>gtJoin(i);
+    return b;
+  };
+  if(mine<0&&game){
+    for(let i=0;i<seatCount();i++)if(!gsess.seats[i])btns.append(seatBtn(i));
+  }else if(mine>=0){
+    const lv=el('button','chip sm','بلند شو');
+    lv.onclick=gtLeave;
+    btns.append(lv);
+  }
+  const st=gsess.st;
+  const canStart=game&&!gsess.started&&(game==='chess'?(gsess.seats[0]&&gsess.seats[1]):gsess.seats.filter(Boolean).length>=2);
+  if(canStart&&mine>=0){const b=el('button','chip sm','شروع بازی');b.onclick=gtStart;btns.append(b)}
+  if(game==='snake'&&st&&!st.over&&st.turn===mine&&mine>=0){const b=el('button','chip sm','🎲 تاس بنداز');b.onclick=snRoll;btns.append(b)}
+  if(gsess.started&&mine>=0){const b=el('button','chip sm','شروع دوباره');b.onclick=gtStart;btns.append(b)}
+  const board=$('gtBoard');board.innerHTML='';
+  const status=$('gtSt');
+  if(!game){status.textContent='یه بازی رو انتخاب کن.';return}
+  if(!gsess.started||!st){
+    board.className='gt-board';board.style.display='none';
+    status.textContent=game==='chess'?'برای شطرنج دو نفر لازمه: یکی سفید، یکی سیاه.':'حداقل دو نفر لازمه. بشین و بازی رو شروع کن.';
+    return;
+  }
+  board.style.display='grid';
+  if(game==='chess'){
+    board.className='gt-board ch';
+    const legal=gtSel>=0?chLegal(st):[];
+    for(let sq=0;sq<64;sq++){
+      const r=sq>>3,c=sq&7;
+      const b=el('button');
+      b.className=(r+c)%2?'dk':'lt';
+      const p=st.b[sq];
+      if(p){b.textContent=CH_GLYPH[p[1]];b.classList.add(p[0]==='w'?'wp':'bp')}
+      if(sq===gtSel)b.classList.add('sel');
+      if(legal.some(m=>m.to===sq))b.classList.add('tg');
+      b.onclick=()=>chClick(sq);
+      board.append(b);
+    }
+    const chk=st.over?'':(chStatus(st).check?' · کیش!':'');
+    if(st.over&&st.over.startsWith('mate:')){
+      const w=st.over.slice(5);
+      status.textContent='کیش‌مات! برنده: '+(w==='w'?'سفید':'سیاه');
+    }else if(st.over==='draw')status.textContent='بازی مساوی شد.';
+    else status.textContent='نوبت: '+(st.turn==='w'?'سفید':'سیاه')+chk;
+  }else{
+    board.className='gt-board sn';
+    for(let row=9;row>=0;row--){
+      const start=row*10+1;
+      const nums=[];
+      for(let k=0;k<10;k++)nums.push(row%2===0?start+k:start+9-k);
+      nums.forEach((n,idx)=>{
+        const cell=el('button','sn-c'+((row+idx)%2?' alt':''));
+        cell.disabled=true;
+        const lab=el('span','sn-n',String(n));
+        cell.append(lab);
+        const here=[];
+        st.pos.forEach((pp,seat)=>{if(gsess.seats[seat]&&pp===n)here.push(SN_COL[seat])});
+        if(here.length)cell.append(el('span','sn-t',here.join('')));
+        board.append(cell);
+      });
+    }
+    if(st.over&&st.over.startsWith('win:')){
+      const w=Number(st.over.slice(4));
+      status.textContent='برنده: '+(gsess.names[w]||'…')+' 🏆';
+    }else{
+      const cur=st.turn;
+      status.textContent='نوبت: '+(gsess.names[cur]||'…')+(st.last?' · تاس: '+st.last:'');
+    }
+  }
+}
+$('openChess').onclick=()=>gtOpen('chess');
+$('openSnake').onclick=()=>gtOpen('snake');
+$('gtX').onclick=()=>{$('gt').hidden=true};
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1850,6 +2174,7 @@ async function open3D(){
   if(GOOGLE_CSE_ID&&!window.__cseLoaded){window.__cseLoaded=true;const sc=document.createElement('script');sc.async=true;sc.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(GOOGLE_CSE_ID);document.head.append(sc)}
   if(g3)g3.dispose();
   g3Room=cur;tvQ='';tvCtrl=null;tvOpen=false;$('tvp').classList.add('hide');
+  gsess={game:null,v:0,seats:[null,null,null,null],names:['','','',''],st:null,started:false};gtSel=-1;$('gt').hidden=true;
   spkCtrl=null;spkFile=null;spkOpen=false;myOv={tv:null,spk:null};$('spk').classList.add('hide');$('spkAudio').removeAttribute('src');
   rcLog.length=0;rcRender();$('rc').hidden=true;
   g3=make3D($('g3c'),cur.id);
@@ -1864,6 +2189,7 @@ async function open3D(){
 function close3D(){
   closeG3Input();
   $('gm').hidden=true;
+  $('gt').hidden=true;
   $('spkAudio').pause();$('spkAudio').removeAttribute('src');
   $('g3').hidden=true;
   $('g3').classList.remove('rot');
@@ -2556,6 +2882,7 @@ function make3D(box,roomId){
       });
       try{tvOnPresence(pres)}catch(e){console.error('tv presence',e)}
       try{spkOnPresence(pres)}catch(e){console.error('speaker presence',e)}
+      try{gameOnPresence(pres)}catch(e){console.error('game presence',e)}
       try{rtcOnPresence(pres)}catch(e){console.error('voice presence',e)}
     });
     st.ch.on('broadcast',{event:'pos'},({payload})=>{
@@ -2583,6 +2910,7 @@ function make3D(box,roomId){
       const r=st.remote[payload&&payload.uid];
       if(r&&['wave','dance'].includes(payload.name))r.emote={name:payload.name,t:0};
     });
+    st.ch.on('broadcast',{event:'game'},({payload})=>{gsessRecv(payload)});
     st.ch.on('broadcast',{event:'sfile'},({payload})=>{
       if(!payload||payload.uid!==spkCtrl)return;
       spkPlay(String(payload.path||''));
@@ -2847,6 +3175,9 @@ function make3D(box,roomId){
     if(!['wave','dance'].includes(name))return;
     hero.emote={name,t:0};
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'emote',payload:{uid:me.id,name}});
+  };
+  st.gameSend=sess=>{
+    if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'game',payload:sess});
   };
   st.sendSpkSync=()=>{
     if(!st.ready||!st.ch)return;
