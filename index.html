@@ -1,4 +1,4 @@
-<!doctype html>
+پ<!doctype html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
@@ -122,8 +122,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .g3{position:fixed;inset:0;z-index:70;background:#3b3f45}
 #g3c{position:absolute;inset:0}
 #g3c canvas{width:100%;height:100%;display:block}
-.g3.rot{width:100vh;height:100vw;top:0;left:100vw;transform-origin:top left;transform:rotate(90deg)}
-.g3.rot{width:100dvh;height:100dvw;left:100dvw}
+.g3.rot{top:0;left:100%;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
 .g3mic{position:absolute;top:12px;left:66px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
 .g3mic.on{background:var(--red)}
 .g3rc{position:absolute;top:12px;left:120px;z-index:3;width:46px;height:46px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0006}
@@ -211,6 +210,53 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .sn-layer,.sn-tokens{position:absolute;inset:0;pointer-events:none}
 .sn-svg{width:100%;height:100%}
 .sn-tok{position:absolute;width:12%;height:12%;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 3px #0006;transition:left .4s,top .4s}
+.hkf{padding:0!important;background:#111}
+.hkf .gt-card{width:100%!important;max-width:100%;height:100%;max-height:100%;border-radius:0;overflow-y:auto;padding:10px 10px 14px}
+.hkf #gtSeats,.hkf #gtClk,.hkf #gtCap,.hkf #gtMoves{display:none}
+.hk2-wrap{display:flex;flex-direction:column;gap:8px}
+.hk2-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px;gap:6px;align-items:stretch}
+.hk2-wrap,.hk2-felt,.hk2-hand{min-width:0;max-width:100%}
+.hkf .gt-card{overflow-x:hidden;box-sizing:border-box}
+.hk2-team{background:var(--hover);border-radius:12px;padding:6px 8px;font-size:12px}
+.hk2-team.mine{outline:2px solid var(--red)}
+.hk2-tname{font-weight:700;font-size:11.5px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hk2-score{font-size:18px;font-weight:800;margin:2px 0}
+.hk2-bar{height:6px;background:#0002;border-radius:4px;overflow:hidden}
+.hk2-bar span{display:block;height:100%;background:var(--red);transition:width .4s}
+.hk2-sub{font-size:11px;opacity:.75;margin-top:2px}
+.hk2-trump{background:var(--side);border-radius:12px;padding:6px 10px;text-align:center;min-width:72px;border:1px solid var(--line)}
+.hk2-tlbl{font-size:11px;opacity:.75}
+.hk2-tsym{font-size:30px;line-height:1.1;font-weight:800}
+.hk2-tsym.red{color:#d6213a}
+.hk2-meta{font-size:12px;text-align:center;opacity:.8}
+.hk2-felt{position:relative;display:grid;grid-template-columns:1fr 1.3fr 1fr;grid-template-rows:auto auto auto;gap:6px;background:radial-gradient(ellipse at center,#3d8b5e 0%,#25603f 75%);border-radius:22px;padding:12px 8px;min-height:260px;box-shadow:inset 0 0 30px #0007}
+.hk2-p{background:#0005;color:#fff;border-radius:12px;padding:5px;text-align:center;font-size:12px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.hk2-p.turn{outline:2px solid #ffd54f;box-shadow:0 0 12px #ffd54f88}
+.hk2-p.top{grid-column:2;grid-row:1}
+.hk2-p.left{grid-column:1;grid-row:2}
+.hk2-p.right{grid-column:3;grid-row:2}
+.hk2-p.me{grid-column:2;grid-row:3}
+.hk2-name{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hk2-cnt{font-size:11px;opacity:.8}
+.hk2-centre{grid-column:2;grid-row:2;color:#fff;text-align:center;font-size:12px;opacity:.9;display:flex;align-items:center;justify-content:center;padding:4px}
+.hk2-hand{display:flex;gap:4px;overflow-x:auto;padding:10px 4px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.hk-cf{width:50px;height:74px;border-radius:9px;background:#fff;border:1px solid #bbb;box-shadow:0 2px 5px #0005;display:flex;flex-direction:column;justify-content:space-between;padding:4px 5px;font-weight:800;color:#111;flex:none;user-select:none;position:relative;scroll-snap-align:start;transition:transform .15s}
+.hk-cf.red{color:#d6213a}
+.hk-cf .r{font-size:14px;line-height:1}
+.hk-cf .s{font-size:22px;align-self:center;line-height:1}
+.hk-cf .r2{align-self:flex-end;transform:rotate(180deg)}
+.hk-cf.mini{width:38px;height:56px;padding:2px 3px;margin:0 auto}
+.hk-cf.mini .s{font-size:16px}
+.hk-cf.mini .r{font-size:11px}
+.hk-cf.mini .r2{display:none}
+.hk-cf.ok{cursor:pointer}
+.hk-cf.dis{opacity:.42;filter:grayscale(.3)}
+.hk-cf.sel{transform:translateY(-12px);box-shadow:0 0 0 3px #ffd54f,0 8px 12px #0006}
+.hk-cf.trump{box-shadow:0 0 0 2px #ffd54f55,0 2px 5px #0005}
+.hk2-hint{font-size:12.5px;text-align:center;opacity:.85;padding:2px}
+.hk2-hist{font-size:12px;background:var(--hover);border-radius:10px;padding:6px 10px}
+.hk2-hist summary{font-weight:700;cursor:pointer}
+.hk2-hrow{padding:3px 0;border-bottom:1px solid var(--line)}
 .gt-board.hk{display:block;padding:6px;background:#2f6b4a;border-radius:12px;color:#fff}
 .hk-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;min-height:150px;align-items:center}
 .hk-slot{text-align:center;min-height:70px}
@@ -313,6 +359,63 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .emo-grid button{height:40px;font-size:24px;border-radius:10px}
 .emo-grid button:hover{background:var(--hover)}
 @media (pointer:coarse){.emo-grid{grid-template-columns:repeat(7,1fr)}.emo-grid button{height:46px;font-size:26px}}
+
+/* ---- Telegram-style redesign (same red accent) ---- */
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Vazirmatn,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+aside{box-shadow:inset -1px 0 0 var(--line)}
+.tabs{padding:0 4px}
+.tab{font-size:14px;font-weight:600;letter-spacing:.2px}
+.search{background:var(--hover);border:0;border-radius:22px;padding:9px 16px 9px 40px;font-size:15px}
+.row{padding:10px 14px;border-radius:0;margin:0;gap:12px}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--red);border-radius:0}
+.row .nm{font-weight:600;font-size:15px}
+.row .pv{font-size:13.5px;color:var(--mu)}
+.row.on .pv,.row.on .mu{color:#ffe9ed}
+.av{box-shadow:0 1px 3px #0002}
+.av.sm{width:34px;height:34px}
+.hd{background:var(--side);box-shadow:0 1px 0 var(--line),0 2px 6px #0000000d;padding:9px 12px;z-index:2}
+.hdi{padding:4px 6px}
+.hdi .nm{font-size:16px}
+.hdi .mu{font-size:12.5px}
+#msgs{
+  background-color:var(--chat);
+  background-image:radial-gradient(circle at 20% 30%,#ffffff0d 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#00000008 0 2px,transparent 3px),radial-gradient(circle at 45% 85%,#ffffff0d 0 2px,transparent 3px);
+  background-size:46px 46px,58px 58px,70px 70px;
+  padding:12px 10px 16px;
+  scrollbar-width:thin;
+}
+.stack{gap:2px}
+.day{margin:10px auto 6px}
+.day span,.day{font-size:12px;color:var(--tx)}
+.day span{background:#00000026;color:#fff;padding:3px 12px;border-radius:12px;backdrop-filter:blur(2px)}
+.mrow{max-width:min(600px,82%);margin-top:2px}
+.mrow .bubble{position:relative;border-radius:18px;padding:7px 12px 5px;box-shadow:0 1px 2px #00000014;font-size:15px;line-height:1.5}
+.mrow:not(.me) .bubble{background:var(--in);border-bottom-right-radius:6px}
+.mrow.me .bubble{background:var(--out);border-bottom-left-radius:6px}
+.mrow.me{align-self:flex-end}
+.mrow .bubble:hover{filter:brightness(.985)}
+.mrow .meta{font-size:11.5px;opacity:.75;margin-top:1px}
+.comp{background:var(--side);padding:8px 10px;gap:6px;align-items:center;box-shadow:0 -1px 0 var(--line)}
+#inp{background:var(--hover);border-radius:22px;padding:10px 16px;font-size:15px;line-height:1.4;max-height:140px}
+.ib{width:42px;height:42px;font-size:19px;color:var(--mu)}
+.ib:hover{background:var(--hover);color:var(--red)}
+.send{width:44px;height:44px;box-shadow:0 2px 6px #d6213a55}
+.send:active{transform:scale(.96)}
+.emo{border-radius:18px}
+.emo-grid button{font-size:24px}
+.empty{background:var(--side);box-shadow:0 1px 2px #0002;border-radius:14px;padding:10px 16px;font-size:14px}
+.chip{border-radius:18px;background:var(--hover);color:var(--tx);border:0;padding:8px 14px}
+.chip:hover{background:var(--line)}
+.btn{border-radius:14px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#8884;border-radius:6px}
+@media (pointer:coarse){
+  .row{padding:12px 14px}
+  .ib,.send{width:46px;height:46px}
+  .mrow{max-width:86%}
+  #inp{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -509,6 +612,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 </div>
 
 <script>
+// the 3D room must sit directly under the page, not inside a sliding panel (which would move it off screen on phones)
+document.body.appendChild(document.getElementById('g3'));
 const SB_URL="https://wriapqaskzbvffbnxqfe.supabase.co";
 const SB_KEY="sb_publishable_yw_BcWcieSCebOzdm6qgMg_IzYQ3dSI";
 const db=window.supabase.createClient(SB_URL,SB_KEY);
@@ -770,6 +875,7 @@ function gtOpen(game){
     gsessSend();
   }
   $('gt').hidden=false;
+  applyOrientation();
   if(g3&&g3.gameWant)g3.gameWant();
   let seenHokm=false;try{seenHokm=!!localStorage.getItem('rc_hokm_seen')}catch(e){}
   if(game==='hokm'&&!seenHokm)hkRulesShow();
@@ -831,14 +937,16 @@ function hkEndDeal(st){
   const won=st.tricks[ht]>=7;
   if(won)scores[ht]+=st.tricks[ht]-6;
   else scores[1-ht]+=2;
-  const res={...st,scores,phase:'done',nextHakem:won?st.hakem:(st.hakem+1)%4};
+  const pts=[0,0];
+  if(won)pts[ht]=st.tricks[ht]-6;else pts[1-ht]=2;
+  const res={...st,scores,phase:'done',nextHakem:won?st.hakem:(st.hakem+1)%4,hist:[...(st.hist||[]),{deal:st.dealNo,trump:st.trump,tricks:[...st.tricks],pts}]};
   if(scores[0]>=7||scores[1]>=7)res.over='team:'+(scores[0]>=7?0:1);
   return res;
 }
 function hkNewDeal(st){
   hkDoneSeenAt=0;
   const fresh=hkNew(st.nextHakem);
-  return {...fresh,scores:st.scores,dealNo:st.dealNo+1};
+  return {...fresh,scores:st.scores,dealNo:st.dealNo+1,hist:st.hist||[]};
 }
 function hkBotChoose(st){
   const sums={S:0,H:0,D:0,C:0};
@@ -897,55 +1005,108 @@ function hkNextDeal(){
 }
 function hkRulesShow(){$('hkRules').hidden=false}
 function hkRulesClose(){$('hkRules').hidden=true;try{localStorage.setItem('rc_hokm_seen','1')}catch(e){}}
+let hkSel=null;
+const HK_NAMES={S:'پیک',H:'دل',D:'خشت',C:'چیچ'};
+function hkCardEl(c,cls){
+  const d=el('div','hk-cf'+(HK_RED[c.s]?' red':'')+(cls?' '+cls:''));
+  d.append(el('span','r',hkRankName(c.r)),el('span','s',HK_SYM[c.s]),el('span','r r2',hkRankName(c.r)));
+  return d;
+}
 function hkRender(st,mine,board,cap,mv,clk,status){
-  board.className='gt-board hk';board.style.display='block';board.innerHTML='';
-  const name=s=>(gsess.seats[s]?(gsess.names[s]||'…'):'🤖 بات')+(s===mine?' (تو)':'');
-  clk.textContent='تیم ۱ ('+name(0)+' و '+name(2)+'): '+st.scores[0]+'   ·   تیم ۲ ('+name(1)+' و '+name(3)+'): '+st.scores[1];
-  cap.textContent='حکم: '+(st.trump?HK_SYM[st.trump]:'—')+'   ·   حاکم: '+name(st.hakem)+'   ·   دست '+st.dealNo+'   ·   دست‌های بُرد: '+st.tricks[0]+' / '+st.tricks[1];
-  mv.textContent=st.lastTrick?'آخرین دست: '+st.lastTrick.cards.map(e=>name(e.seat)+' '+hkCardTxt(e.card)).join(' · ')+'  →  برنده: '+name(st.lastTrick.winner):'';
-  const rel=seat=>mine<0?seat:(seat-mine+4)%4;
-  const slot=pos=>{
-    const d=el('div','hk-slot');
-    const seat=pos===null?null:[...Array(4).keys()].find(s=>rel(s)===pos);
-    if(seat===undefined||seat===null)return d;
-    d.append(el('div','hk-name',name(seat)));
-    const e=st.table.find(x=>x.seat===seat);
-    if(e)d.append(el('div',HK_RED[e.card.s]?'hk-card red':'hk-card',hkCardTxt(e.card)));
+  if(hkSel&&(st.phase!=='play'||st.turn!==mine||!hkLegal(st,mine).some(c=>c.s===hkSel.s&&c.r===hkSel.r)))hkSel=null;
+  $('gt').classList.add('hkf');
+  $('gtSeats').innerHTML='';clk.textContent='';cap.textContent='';mv.textContent='';
+  board.className='gt-board hk2';board.style.display='block';board.innerHTML='';
+  const nameOf=s=>(gsess.seats[s]?(gsess.names[s]||'…'):'🤖 بات')+(s===mine?' (تو)':'');
+  const rel=s=>mine<0?s:(s-mine+4)%4;
+  const wrap=el('div','hk2-wrap');
+  // top: teams, trump, deal
+  const top=el('div','hk2-top');
+  [0,1].forEach(t=>{
+    const mineTeam=mine>=0&&t===mine%2;
+    const box=el('div','hk2-team'+(mineTeam?' mine':''));
+    const names=t===0?[0,2]:[1,3];
+    box.append(el('div','hk2-tname',(mineTeam?'تیم شما':'تیم مقابل')+' · '+names.map(s=>gsess.names[s]||'🤖').join(' و ')));
+    box.append(el('div','hk2-score',String(st.scores[t])+' / 7'));
+    const bar=el('div','hk2-bar');const fill=el('span','');fill.style.width=Math.min(100,st.scores[t]/7*100)+'%';bar.append(fill);box.append(bar);
+    box.append(el('div','hk2-sub','دست‌های این دست: '+st.tricks[t]));
+    top.append(box);
+  });
+  const tb=el('div','hk2-trump');
+  tb.append(el('div','hk2-tlbl','حکم'));
+  const ts=el('div','hk2-tsym'+(st.trump&&HK_RED[st.trump]?' red':''),st.trump?HK_SYM[st.trump]:'—');
+  tb.append(ts,el('div','hk2-tlbl',st.trump?HK_NAMES[st.trump]:'هنوز نه'));
+  top.append(tb);
+  wrap.append(top);
+  wrap.append(el('div','hk2-meta','دست '+st.dealNo+' · حاکم: '+nameOf(st.hakem)+' · '+(st.tricks[0]+st.tricks[1])+' / 13 دست بازی شده'));
+  // felt: each seat's slot, with the card it has played
+  const felt=el('div','hk2-felt');
+  const slot=(s,pos)=>{
+    const d=el('div','hk2-p '+pos+(st.turn===s&&st.phase==='play'?' turn':''));
+    d.append(el('div','hk2-name',(st.hakem===s?'👑 ':'')+nameOf(s)));
+    if(s!==mine)d.append(el('div','hk2-cnt',st.hands[s].length+' کارت'));
+    const e=st.table.find(x=>x.seat===s);
+    if(e)d.append(hkCardEl(e.card,'mini'));
     return d;
   };
-  const grid=el('div','hk-grid');
-  grid.append(el('div'),slot(2),el('div'),slot(1),el('div','hk-center',st.table.length?'':(st.phase==='play'?'روی میز':'')),slot(3));
-  board.append(grid);
+  const posOf={0:'me',1:'left',2:'top',3:'right'};
+  [0,1,2,3].forEach(r=>{
+    const seat=mine<0?r:(mine+r)%4;
+    felt.append(slot(seat,posOf[r]));
+  });
+  const centre=el('div','hk2-centre');
+  if(st.table.length)centre.textContent=st.table.length+' کارت روی میز';
+  else if(st.lastTrick)centre.textContent='برنده‌ی دست قبل: '+nameOf(st.lastTrick.winner);
+  else centre.textContent=st.phase==='play'?'دست شروع میشه':'';
+  felt.append(centre);
+  wrap.append(felt);
+  // hand
   if(mine>=0){
     const legal=st.phase==='play'&&st.turn===mine?hkLegal(st,mine):[];
-    const hand=el('div','hk-hand');
     const order={S:0,H:1,D:2,C:3};
+    const hand=el('div','hk2-hand');
     [...st.hands[mine]].sort((a,b)=>order[a.s]-order[b.s]||b.r-a.r).forEach(c=>{
       const ok=legal.some(x=>x.s===c.s&&x.r===c.r);
-      const b=el('button',(HK_RED[c.s]?'hk-card red':'hk-card')+(ok?' ok':''),hkCardTxt(c));
-      b.disabled=!ok;
-      b.onclick=()=>hkPlayCard(c);
-      hand.append(b);
+      const sel=hkSel&&hkSel.s===c.s&&hkSel.r===c.r;
+      const d=hkCardEl(c,(ok?'ok':'dis')+(sel?' sel':'')+(c.s===st.trump?' trump':''));
+      if(ok)d.onclick=()=>{
+        if(sel)hkPlayCard(c);
+        else{hkSel=c;gtRender()}
+      };
+      hand.append(d);
     });
-    board.append(hand);
+    wrap.append(hand);
+    if(st.phase==='play'){
+      const hint=el('div','hk2-hint',st.turn===mine?(hkSel?'کارت انتخاب‌شده رو دوباره بزن یا دکمه‌ی بازی کن رو بزن.':'یه کارت بزن تا انتخاب بشه.'):'نوبت '+nameOf(st.turn));
+      wrap.append(hint);
+    }
   }
-  const btns=$('gtBtns');
   if(st.phase==='choose'&&st.hakem===mine&&mine>=0){
-    ['S','H','D','C'].forEach(s=>{const b=el('button','chip sm',HK_SYM[s]+' حکم');b.onclick=()=>hkPickSuit(s);btns.append(b)});
+    wrap.append(el('div','hk2-hint','تو حاکمی؛ حکم رو انتخاب کن.'));
   }
-  if(st.phase==='done'&&!st.over&&mine>=0){const b=el('button','chip sm','▶ دست بعدی');b.onclick=hkNextDeal;btns.append(b)}
-  const rb=el('button','chip sm','📖 قوانین');rb.onclick=hkRulesShow;btns.append(rb);
+  // history of deals
+  if(st.hist&&st.hist.length){
+    const det=el('details','hk2-hist');
+    det.append(el('summary',null,'تاریخچه‌ی دست‌ها ('+st.hist.length+')'));
+    st.hist.slice().reverse().forEach(h=>{
+      det.append(el('div','hk2-hrow','دست '+h.deal+' · حکم '+HK_SYM[h.trump]+' · دست‌ها '+h.tricks[0]+'/'+h.tricks[1]+' · امتیاز تیم ۱: '+h.pts[0]+' ، تیم ۲: '+h.pts[1]));
+    });
+    wrap.append(det);
+  }
+  board.append(wrap);
+  // status and actions
   if(st.over){
     const w=Number(String(st.over).split(':')[1]);
     status.textContent='بازی تموم شد! برنده: '+(w===0?'تیم ۱':'تیم ۲')+' 🏆';
   }else if(st.phase==='choose'){
-    status.textContent='حاکم '+name(st.hakem)+' باید حکم رو انتخاب کنه.';
+    status.textContent='حاکم '+nameOf(st.hakem)+' باید حکم رو انتخاب کنه.';
   }else if(st.phase==='done'){
     status.textContent='دست تموم شد. چند ثانیه‌ی دیگه دست بعدی شروع میشه (یا خودت بزن).';
   }else{
-    status.textContent='نوبت: '+name(st.turn)+(st.table.length?' · '+st.table.length+' کارت روی میز':'');
+    status.textContent='نوبت: '+nameOf(st.turn);
   }
 }
+
 function gtJoinAuto(){
   if(mySeat()>=0)return;
   for(let i=0;i<seatCount();i++)if(!gsess.seats[i]){gsess.seats[i]=me.id;gsess.names[i]=myName();gsessSend();return}
@@ -1323,6 +1484,7 @@ function snTick(){
 function gtRender(){
   if(!$('gt')||$('gt').hidden)return;
   const game=gsess.game,mine=mySeat(),st=gsess.st;
+  $('gt').classList.toggle('hkf',game==='hokm');
   $('gtTitle').textContent=game==='chess'?'♟ شطرنج':game==='snake'?'🐍 مار پله':game==='hokm'?'🂡 پاسور (حکم)':'🎲 بازی گروهی';
   const seatsBox=$('gtSeats');seatsBox.innerHTML='';
   for(let i=0;i<seatCount();i++){
@@ -1350,6 +1512,15 @@ function gtRender(){
       if(m)chPlay({...m,promo:ty});
     }));
   }
+  if(game==='hokm'&&gsess.started&&st){
+    if(st.phase==='choose'&&st.hakem===mine&&mine>=0)['S','H','D','C'].forEach(x=>add(HK_SYM[x]+' '+HK_NAMES[x],()=>hkPickSuit(x)));
+    if(st.phase==='play'&&hkSel&&st.turn===mine&&mine>=0){
+      add('▶ بازی کن '+hkCardTxt(hkSel),()=>hkPlayCard(hkSel));
+      add('✖ لغو',()=>{hkSel=null;gtRender()});
+    }
+    if(st.phase==='done'&&!st.over&&mine>=0)add('▶ دست بعدی',hkNextDeal);
+  }
+  if(game==='hokm')add('📖 قوانین',hkRulesShow);
   const board=$('gtBoard'),cap=$('gtCap'),mv=$('gtMoves'),clk=$('gtClk'),status=$('gtSt');
   board.innerHTML='';cap.textContent='';mv.textContent='';clk.innerHTML='';
   if(!game){board.style.display='none';status.textContent='یه بازی رو انتخاب کن.';return}
@@ -1382,7 +1553,7 @@ setInterval(()=>{
 },500);
 $('openChess').onclick=()=>gtOpen('chess');
 $('openSnake').onclick=()=>gtOpen('snake');
-$('gtX').onclick=()=>{$('gt').hidden=true};
+$('gtX').onclick=()=>{$('gt').hidden=true;applyOrientation()};
 Object.assign(TX.fa,{fwdBtn:'↪ ارسال به گفتگوی دیگه',infoBtn:'ℹ اطلاعات پیام',fwdTitle:'ارسال به…',infoTitle:'اطلاعات پیام'});
 Object.assign(TX.en,{fwdBtn:'↪ Forward',infoBtn:'ℹ Message info',fwdTitle:'Forward to…',infoTitle:'Message info'});
 Object.assign(TX.fa,{tab_groups:'گروه‌ها',tab_system:'تنظیمات برنامه',admNoGroups:'گروهی وجود نداره.',admOwner:'مالک',admMembers:'اعضا',admTv3d:'حالت ۳ بعدی',signupSw:'ثبت‌نام',closeSignup:'بستن ثبت‌نام',openSignup:'باز کردن ثبت‌نام',maintSw:'پیام تعمیر و نگهداری (برای همه نمایش داده میشه، خالی = خاموش)',maintPh:'مثلاً: امشب ساعت ۲ تا ۳ به‌روزرسانی داریم.',upMax:'حداکثر حجم فیلم و آهنگ (مگابایت، ۵ تا ۵۰۰)',upRange:'عدد باید بین ۵ و ۵۰۰ باشه.',signClosed:'ثبت‌نام موقتاً بسته‌ست.'});
@@ -2873,7 +3044,13 @@ function loadThree(){
 function applyOrientation(){
   const g=$('g3');
   if(g.hidden)return;
-  g.classList.toggle('rot',innerHeight>innerWidth);
+  // the 3D room turns sideways on a portrait phone, but the card and board tables stay upright
+  const rotNow=innerHeight>innerWidth&&$('gt').hidden;
+  g.classList.toggle('rot',rotNow);
+  if(rotNow){
+    // landscape view on a portrait phone: place the room in exact pixels
+    g.style.cssText+=';left:0px;top:0px;right:auto;bottom:auto;width:'+innerHeight+'px;height:'+innerWidth+'px;transform-origin:0 0;transform:translateX('+innerWidth+'px) rotate(90deg)';
+  }else g.style.cssText='';
   if(g3)g3.resize();
 }
 async function open3D(){
