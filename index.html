@@ -283,6 +283,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .emo-tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .emo-tabs button{flex:none;padding:6px 10px;border-radius:12px;font-size:18px}
 .emo-tabs button[aria-pressed=true]{background:var(--red);color:#fff}
+.emo-q{width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;background:var(--in);color:var(--tx);font-size:14px}
 .emo-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:220px;overflow-y:auto}
 .emo-grid button{height:40px;font-size:24px;border-radius:10px}
 .emo-grid button:hover{background:var(--hover)}
@@ -359,6 +360,7 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 
 <div id="shade" class="shade" hidden></div>
 <div id="emo" class="emo" hidden>
+  <input id="emoQ" class="emo-q" placeholder="جستجوی ایموجی…" autocomplete="off">
   <div class="emo-tabs" id="emoTabs"></div>
   <div class="emo-grid" id="emoGrid"></div>
 </div>
@@ -988,17 +990,39 @@ const EMO_SETS={
   'فعالیت':['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸','🥊','🎯','⛳','🎮','🎲','🧩','♟️','🎳','🎨','🎬','🎤','🎧','🎵','🎶','🎹','🎸','🥁','🎺','🏆','🥇','🥈','🥉','🎁','🎉','🎊','🎈','🎀','✨','🎃','🎄'],
   'اشیا و نماد':['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💯','💢','💥','💫','💦','💨','🕳️','💬','💭','🗯️','💤','👑','💎','📱','💻','⌨️','🖥️','📷','🔋','💡','📚','✏️','📌','📎','🔑','🔒','🔓','🔔','🚀','✈️','🚗','🏠','⏰','⌛','✅','❌','⭕','❗','❓','⚠️','♻️','🔴','🟢','🔵','⚫','⚪','🏳️','🏁']
 };
+const EMO_KW={'😀':'خوشحال خنده happy','😃':'خنده شاد','😄':'خنده','😁':'لبخند','😆':'خنده','😅':'عرق','🤣':'خنده گریه lol','😂':'گریه خنده lol','🙂':'لبخند','😉':'چشمک','😊':'خوشحال','😇':'فرشته','🥰':'عاشق','😍':'عاشق چشم قلب love','😘':'بوسه kiss','😋':'خوشمزه','😜':'شیطون','🤪':'دیوونه','🤑':'پول','🤗':'بغل hug','🤔':'فکر','😐':'خنثی','😴':'خواب sleep','😷':'ماسک','🤒':'تب مریض','😭':'گریه','😢':'گریه غم sad','😡':'عصبانی','😠':'عصبانی angry','🤬':'فحش','😱':'ترس شوک','😎':'خنک cool','🤓':'باهوش','🥳':'جشن تولد party','😈':'شیطان','💀':'مرگ','💩':'مزخرف','🤡':'دلقک','👻':'روح ghost','🤖':'ربات robot','👍':'تایید لایک خوب like ok','👎':'نه بد dislike','👌':'اوکی ok','✌️':'پیروزی peace','👋':'سلام خداحافظ hi bye','👏':'تشویق دست clap','🙏':'ممنون لطفا دعا please thanks','💪':'قوی ورزش strong','👀':'نگاه eyes','🙈':'میمون','🐶':'سگ dog','🐱':'گربه cat','🐭':'موش','🐰':'خرگوش rabbit','🦊':'روباه fox','🐻':'خرس bear','🐼':'پاندا panda','🦁':'شیر lion','🐮':'گاو cow','🐷':'خوک pig','🐸':'قورباغه frog','🐔':'مرغ chicken','🐧':'پنگوئن penguin','🦄':'یونیکورن unicorn','🐝':'زنبور bee','🐢':'لاک‌پشت turtle','🐍':'مار snake','🐙':'اختاپوس octopus','🐬':'دلفین dolphin','🐳':'نهنگ whale','🌸':'گل شکوفه flower','🌹':'گل رز rose','🌻':'آفتابگردان','🌲':'درخت tree','🍀':'شانس lucky','🌙':'ماه moon','⭐':'ستاره star','☀️':'خورشید آفتاب sun','🌈':'رنگین کمون rainbow','⚡':'برق','❄️':'برف snow','🔥':'آتش داغ fire hot','💧':'آب water','🍎':'سیب apple','🍌':'موز banana','🍉':'هندوانه','🍓':'توت فرنگی strawberry','🍕':'پیتزا pizza','🍔':'همبرگر burger','🍟':'سیب زمینی fries','🌮':'تاکو taco','🍝':'پاستا','🍣':'سوشی sushi','🍦':'بستنی ice cream','🎂':'کیک تولد cake','🍫':'شکلات chocolate','☕':'قهوه چای coffee tea','🍺':'آبجو beer','🍷':'شراب wine','⚽':'فوتبال soccer','🏀':'بسکتبال basketball','🎮':'بازی game','🎲':'تاس dice','🧩':'پازل puzzle','🎨':'نقاشی art','🎵':'موزیک آهنگ music','🎧':'هدفون headphone','🎤':'میکروفون خواننده mic','🏆':'جام قهرمان trophy','🎁':'هدیه gift','🎉':'جشن party','🎈':'بادکنک balloon','❤️':'قلب عشق love heart','💔':'قلب شکسته broken','💯':'صد کامل 100','💥':'انفجار boom','💬':'پیام chat','📱':'موبایل phone','💻':'لپ‌تاپ laptop','📷':'دوربین عکس camera','💡':'ایده لامپ idea','📚':'کتاب book','🔑':'کلید key','🔒':'قفل lock','🚀':'موشک rocket','✈️':'هواپیما plane','🚗':'ماشین car','🏠':'خانه home','⏰':'ساعت زنگ clock','✅':'درست تایید check yes','❌':'غلط نه no','⚠️':'هشدار warning','❓':'سوال question','❗':'تعجب'};
 let emoCat=Object.keys(EMO_SETS)[0];
+function emoRecent(){
+  try{return JSON.parse(localStorage.getItem('rc_emo_recent')||'[]').filter(x=>typeof x==='string').slice(0,24)}catch(e){return[]}
+}
+function emoPushRecent(e){
+  const r=[e,...emoRecent().filter(x=>x!==e)].slice(0,24);
+  try{localStorage.setItem('rc_emo_recent',JSON.stringify(r))}catch(err){}
+}
 function emoRender(){
+  const rec=emoRecent();
+  const cats=[...(rec.length?[['اخیر',rec]]:[]),...Object.entries(EMO_SETS)];
+  if(!cats.some(([k])=>k===emoCat))emoCat=cats[0][0];
+  const q=($('emoQ').value||'').trim().toLowerCase();
   const tabs=$('emoTabs');tabs.innerHTML='';
-  Object.keys(EMO_SETS).forEach(k=>{
-    const b=el('button',null,EMO_SETS[k][0]);
-    b.setAttribute('aria-pressed',String(k===emoCat));
-    b.onclick=()=>{emoCat=k;emoRender()};
+  cats.forEach(([k,list])=>{
+    const b=el('button',null,k==='اخیر'?'🕘':list[0]);
+    b.setAttribute('aria-pressed',String(!q&&k===emoCat));
+    b.setAttribute('aria-label',k);
+    b.onclick=()=>{emoCat=k;$('emoQ').value='';emoRender()};
     tabs.append(b);
   });
+  let items;
+  if(q){
+    const seen=new Set();items=[];
+    Object.values(EMO_SETS).flat().forEach(e=>{
+      if(seen.has(e))return;
+      if(e.includes(q)||(EMO_KW[e]||'').toLowerCase().includes(q)){seen.add(e);items.push(e)}
+    });
+  }else items=(cats.find(([k])=>k===emoCat)||cats[0])[1];
   const grid=$('emoGrid');grid.innerHTML='';
-  EMO_SETS[emoCat].forEach(e=>{
+  if(q&&!items.length)grid.append(el('div','mu','—'));
+  items.forEach(e=>{
     const b=el('button',null,e);
     b.setAttribute('aria-label',e);
     b.onclick=()=>emoInsert(e);
@@ -1006,6 +1030,7 @@ function emoRender(){
   });
 }
 function emoInsert(e){
+  emoPushRecent(e);
   const ta=$('inp');
   const st=ta.selectionStart??ta.value.length,en=ta.selectionEnd??st;
   ta.value=ta.value.slice(0,st)+e+ta.value.slice(en);
@@ -1021,6 +1046,7 @@ function emoToggle(force){
   if(open)emoRender();
 }
 $('emoBtn').onclick=e=>{e.stopPropagation();emoToggle()};
+$('emoQ').addEventListener('input',emoRender);
 document.addEventListener('click',e=>{
   if(!$('emo').hidden&&!$('emo').contains(e.target)&&e.target!==$('emoBtn'))emoToggle(false);
 });
