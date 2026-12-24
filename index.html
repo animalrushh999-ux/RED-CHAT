@@ -196,6 +196,12 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .fwd-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .fwd-i{padding:12px;border-radius:12px;background:var(--hover);color:var(--tx);text-align:start;font-weight:700}
 .gt-menu{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pinbar{display:flex;align-items:center;gap:8px;background:var(--side);border-bottom:1px solid var(--line);padding:6px 12px;font-size:13px}
+.pinbar[hidden]{display:none}
+.pin-t{flex:1;min-width:0;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rx{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.rx button{border:0;border-radius:12px;padding:2px 8px;background:var(--hover);color:var(--tx);font-size:13px}
+.rx button.on{background:var(--red);color:#fff}
 .gt-clk{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;direction:ltr}
 .gt-c{padding:4px 8px;border-radius:8px;background:var(--hover);color:var(--tx);direction:rtl}
 .gt-c.act{outline:2px solid var(--red)}
@@ -487,7 +493,8 @@ aside{box-shadow:inset -1px 0 0 var(--line)}
         <span class="mu" id="cn"></span>
         <button class="ib" id="cx" aria-label="close">✕</button>
       </div>
-      <div id="msgs"></div>
+      <div id="pinBar" class="pinbar" hidden></div>
+<div id="msgs"></div>
       <div class="bar" id="rb" hidden>
         <span id="rbt" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
         <button class="ib" id="rbx" aria-label="cancel">✕</button>
@@ -1645,6 +1652,8 @@ document.addEventListener('click',e=>{
 });
 Object.assign(TX.fa,{admId:'شناسه'});
 Object.assign(TX.en,{admId:'ID'});
+Object.assign(TX.fa,{reactBtn:'😊 واکنش',pin:'📌 سنجاق کردن',unpin:'📌 برداشتن سنجاق',pinLbl:'سنجاق‌شده'});
+Object.assign(TX.en,{reactBtn:'😊 React',pin:'📌 Pin',unpin:'📌 Unpin',pinLbl:'Pinned'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1906,6 +1915,17 @@ async function loadThread(){
   if(error){threads.set(r.id,[]);$('msgs').textContent=error.message;return}
   await getProfiles((data||[]).map(m=>m.sender_id));
   threads.set(r.id,data||[]);
+  if(!ch){
+    const ids=(data||[]).map(m=>m.id);
+    if(ids.length){
+      const {data:rx}=await db.from('message_reactions').select('message_id,user_id,emoji').in('message_id',ids);
+      const mp=new Map();
+      (rx||[]).forEach(x=>{const a=mp.get(x.message_id)||[];a.push({uid:x.user_id,emoji:x.emoji});mp.set(x.message_id,a)});
+      ids.forEach(id=>reacts.set(id,mp.get(id)||[]));
+    }
+    const {data:cv}=await db.from('conversations').select('pinned_message_id').eq('id',r.id).maybeSingle();
+    pinned.set(r.id,cv?cv.pinned_message_id:null);
+  }
   renderMsgs();
 }
 async function openPrivate(p){
@@ -1991,6 +2011,7 @@ function fill(box,text){
   });
 }
 function renderMsgs(){
+  renderPin();
   const box=$('msgs');box.innerHTML='';
   const st=el('div','stack');box.append(st);
   if(!cur)return;
@@ -2022,6 +2043,18 @@ function renderMsgs(){
       b.append(qq);
     }
     const tx=el('div');fill(tx,m.content||'');b.append(tx);
+    const rs=reacts.get(m.id)||[];
+    if(rs.length){
+      const rx=el('div','rx');
+      const counts={};rs.forEach(x=>{counts[x.emoji]=(counts[x.emoji]||0)+1});
+      Object.keys(counts).forEach(e=>{
+        const mineR=rs.some(x=>x.uid===me.id&&x.emoji===e);
+        const c=el('button',mineR?'on':'',e+' '+counts[e]);
+        c.onclick=ev=>{ev.stopPropagation();toggleReact(m,e)};
+        rx.append(c);
+      });
+      b.append(rx);
+    }
     const meta=el('div','meta',(m.edited_at?t('edited')+' · ':'')+tm(m.created_at));
     if(mine&&cur.kind!=='channel')meta.append(el('span','tk'+(seenOk(m)?' rd':''),seenOk(m)?'✓✓':'✓'));
     b.append(meta);
@@ -2050,6 +2083,47 @@ function addMsg(r,m){
   if(arr.some(x=>x.id===m.id))return;
   arr.push(m);threads.set(r.id,arr);
   if(cur&&cur.id===r.id)queueMsgs();
+}
+
+/* ---------- reactions and pinned messages ---------- */
+const reacts=new Map(),pinned=new Map();
+const REACT_SET=['👍','❤️','😂','😮','😢','🙏'];
+function canPinHere(){return !!cur&&(cur.kind==='private'||(cur.kind==='group'&&isGroupStaff(cur)))}
+function applyReact(mid,uid,emoji,on){
+  const arr=(reacts.get(mid)||[]).filter(x=>!(x.uid===uid&&x.emoji===emoji));
+  if(on)arr.push({uid,emoji});
+  reacts.set(mid,arr);
+  renderMsgs();
+}
+async function toggleReact(m,emoji){
+  const had=(reacts.get(m.id)||[]).some(x=>x.uid===me.id&&x.emoji===emoji);
+  const q=db.from('message_reactions');
+  const {error}=had
+    ?await q.delete().eq('message_id',m.id).eq('user_id',me.id).eq('emoji',emoji)
+    :await q.insert({message_id:m.id,user_id:me.id,emoji});
+  if(error)return alert(t('fail')+error.message);
+  applyReact(m.id,me.id,emoji,!had);
+  if(roomReady&&roomCh)roomCh.send({type:'broadcast',event:'react',payload:{mid:m.id,uid:me.id,emoji,on:!had}});
+}
+async function setPin(r,mid){
+  const {error}=await db.rpc('set_pin',{cid:r.id,mid});
+  if(error)return alert(t('fail')+error.message);
+  pinned.set(r.id,mid);
+  renderPin();
+  if(roomReady&&roomCh)roomCh.send({type:'broadcast',event:'pin',payload:{mid}});
+}
+function renderPin(){
+  const bar=$('pinBar');if(!bar)return;
+  const mid=cur?pinned.get(cur.id):null;
+  const m=mid&&(threads.get(cur.id)||[]).find(x=>x.id===mid);
+  bar.innerHTML='';
+  if(!m){bar.hidden=true;return}
+  bar.hidden=false;
+  const tx=el('div','pin-t');
+  tx.append(el('b',null,t('pinLbl')+': '),el('span',null,(m.content||'').slice(0,80)));
+  tx.onclick=()=>jump(m.id);
+  bar.append(tx);
+  if(canPinHere()){const x=el('button','chip sm','✕');x.onclick=()=>setPin(cur,null);bar.append(x)}
 }
 
 /* ---------- ارتباط زنده ---------- */
@@ -2091,6 +2165,8 @@ function subscribeRoom(){
       threads.set(r.id,(threads.get(r.id)||[]).filter(x=>x.id!==id));
       renderMsgs();
     })
+    .on('broadcast',{event:'react'},p=>{const x=p.payload;if(!x||cur?.id!==r.id)return;applyReact(x.mid,x.uid,x.emoji,!!x.on)})
+    .on('broadcast',{event:'pin'},p=>{const x=p.payload;if(!x||cur?.id!==r.id)return;pinned.set(r.id,x.mid||null);renderPin()})
     .subscribe(s=>{if(s==='SUBSCRIBED'){roomReady=true;sendSeen()}});
   });
 }
@@ -2223,6 +2299,8 @@ function msgMenu(e,m){
   items.push([t('fwdBtn'),()=>openForward(m)]);
   items.push([t('infoBtn'),()=>showMsgInfo(m)]);
   if(mine&&!ch)items.push([t('edit'),()=>startEdit(m)]);
+  if(!ch)items.push([t('reactBtn'),()=>setTimeout(()=>popMenu(x,y,REACT_SET.map(e=>[e,()=>toggleReact(m,e)])),0)]);
+  if(!ch&&canPinHere()){const on=pinned.get(cur.id)===m.id;items.push([on?t('unpin'):t('pin'),()=>setPin(cur,on?null:m.id)])}
   const canAll=mine||(ch&&cur.owner)||(cur.kind==='group'&&(hasAb('delete_group_msgs')||isGroupStaff(cur)));
   if(canAll)items.push([t('delAll'),()=>delMsg(m),'danger']);
   items.push([t('delMe'),()=>{hidMe.add(m.id);saveLS('rc_hid_',hidMe);renderMsgs()}]);
