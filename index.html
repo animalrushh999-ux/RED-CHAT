@@ -856,11 +856,12 @@ function gsessSend(){
 }
 function gsessRecv(x){
   if(!x||typeof x.v!=='number')return;
-  if(x.v>gsess.v){
+  const newerChess=x.game==='chess'&&gsess.game==='chess'&&x.st&&gsess.st&&(x.st.moves||[]).length>(gsess.st.moves||[]).length;
+  if(x.v>gsess.v||newerChess){
     const base=x.seats||[null,null,null,null];
     const seats=[0,1,2,3].map(i=>gsess.seats[i]===me.id?me.id:(base[i]||gsess.seats[i]||null));
     const names=[0,1,2,3].map(i=>seats[i]===gsess.seats[i]?(gsess.names[i]||''):((x.names&&x.names[i])||''));
-    gsess={game:x.game,v:x.v,seats,names,st:x.st,started:!!x.started,recvAt:Date.now()};
+    gsess={game:x.game,v:Math.max(x.v,gsess.v),seats,names,st:x.st,started:!!x.started,recvAt:Date.now()};
     gtSel=-1;gtPromo=null;
   }else if(x.v===gsess.v&&x.seats){
     // two people changed the seats at the same moment: keep both, then share the merged result
@@ -1375,7 +1376,7 @@ function chClocks(st,mine){
 function chRender(st,mine,board,cap,mv,clk,status){
   const flip=mine===1;
   board.className='gt-board ch';
-  const legal=gtSel>=0?chLegal(st):[];
+  const legal=gtSel>=0?chLegal(st).filter(m=>m.from===gtSel):[];
   const kingSq=chInCheck(st)?chKing(st.b,st.turn):-1;
   const lm=st.last||[];
   for(let d=0;d<64;d++){
