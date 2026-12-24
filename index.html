@@ -1654,6 +1654,8 @@ Object.assign(TX.fa,{admId:'شناسه'});
 Object.assign(TX.en,{admId:'ID'});
 Object.assign(TX.fa,{reactBtn:'😊 واکنش',pin:'📌 سنجاق کردن',unpin:'📌 برداشتن سنجاق',pinLbl:'سنجاق‌شده'});
 Object.assign(TX.en,{reactBtn:'😊 React',pin:'📌 Pin',unpin:'📌 Unpin',pinLbl:'Pinned'});
+Object.assign(TX.fa,{draftLbl:'پیش‌نویس',tab_activity:'فعالیت',tab_log:'گزارش کارها',actTotal:'کل پیام‌ها (۱۴ روز)',actDays:'روز',actSenders:'فرستنده',actNoLog:'هنوز کاری ثبت نشده.'});
+Object.assign(TX.en,{draftLbl:'Draft',tab_activity:'Activity',tab_log:'Owner log',actTotal:'Messages (14 days)',actDays:'days',actSenders:'senders',actNoLog:'No actions logged yet.'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1691,11 +1693,16 @@ function soundFor(kind){
   beep();
 }
 function maybeNotify(m,kind){
-  if(!cfg.nDesktop||!document.hidden||!('Notification' in window)||Notification.permission!=='granted')return;
+  const away=document.hidden||!cur||cur.id!==m.conversation_id;
+  if(!cfg.nDesktop||!away||!('Notification' in window)||Notification.permission!=='granted')return;
   const who=dn(profCache.get(m.sender_id));
-  const title=kind==='private'?who:((rooms.find(x=>x.id===m.conversation_id)||{}).title||who);
+  const room=rooms.find(x=>x.id===m.conversation_id);
+  const title=kind==='private'?who:((room||{}).title||who);
   const body=cfg.nPreview?(m.content||''):t('newMsg');
-  try{new Notification(title,{body,tag:m.conversation_id})}catch(e){}
+  try{
+    const n=new Notification(title,{body,tag:m.conversation_id});
+    n.onclick=()=>{window.focus();n.close();if(room)openRoom(room)};
+  }catch(e){}
 }
 function beep(){
   if(!cfg.sound)return;
@@ -1715,6 +1722,14 @@ const threads=new Map(),profCache=new Map(),seenAt={},online=new Set();
 let blocked=new Set(),muted=new Set(),hidMe=new Set(),reply=null,editing=null,chatQ='';
 let roomCh=null,inboxCh=null,presCh=null,roomReady=false,typingUntil=0,lastTyp=0,rt=null,pendingFile=null,mSel=new Set(),mMode='';
 const msgsOf=()=>(cur&&threads.get(cur.id))||[];
+const draftsOf=()=>{try{return JSON.parse(localStorage['rc_drafts_'+me.id]||'{}')}catch(e){return{}}};
+const draftOf=id=>draftsOf()[id]||'';
+function setDraft(id,text){
+  if(!id)return;
+  const d=draftsOf();
+  if(text&&text.trim())d[id]=text;else delete d[id];
+  try{localStorage['rc_drafts_'+me.id]=JSON.stringify(d)}catch(e){}
+}
 const tm=ts=>new Date(ts).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:!cfg.h24});
 function dayLabel(ts){
   const d=new Date(ts),n=new Date(),y=new Date(Date.now()-864e5);
@@ -1843,7 +1858,11 @@ function renderRooms(){
     const bot=el('div','rl');
     let pv=r.kind==='channel'?r.desc:'';
     if(r.kind!=='channel'&&r.last)pv=(r.kind==='group'&&r.last.sender_id!==me.id?dn(profCache.get(r.last.sender_id))+': ':'')+(r.last.content||'');
-    bot.append(el('span','pv mu',pv));
+    const dr=draftOf(r.id);
+    const pvEl=el('span','pv mu','');
+    if(dr){pvEl.innerHTML='<b style="color:var(--red)">'+esc(t('draftLbl'))+': </b>'+esc(dr.slice(0,60))}
+    else pvEl.textContent=pv;
+    bot.append(pvEl);
     if(r.unread)bot.append(el('span','bd',String(r.unread)));
     b.append(top,bot);d.append(aw,b);
     d.onclick=()=>r.kind==='channel'?joinChannel(r):openRoom(r);
@@ -1877,6 +1896,7 @@ async function openRoom(r,push=true){
   if(!threads.has(r.id))threads.set(r.id,[]);
   renderHead();updComposer();renderMsgs();renderRooms();
   await loadThread();
+  const dv=$('inp');dv.value=draftOf(r.id);dv.style.height='auto';dv.style.height=Math.max(42,Math.min(dv.scrollHeight,140))+'px';
   subscribeRoom();
   markRead();renderRooms();
 }
@@ -2213,7 +2233,8 @@ function startPresence(){
     .subscribe(async s=>{if(s==='SUBSCRIBED'&&!cfg.hideOnline)await presCh.track({username:prof.username,online_at:new Date().toISOString()})});
 }
 $('inp').addEventListener('input',()=>{
-  const i=$('inp');i.style.height='auto';i.style.height=Math.max(42,Math.min(i.scrollHeight,140))+'px';
+  const i=$('inp');if(cur&&!editing)setDraft(cur.id,i.value);
+  i.style.height='auto';i.style.height=Math.max(42,Math.min(i.scrollHeight,140))+'px';
   if(roomReady&&cur&&cur.kind!=='channel'&&!cfg.noTyping&&Date.now()-lastTyp>2000){
     lastTyp=Date.now();roomCh.send({type:'broadcast',event:'typing',payload:{uid:me.id}});
   }
@@ -2268,7 +2289,7 @@ function setReplyBar(){
   if(editing)$('rbt').textContent=t('editing');
   else if(reply)$('rbt').textContent=t('reply')+': '+dn(profCache.get(reply.sender_id))+' — '+(reply.content||'').slice(0,60);
 }
-$('rbx').onclick=()=>{if(editing)$('inp').value='';reply=null;editing=null;setReplyBar()};
+$('rbx').onclick=()=>{if(editing)$('inp').value='';setDraft(r.id,'');reply=null;editing=null;setReplyBar()};
 async function delMsg(m){
   if(!confirm(t('delConf')))return;
   const ch=cur.kind==='channel';
@@ -2848,7 +2869,7 @@ async function loadAnnouncement(){
 const errBox=msg=>el('div','err',msg);
 const stackCard=()=>{const c=el('div','adm');c.style.flexDirection='column';c.style.alignItems='stretch';return c};
 function admTabList(){
-  return [['stats',hasAb('stats')],['users',hasAb('users')||hasAb('accounts')],['reports',hasAb('reports')],['announce',hasAb('announce')],['roles',isOwner],['groups',isOwner],['system',isOwner]]
+  return [['stats',hasAb('stats')],['users',hasAb('users')||hasAb('accounts')],['reports',hasAb('reports')],['announce',hasAb('announce')],['roles',isOwner],['groups',isOwner],['system',isOwner],['activity',isOwner],['log',isOwner]]
     .filter(x=>x[1]).map(x=>x[0]);
 }
 async function openAdmin(tab){
@@ -2865,7 +2886,7 @@ async function openAdmin(tab){
     tb.append(b);
   });
   const body=$('admBody');body.innerHTML='';
-  ({stats:admStats,users:admUsers,reports:admReports,announce:admAnnounce,roles:admRoles,groups:admGroups,system:admSystem})[active](body);
+  ({stats:admStats,users:admUsers,reports:admReports,announce:admAnnounce,roles:admRoles,groups:admGroups,system:admSystem,activity:admActivity,log:admLog})[active](body);
 }
 async function admGroups(b){
   const {data,error}=await db.rpc('admin_list_groups');
@@ -2881,6 +2902,7 @@ async function admGroups(b){
       x.onclick=async()=>{
         const {error}=await db.rpc('admin_group_set',patch);
         if(error)return alert(t('fail')+error.message);
+        logAdmin(patch.p_3d!==null?'group:3d':'group:lock',g.name||'');
         openAdmin('groups');
       };
       return x;
@@ -2894,10 +2916,50 @@ async function admGroups(b){
       if(!confirm(t('gDeleteConf')))return;
       const {error}=await db.rpc('admin_group_delete',{cid:g.id});
       if(error)return alert(t('fail')+error.message);
+      logAdmin('group:delete',g.name||'');
       openAdmin('groups');
     };
     act.append(del);
     c.append(act);
+    b.append(c);
+  });
+}
+// the owner's actions are written to the log
+async function logAdmin(a,d){
+  try{await db.rpc('admin_log_add',{a,d:String(d||'')})}catch(e){}
+}
+async function admActivity(b){
+  const {data,error}=await db.rpc('admin_daily_stats',{days:14});
+  if(error)return b.append(errBox(error.message));
+  const rows=data||[];
+  const max=Math.max(1,...rows.map(x=>Number(x.messages)||0));
+  const tot=rows.reduce((a,x)=>a+(Number(x.messages)||0),0);
+  const c0=stackCard();
+  c0.append(el('b',null,t('actTotal')+': '+tot+' · '+t('actDays')+': '+rows.length));
+  b.append(c0);
+  const c1=stackCard();
+  rows.forEach(x=>{
+    const m=Number(x.messages)||0,s=Number(x.active_senders)||0;
+    const line=el('div','actrow');
+    line.style.cssText='display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px';
+    const lbl=el('span',null,String(x.day).slice(5));lbl.style.cssText='width:46px;direction:ltr';
+    const bar=el('span');bar.style.cssText='flex:1;height:10px;border-radius:6px;background:var(--hover);overflow:hidden';
+    const fill=el('span');fill.style.cssText='display:block;height:100%;background:var(--red);width:'+(m/max*100)+'%';
+    bar.append(fill);
+    const val=el('span','mu',m+' · '+s+' '+t('actSenders'));val.style.cssText='min-width:86px;text-align:left;direction:ltr';
+    line.append(lbl,bar,val);
+    c1.append(line);
+  });
+  b.append(c1);
+}
+async function admLog(b){
+  const {data,error}=await db.rpc('admin_log_list',{lim:100});
+  if(error)return b.append(errBox(error.message));
+  if(!data||!data.length){b.append(el('div','fld mu',t('actNoLog')));return}
+  data.forEach(x=>{
+    const c=stackCard();
+    c.append(el('b',null,x.action));
+    c.append(el('div','mu',(x.detail?x.detail+' · ':'')+x.actor+' · '+new Date(x.created_at).toLocaleString(loc())));
     b.append(c);
   });
 }
@@ -2908,6 +2970,7 @@ async function admSystem(b){
   const save=async(k,v)=>{
     const {error}=await db.rpc('admin_set_setting',{k,v});
     if(error)return alert(t('fail')+error.message);
+    logAdmin('setting:'+k,String(v));
     await loadAccess();
     openAdmin('system');
   };
