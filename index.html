@@ -299,6 +299,8 @@ mark{background:#ffd54a;color:#000;border-radius:3px}
 .gm-mem button:disabled{opacity:.6}
 .gm-c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:300px;margin:8px auto}
 .gm-c4 button{aspect-ratio:1;border-radius:50%;background:#dfe3e8;border:0}
+.g3speak{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:4;background:#000a;color:#fff;padding:6px 12px;border-radius:14px;font-size:13px;white-space:nowrap}
+.g3speak[hidden]{display:none}
 .g3sit{position:absolute;right:22px;bottom:86px;z-index:3;width:50px;height:50px;border-radius:50%;background:#2b2e36e6;color:#fff;font-size:22px;box-shadow:0 2px 8px #0006}
 .g3tv{position:absolute;right:22px;bottom:22px;z-index:3;padding:12px 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 14px #0006}
 .g3,#g3c{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -589,6 +591,7 @@ aside{box-shadow:inset -1px 0 0 var(--line)}
       <div class="gm-st" id="gtSt"></div>
     </div>
   </div>
+  <div class="g3speak" id="g3speak" hidden></div>
   <div class="g3hint" id="g3h"></div>
   <button class="g3msg" id="g3msgb" aria-label="message">💬</button>
   <button class="g3mic micb" aria-label="microphone">🔇</button>
@@ -641,7 +644,7 @@ const ROLES={user:'کاربر عادی',vip:'کاربر ویژه',pro:'کارب�
 const DEF={lang:'fa',theme:'auto',accent:'#d6213a',size:15,enter:true,sound:true,h24:true,
   hideOnline:false,noReceipts:false,noTyping:false,
   nPrivate:true,nGroup:true,nDesktop:false,nPreview:true,qOn:false,qStart:23,qTo:8,
-  chatBg:'default',bubble:'round',font:'vazir',motion:true,density:'comfy',titleBadge:true,contrast:false};
+  chatBg:'default',bubble:'round',font:'vazir',motion:true,density:'comfy',titleBadge:true,contrast:false,gfx:'auto'};
 let cfg={...DEF,...JSON.parse(localStorage.rc_cfg||'{}')};
 const saveCfg=()=>{localStorage.rc_cfg=JSON.stringify(cfg)};
 const TX={
@@ -1664,6 +1667,8 @@ Object.assign(TX.fa,{reactBtn:'😊 واکنش',pin:'📌 سنجاق کردن',u
 Object.assign(TX.en,{reactBtn:'😊 React',pin:'📌 Pin',unpin:'📌 Unpin',pinLbl:'Pinned'});
 Object.assign(TX.fa,{draftLbl:'پیش‌نویس',tab_activity:'فعالیت',tab_log:'گزارش کارها',actTotal:'کل پیام‌ها (۱۴ روز)',actDays:'روز',actSenders:'فرستنده',actNoLog:'هنوز کاری ثبت نشده.'});
 Object.assign(TX.en,{draftLbl:'Draft',tab_activity:'Activity',tab_log:'Owner log',actTotal:'Messages (14 days)',actDays:'days',actSenders:'senders',actNoLog:'No actions logged yet.'});
+Object.assign(TX.fa,{gfxLbl:'کیفیت گرافیک اتاق سه‌بعدی',gfxAuto:'خودکار',gfxLow:'کم (روان‌تر)',gfxMed:'متوسط',gfxHigh:'زیاد (واضح‌تر)'});
+Object.assign(TX.en,{gfxLbl:'3D room graphics quality',gfxAuto:'Auto',gfxLow:'Low (smoother)',gfxMed:'Medium',gfxHigh:'High (sharper)'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -1688,6 +1693,7 @@ function applyCfg(){
   r.classList.toggle('nomo',!cfg.motion);
   r.classList.toggle('dense',cfg.density==='compact');
   r.classList.toggle('hc',!!cfg.contrast);
+  if(typeof g3!=='undefined'&&g3&&g3.applyGfx)g3.applyGfx();
 }
 function quiet(){
   if(!cfg.qOn)return false;
@@ -2705,6 +2711,8 @@ async function openSettings(keep){
       <div class="sub mu">${t('density')}</div>
       ${ch('density',[['comfy',t('dComfy')],['compact',t('dCompact')]])}
       ${tg('motion','motion')}
+      <div class="sub mu">${t('gfxLbl')}</div>
+      ${ch('gfx',[['auto',t('gfxAuto')],['low',t('gfxLow')],['medium',t('gfxMed')],['high',t('gfxHigh')]])}
       ${tg('titleBadge','titleBadge')}`)
     + cat(t('catLang'),false,ch('lang',[['fa','فارسی'],['en','English']]))
     + cat(t('catChats'),false,`${tg('enter','enter')}${tg('h24','h24')}`)
@@ -3406,9 +3414,11 @@ async function tvPlayFile(path){
 function applyVideoSync(p){
   const v=$('tvLocal');
   if(!v.src||!p||v.readyState<2)return;
-  // the controller's clock may differ from ours, so we only use the time they send, plus a small allowance
-  const target=p.playing?p.time+0.3:p.time;
-  if(Math.abs(v.currentTime-target)>1.5)v.currentTime=target;
+  const target=p.playing?p.time+0.25:p.time;
+  const drift=target-v.currentTime;
+  if(Math.abs(drift)>2.5){v.currentTime=target;v.playbackRate=1}
+  else if(p.playing&&Math.abs(drift)>0.15){v.playbackRate=Math.max(0.9,Math.min(1.1,1+drift*0.25))}
+  else v.playbackRate=1;
   if(p.playing&&v.paused)v.play().catch(()=>{});
   if(!p.playing&&!v.paused)v.pause();
 }
@@ -3560,9 +3570,25 @@ function make3D(box,roomId){
   const cam=new T.PerspectiveCamera(50,1,0.1,100);
   const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   const isTouchDev=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-  let prNow=Math.min(window.devicePixelRatio||1,isTouchDev?1.25:2.5);
-  ren.setPixelRatio(prNow);
-  ren.shadowMap.enabled=!isTouchDev;
+  const GFX={low:{pr:1,shadows:false,map:512},medium:{pr:1.5,shadows:true,map:1024},high:{pr:2.5,shadows:true,map:2048}};
+  const gfxLevel=()=>{const g=cfg.gfx||'auto';return g==='auto'?(isTouchDev?'medium':'high'):g};
+  let prNow=1;
+  function applyGfx(){
+    const L=GFX[gfxLevel()];
+    prNow=Math.min(window.devicePixelRatio||1,L.pr);
+    ren.setPixelRatio(prNow);
+    ren.shadowMap.enabled=L.shadows;
+    if(typeof sun!=='undefined'){
+      sun.shadow.mapSize.set(L.map,L.map);
+      if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+    }
+    if(typeof ceilLight!=='undefined'){
+      const c=Math.min(L.map,1024);
+      ceilLight.shadow.mapSize.set(c,c);
+      if(ceilLight.shadow.map){ceilLight.shadow.map.dispose();ceilLight.shadow.map=null}
+    }
+    resize();
+  }
   ren.shadowMap.type=T.PCFSoftShadowMap;
   if(T.sRGBEncoding)ren.outputEncoding=T.sRGBEncoding;
   if(T.ACESFilmicToneMapping){ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.05}
@@ -3670,6 +3696,7 @@ function make3D(box,roomId){
   const ceilLight=new T.PointLight(0xffe2b0,1.1,18,1.4);
   ceilLight.position.set(0,H-0.7,0);ceilLight.castShadow=true;ceilLight.shadow.mapSize.set(512,512);
   scene.add(ceilLight);
+  applyGfx();
 
   // speaker in the corner
   const spkMat=std({color:0x2b2e36,roughness:0.5});
@@ -3931,6 +3958,18 @@ function make3D(box,roomId){
   }
   async function netStart(){
     if(!roomId||!me)return;
+    if(!st.actx){try{st.actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+    st.actx&&st.actx.resume&&st.actx.resume().catch(()=>{});
+    st.spk=setInterval(()=>{
+      const who=[];
+      const loud=(an,buf)=>{an.getFloatTimeDomainData(buf);let sum=0;for(const x of buf)sum+=x*x;return Math.sqrt(sum/buf.length)>0.03};
+      Object.keys(st.peers).forEach(uid=>{
+        const pr=st.peers[uid];
+        if(pr&&pr.an&&loud(pr.an,pr.buf))who.push((st.nameOf&&st.nameOf[uid])||'…');
+      });
+      if(st.localAn&&st.mic&&loud(st.localAn,st.localBuf))who.push(myName());
+      const bar=$('g3speak');if(bar){bar.hidden=!who.length;bar.textContent='🎤 '+who.join('، ')+' در حال صحبت'}
+    },250);
     await clearChannel('g3:'+roomId);
     if(!st.running)return;
     st.ch=db.channel('g3:'+roomId,{config:{presence:{key:me.id},broadcast:{self:false}}});
@@ -3941,6 +3980,7 @@ function make3D(box,roomId){
         const meta=(pres[k]&&pres[k][0])||{};
         const av=makeAvatar(colorOf(k),String(meta.name||'…'));
         av.userData.uid=k;
+        st.nameOf=st.nameOf||{};st.nameOf[k]=String(meta.name||'…');
         av.position.set(Number(meta.x)||0,0,Number(meta.z)||0);
         st.remote[k]=av;
         st.forcePos=true;
@@ -4043,8 +4083,19 @@ function make3D(box,roomId){
     document.body.append(audio);
     const peer={pc,sender:tr.sender,audio,queue:[]};
     pc.ontrack=e=>{
-      audio.srcObject=e.streams[0]||new MediaStream([e.track]);
-      audio.play().catch(()=>{});
+      const stream=e.streams[0]||new MediaStream([e.track]);
+      audio.srcObject=stream;audio.muted=true;audio.play().catch(()=>{});
+      try{
+        const ac=st.actx;
+        if(ac&&ac.state!=='closed'){
+          const src=ac.createMediaStreamSource(stream);
+          const an=ac.createAnalyser();an.fftSize=512;
+          const comp=ac.createDynamicsCompressor();
+          const gain=ac.createGain();gain.gain.value=1.6;
+          src.connect(an);src.connect(comp);comp.connect(gain);gain.connect(ac.destination);
+          peer.an=an;peer.buf=new Float32Array(512);
+        }
+      }catch(err){}
     };
     pc.onicecandidate=e=>{
       if(e.candidate&&st.ch)st.ch.send({type:'broadcast',event:'rtc',payload:{to:uid,from:me.id,t:'ice',d:e.candidate}});
@@ -4107,7 +4158,8 @@ function make3D(box,roomId){
     try{
       if(!st.mic){
         try{
-          st.localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+          st.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+        if(st.actx){st.actx.resume&&st.actx.resume().catch(()=>{});const src=st.actx.createMediaStreamSource(st.localStream);st.localAn=st.actx.createAnalyser();st.localAn.fftSize=512;src.connect(st.localAn);const z=st.actx.createGain();z.gain.value=0;st.localAn.connect(z);z.connect(st.actx.destination);st.localBuf=new Float32Array(512)}
         }catch(e){
           alert(t('micDenied'));return;
         }
@@ -4208,6 +4260,7 @@ function make3D(box,roomId){
     if(st.ready&&st.ch)st.ch.send({type:'broadcast',event:'say',payload:{uid:me.id,text}});
   };
   st.resize=resize;
+  st.applyGfx=applyGfx;
   st.cam=cam;
   st.ren=ren;
   st.trackMe=()=>{
@@ -4316,7 +4369,7 @@ function make3D(box,roomId){
     netStart();
   };
   st.stop=()=>{
-    st.running=false;cancelAnimationFrame(st.raf);clearInterval(st.hb);clearInterval(st.tk);st.keys={};st.stick={x:0,y:0};
+    st.running=false;cancelAnimationFrame(st.raf);clearInterval(st.hb);clearInterval(st.tk);clearInterval(st.spk);st.keys={};st.stick={x:0,y:0};
     removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);
     netStop();
   };
