@@ -870,9 +870,16 @@ function gsessRecv(x){
   }
   gtRender();
 }
+const seatAbsent={};
 function gameOnPresence(pres){
   let changed=false;
-  gsess.seats=gsess.seats.map(u=>{if(u&&!pres[u]){changed=true;return null}return u});
+  gsess.seats=gsess.seats.map((u,i)=>{
+    if(!u)return u;
+    if(u===me.id||pres[u]){delete seatAbsent[u];return u}
+    if(!seatAbsent[u])seatAbsent[u]=Date.now();
+    if(Date.now()-seatAbsent[u]<20000)return u;
+    delete seatAbsent[u];changed=true;return null;
+  });
   gsess.seats.forEach((u,i)=>{if(u&&pres[u])gsess.names[i]=String((pres[u][0]||{}).name||'…')});
   if(changed)gtRender();
 }
@@ -1128,7 +1135,7 @@ function gtJoinAuto(){
 function gseatRecv(p){
   if(!p||typeof p.seat!=='number')return;
   if(p.uid){
-    if(!gsess.seats[p.seat]){gsess.seats[p.seat]=p.uid;gsess.names[p.seat]=String(p.name||'');gtRender()}
+    if(!gsess.seats[p.seat]||gsess.seats[p.seat]===p.uid){gsess.seats[p.seat]=p.uid;gsess.names[p.seat]=String(p.name||'');gtRender()}
   }else if(gsess.seats[p.seat]===p.from){
     gsess.seats[p.seat]=null;gsess.names[p.seat]='';gtRender();
   }
@@ -4303,7 +4310,7 @@ function make3D(box,roomId){
     resize();
     addEventListener('keydown',onKey);addEventListener('keyup',onKey);
     st.last=performance.now();st.raf=requestAnimationFrame(frame);
-    st.tk=setInterval(()=>st.trackMe(),5000);
+    st.tk=setInterval(()=>{st.trackMe();if(gsess.game&&mySeat()>=0&&st.gameSeat)st.gameSeat({seat:mySeat(),uid:me.id,name:myName()})},5000);
     st.hb=setInterval(()=>{if(tvCtrl===me.id&&tvFile)st.sendSync();if(spkCtrl===me.id&&spkFile)st.sendSpkSync()},3000);
     netStart();
   };
