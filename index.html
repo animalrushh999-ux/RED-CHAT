@@ -1669,6 +1669,8 @@ Object.assign(TX.fa,{draftLbl:'پیش‌نویس',tab_activity:'فعالیت',ta
 Object.assign(TX.en,{draftLbl:'Draft',tab_activity:'Activity',tab_log:'Owner log',actTotal:'Messages (14 days)',actDays:'days',actSenders:'senders',actNoLog:'No actions logged yet.'});
 Object.assign(TX.fa,{gfxLbl:'کیفیت گرافیک اتاق سه‌بعدی',gfxAuto:'خودکار',gfxLow:'کم (روان‌تر)',gfxMed:'متوسط',gfxHigh:'زیاد (واضح‌تر)'});
 Object.assign(TX.en,{gfxLbl:'3D room graphics quality',gfxAuto:'Auto',gfxLow:'Low (smoother)',gfxMed:'Medium',gfxHigh:'High (sharper)'});
+Object.assign(TX.fa,{grpCreate:'ساخت گروه برای همه',grpCloseBtn:'بستن ساخت گروه برای همه',grpOpenBtn:'باز کردن ساخت گروه برای همه',groupsClosed:'ساخت گروه موقتاً توسط مالک بسته شده.'});
+Object.assign(TX.en,{grpCreate:'Group creation for everyone',grpCloseBtn:'Turn off group creation',grpOpenBtn:'Turn on group creation',groupsClosed:'Group creation is turned off by the owner for now.'});
 const t=k=>(TX[cfg.lang]||TX.fa)[k]||k;
 const loc=()=>cfg.lang==='fa'?'fa-IR':'en-US';
 function applyLang(){
@@ -2619,7 +2621,11 @@ async function openModal(mode){
     list.append(l);
   });
 }
-$('mGroup').onclick=()=>{$('fm').hidden=true;openModal('group')};
+$('mGroup').onclick=()=>{
+  $('fm').hidden=true;
+  if(!groupsOpen&&!isOwner){alert(t('groupsClosed'));return}
+  openModal('group');
+};
 $('mChan').onclick=()=>{$('fm').hidden=true;openModal('channel')};
 $('fab').onclick=e=>{e.stopPropagation();$('fm').hidden=!$('fm').hidden};
 $('mNo').onclick=()=>{$('modal').hidden=true};
@@ -2636,6 +2642,7 @@ $('mOk').onclick=async()=>{
     }
     if(!name){$('mErr').textContent=t('nameReq');return}
     if(mMode==='group'){
+      if(!groupsOpen&&!isOwner){$('mErr').textContent=t('groupsClosed');return}
       const {data:c,error}=await db.from('conversations').insert({type:'group',name,created_by:me.id}).select().single();
       if(error)throw error;
       const {error:e2}=await db.from('conversation_members').insert([me.id,...mSel].map(id=>({conversation_id:c.id,user_id:id})));
@@ -2828,15 +2835,16 @@ async function loadAccess(){
   chOn=cs?.value===true;
   const {data:d3}=await db.from('app_settings').select('value').eq('key','3d_enabled').maybeSingle();
   threeD=d3?.value!==false;
-  const {data:sd}=await db.from('app_settings').select('key,value').in('key',['signup_open','maintenance_msg','tv_max_mb']);
+  const {data:sd}=await db.from('app_settings').select('key,value').in('key',['signup_open','maintenance_msg','tv_max_mb','groups_create']);
   const sv=Object.fromEntries((sd||[]).map(x=>[x.key,x.value]));
   signupOpen=sv.signup_open!==false;
+  groupsOpen=sv.groups_create!==false;
   TV_MAX_BYTES=(Number(sv.tv_max_mb)>0?Number(sv.tv_max_mb):50)*1024*1024;
   const mm=typeof sv.maintenance_msg==='string'?sv.maintenance_msg.trim():'';
   $('mb').hidden=!mm;$('mbTxt').textContent=mm;
   applyChannelUI();
 }
-let chOn=false,threeD=true,signupOpen=true;
+let chOn=false,threeD=true,signupOpen=true,groupsOpen=true;
 function applyChannelUI(){
   $('tabChan').hidden=!chOn;
   $('mChan').hidden=!chOn;
@@ -2980,7 +2988,7 @@ async function admLog(b){
   });
 }
 async function admSystem(b){
-  const {data,error}=await db.from('app_settings').select('key,value').in('key',['signup_open','maintenance_msg','tv_max_mb']);
+  const {data,error}=await db.from('app_settings').select('key,value').in('key',['signup_open','maintenance_msg','tv_max_mb','groups_create']);
   if(error)return b.append(errBox(error.message));
   const sv=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
   const save=async(k,v)=>{
@@ -3016,6 +3024,13 @@ async function admSystem(b){
   };
   c3.append(ni,bu);
   b.append(c3);
+  const c4=stackCard();
+  const on4=sv.groups_create!==false;
+  c4.append(el('b',null,t('grpCreate')+': '+(on4?t('on'):t('off'))));
+  const b4=el('button','chip',on4?t('grpCloseBtn'):t('grpOpenBtn'));
+  b4.onclick=()=>save('groups_create',!on4);
+  c4.append(b4);
+  b.append(c4);
 }
 function admAnnounce(b){
   const card=stackCard();
